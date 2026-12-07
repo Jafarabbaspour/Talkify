@@ -1,0 +1,135 @@
+﻿@using TaskjooSite.Application.Statics
+@using TaskjooSite.Domain.ViewModels.Client.ContactUsInformation
+@using TaskjooSite.Domain.ViewModels.Client.SocialNetwork
+@model TaskjooSite.Domain.ViewModels.Admin.SiteSetting.FooterSiteSettingUpdateViewModel
+
+@{
+    string? footerText = ViewData["FooterAboutText"] as string;
+    var contactInfo = ViewData["FooterContactInfo"] is not null ? ViewData["FooterContactInfo"] as ClientContactInformationViewModel :  new ClientContactInformationViewModel();
+    var socialMedia = ViewData["SocialMedia"] is not null ? ViewData["SocialMedia"] as List<ClientSocialMediaViewModel> : [];
+}
+
+<footer class="footer-section">
+    <!--footer top start-->
+    <div class="footer-top gradient-bg">
+        <div class="container">
+            <div class="row">
+                <div class="col-sm-12 col-md-12 col-lg-8">
+                    <div class="row footer-top-wrap">
+                        <div class="col-md-5 col-sm-6">
+                            <div class="footer-nav-wrap text-white footer-about">
+                                <img class="w-8vw"  src="@FilePaths.SiteSettings@Model.FooterLogoName" alt="لوگو" class="mb-2">
+                                @Html.Raw(footerText)
+                                <div class="social-nav mt-4">
+                                    <ul class="list-unstyled social-list mb-0">
+                                        @if (socialMedia is not null && socialMedia.Any())
+                                        {
+                                            @foreach (var item in socialMedia)
+                                            {
+                                                <li class="list-inline-item">
+                                                    <a href="@item.Url" class="rounded social-media-icon" target="_blank" alt="@item.IconName">
+                                                        <img src="@(FilePaths.SocialMediaImage+item.IconName)"
+                                                             srcset="@(FilePaths.SocialMediaImage+item.IconName)"
+                                                             alt="@item.IconName"/>
+                                                    </a>
+                                                </li>
+                                            }
+                                        }
+                                      
+                                    </ul>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-3 col-sm-6">
+                            <div class="footer-nav-wrap text-white">
+                                <h4 class="text-white">منوی سایت</h4>
+                                <ul class="nav flex-column">
+                                    <li class="nav-item">
+                                        <a class="nav-link" asp-controller="Home" asp-action="AboutUs">درباره ما</a>
+                                    </li>
+                                    <li class="nav-item">
+                                        <a class="nav-link" href="#">نرم افزار</a>
+                                    </li>
+                                    <li class="nav-item">
+                                        <a class="nav-link" asp-controller="Blog" asp-action="Index"> وبلاگ </a>
+                                    </li>
+                                    <li class="nav-item">
+                                        <a class="nav-link" asp-controller="Home" asp-action="ContactUs"> تماس با ما</a>
+                                    </li>
+                                </ul>
+
+                            </div>
+                        </div>
+                        <div class="col-md-4 col-sm-6">
+                            <div class="footer-nav-wrap text-white">
+                                <h4 class="text-white">مجاز</h4>
+                                <ul class="nav flex-column">
+                                    <li class="nav-item">
+                                        <a class="nav-link" asp-controller="HelpDesk" asp-action="Index"> راهنمای نرم افزار </a>
+                                    </li>
+                                    <li class="nav-item">
+                                        <a class="nav-link" asp-controller="Pricing" asp-action="Index"> قیمت ها </a>
+                                    </li>
+                                    <li class="nav-item">
+                                        <a class="nav-link" asp-controller="Home" asp-action="Faq"> سوالات متداول </a>
+                                    </li>
+                                    <li class="nav-item">
+                                        <a class="nav-link" asp-controller="Home" asp-action="Rules">شرایط استفاده از خدمات</a>
+                                    </li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-sm-12 col-md-6 col-lg-4">
+                    <div class="row footer-top-wrap mt-md-4 mt-sm-0 mt-lg-0">
+                        <div class="col-12">
+                            <div class="footer-nav-wrap text-white">
+                                <h4 class="text-white">در تماس باشید</h4>
+                                <ul class="get-in-touch-list">
+                                    <li class="d-flex align-items-center py-2"><span
+                                            class="fas fa-map-marker-alt me-2"></span> @Html.Raw(contactInfo.Address)
+                                    </li>
+                                    <li class="d-flex align-items-center py-2"><span
+                                            class="fas fa-envelope me-2"></span> @contactInfo.Email
+                                    </li>
+                                    <li class="d-flex align-items-center py-2">
+                                        <span class="fas fa-phone-alt me-2"></span> @contactInfo.PhoneNumber
+                                    </li>
+                                </ul>
+                                <form class="newsletter-form mt-3">
+                                    <input type="text" class="input-newsletter" placeholder="جهت دریافت تخفیفات و خبرها ایمیل خود را وارد کنید"
+                                           name="EMAIL" required="" autocomplete="off">
+                                    <button type="submit" class="disabled"
+                                            style="pointer-events: all; cursor: pointer;"><i
+                                            class="fas fa-paper-plane"></i></button>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <!--footer top end-->
+
+    <!--footer copyright start-->
+    <div class="footer-bottom gray-light-bg py-2">
+        <div class="container">
+            <div class="row align-items-center justify-content-between">
+                <div class="col-md-5 col-lg-5">
+                    <p class="copyright-text pb-0 mb-0">
+                        @Model.Copyright
+                    </p>
+                </div>
+                <div class="col-md-7 col-lg-6 d-none d-md-block d-lg-block">
+                    <ul class="list-inline policy-nav text-end social-list">
+                        <li class="list-inline-item"><a asp-controller="Home" asp-action="Rules">شرایط استفاده از خدمات تسکجو</a></li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+    <!--footer copyright end-->
+</footer>
+<!--footer section end-->

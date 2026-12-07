@@ -1,0 +1,20 @@
+﻿@{
+    ViewData["Title"] = "پنل مدیریت";
+}
+
+@section Breadcrumb{
+    <breadcrumb page-title="@ViewData["Title"]"></breadcrumb>
+}
+
+@await Component.InvokeAsync("InProgressTicket")
+
+@await Component.InvokeAsync("InProgressContactUs")
+
+
+
+
+
+
+
+
+

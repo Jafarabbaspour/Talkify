@@ -1,0 +1,223 @@
+﻿@using TaskjooSite.Domain.Enums.Plan
+@model IEnumerable<TaskjooSite.Domain.ViewModels.License.ClientSidePlanViewModel>
+@{
+    ViewData["Title"] = "قیمت ها";
+    var userTiers = Model
+        .SelectMany(p => p.PlanItems)
+        .Select(i => i.CountOfUsers)
+        .Distinct()
+        .OrderBy(u => u)
+        .ToList();
+
+    var defaultTierIndex = userTiers.Count > 1 ? userTiers.Count / 2 : 0;
+    var defaultUserCount = userTiers.Any() ? userTiers[defaultTierIndex] : 0;
+
+    var userTiersJson = string.Join(",", userTiers);
+}
+
+@section Styles{
+
+    <link rel="stylesheet" href="/site/css/pricing.css">
+
+}
+
+@section Scripts
+{
+    <script>
+        const rawServerModel = @Html.Raw(Json.Serialize(Model));
+    </script>
+    <script src="/site/js/pricing.js"></script>
+}
+
+@if (Model is not null && Model.Any())
+{
+    <section class="pricing-section  ptb-100 gray-light-bg" >
+        <div class="mx-16">
+            <div class="row justify-content-center">
+                <div class="col-md-9 col-lg-8">
+                    <div class="section-heading text-center mb-5">
+                        <strong class="color-secondary">قیمت گذاری ما</strong>
+                        <h2>قیمت انعطاف پذیر</h2>
+                        <span class="animate-border mx-auto mb-4"></span>
+                        <p class="lead">
+                            بر اساس تعداد اعضا و امکانات موردنیاز تیم خود، مناسب‌ترین پله و بازه زمانی را برای پلتفرم
+                            تسک‌جو انتخاب
+                            کنید.
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="row pricing-length-section justify-content-center mb-5" >
+                <div class="col-md-10 col-lg-8 col-12 text-center">
+
+                    <div class="time-duration-wrap pricing-time-duration mb-5">
+                        <div class="d-inline-flex p-1 bg-white rounded-pill shadow-sm border align-items-center">
+                            @{
+                                var targetLengths = new[] { PlanLength.OneMonth, PlanLength.ThreeMonth, PlanLength.SixMonth, PlanLength.OneYear };
+                                var isFirst = true; 
+                            }
+
+                            @foreach (var length in targetLengths)
+                            {
+                                var enumValue = (int)length;
+                                var inputId = $"duration_{enumValue}";
+                                var displayName = length.GetType()
+                                        .GetField(length.ToString())?
+                                        .GetCustomAttributes(typeof(System.ComponentModel.DataAnnotations.DisplayAttribute), false)
+                                    is System.ComponentModel.DataAnnotations.DisplayAttribute[] attributes && attributes.Any()
+                                    ? attributes.First().GetName() 
+                                    : length.ToString();
+
+                                <input type="radio" 
+                                       class="btn-check d-none ignore" 
+                                       name="duration" 
+                                       id="@inputId" 
+                                       value="@length.ToString()" @(isFirst ? "checked" : "")>
+                                <label class="btn btn-time-toggle rounded-pill px-4 py-2" for="@inputId">
+                                    @displayName
+                                    @if (length == PlanLength.ThreeMonth)
+                                    {
+                                        <span class="badge duration-badge bg-success-soft text-success mr-1">تخفیف</span>
+                                    }
+                                    else if (length == PlanLength.OneYear)
+                                    {
+                                        <span class="badge duration-badge bg-danger-soft text-danger mr-1">ویژه 🔥</span>
+                                    }
+                                </label>
+            
+                                isFirst = false; // بعد از اولین آیتم، مقدار کاذب می‌شود
+                            }
+                        </div>
+                    </div>
+                    
+                    <div class="user-range-card pricing-user-range-card mx-auto bg-white p-4 rounded-custom shadow-sm border">
+                        <div class="d-flex justify-content-between align-items-center mb-4 px-2">
+                            <span class="text-muted font-weight-500">ابعاد تیم شما:</span>
+                            <span class="bg-primary-soft text-primary px-3 py-1 rounded-pill font-weight-bold user-count">
+                            <span id="currentUserTier">@defaultUserCount</span> کاربر
+                        </span>
+                        </div>
+
+                        <div class="position-relative px-2">
+                            <input type="range"
+                                   class="form-range custom-slider w-100 ignore"
+                                   min="0"
+                                   max="@(userTiers.Count - 1)"
+                                   step="1"
+                                   value="@defaultTierIndex"
+                                   id="tierSlider"
+                                   data-tiers="@userTiersJson">
+
+                            <div class="d-flex justify-content-between pricing-slider-label text-muted mt-3 font-weight-500 small-caps"
+                                 id="sliderLabels" >
+                                @foreach (var tier in userTiers)
+                                {
+                                    <span>@tier</span>
+                                }
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+<div class="row align-items-stretch justify-content-center pricing-cards-section" >
+    @foreach (var plan in Model)
+    {
+        <div class="col-lg-3 col-md-6 col-12 mb-4 plan-card-container" data-plan-id="@plan.Id">
+            <div class="card text-center single-pricing-pack h-100 d-flex flex-column">
+                
+                <div class="price-img pt-5">
+                    @if (!string.IsNullOrEmpty(plan.PlanIcon))
+                    {
+                        @Html.Raw(plan.PlanIcon)
+                    }
+                    else
+                    {
+                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 150 150" class="pricing-card-svg">
+                            <circle cx="75" cy="75" r="50" fill="#64748b" opacity="0.12"/>
+                        </svg>
+                    }
+                </div>
+
+                <div class="card-header py-4 border-0 pricing-header bg-transparent">
+                    @if (plan.IsFree)
+                    {
+                        <div class="price text-center mb-0" id="price-display-@plan.Id">رایگان</div>
+                    }
+                    else
+                    {
+                        <div class="price text-center mb-0">
+                            <span id="price-display-@plan.Id">۰</span> <span>تومان</span>
+                        </div>
+                    }
+                </div>
+
+                <div class="price-name">
+                    <h5 class="mb-0">@plan.Title</h5>
+                </div>
+
+                <div class="card-body d-flex flex-column flex-grow-1">
+                    <ul class="list-unstyled mb-4 pricing-feature-list pricing-plan-title flex-grow-1" 
+                        id="features-list-@plan.Id">
+                    </ul>
+                    
+                    <div class="mt-auto">
+                        @if (plan.IsFree)
+                        {
+                            <a href="#" class="btn outline-btn mb-3">شروع رایگان</a>
+                        }
+                        else
+                        {
+                            <a href="#" class="btn primary-solid-btn mb-3">هم اکنون بخرید</a>
+                        }
+                    </div>
+                </div>
+
+                <div class="form-check mb-3 d-flex align-items-center justify-content-center gap-2">
+                    <input class="form-check-input compare-checkbox" type="checkbox" data-plan-id="@plan.Id" id="compare-@plan.Id">
+                    <label class="form-check-input-label small text-muted pricing-add-to-comparison-label" for="compare-@plan.Id" >
+                        مقایسه پلن
+                    </label>
+                </div>
+
+            </div>
+        </div>
+    }
+</div>
+        
+            </div>
+    </section>
+    <div class="col-12">
+        <div class="support-cta text-center mt-5">
+            <h5 class="mb-1"><span class="ti-headphone-alt color-primary me-3"></span>ما برای کمک به شما
+                اینجا
+                هستیم
+            </h5>
+            <p>سؤال دارید؟ <a href="#">اکنون با ما گپ بزنید</a> یا <a href="#">برای ارتباط با ما ایمیل
+                بفرستید</a> .</p>
+        </div>
+    </div>
+
+    <div class="row justify-content-center mt-5 d-none pricing-compare-section" id="compareSection">
+        <div class="col-12">
+            <div class="section-heading text-center mb-4">
+                <h5>مقایسه اختصاصی پلن‌های انتخاب شده</h5>
+                <p class="text-muted small">ویژگی‌ها و جزئیات پکیج‌های مدنظرتان را در یک نگاه کنار هم بررسی کنید.
+                </p>
+            </div>
+
+            <div class="table-responsive bg-white rounded-custom shadow-sm border p-3">
+                <table class="table table-bordered text-center align-middle mb-0" id="compareTable">
+                    <thead>
+                    <tr class="bg-light compare-section-table-head" id="compareTableHead">
+                        <th>ویژگی‌های اصلی</th>
+                    </tr>
+                    </thead>
+                    <tbody id="compareTableBody">
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+}

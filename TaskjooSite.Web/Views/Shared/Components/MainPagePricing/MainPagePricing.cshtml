@@ -1,0 +1,91 @@
+﻿@using TaskjooSite.Application.Extensions
+@model IEnumerable<TaskjooSite.Domain.ViewModels.License.ClientSideMainPagePlanViewModel>
+
+@section Styles{
+
+    <link rel="stylesheet" href="/site/css/pricing.css">
+}
+
+@if (Model is not null && Model.Any())
+{
+    <section class="pricing-section ptb-100 gray-light-bg">
+        <div class="container">
+            <div class="row justify-content-center">
+                <div class="col-md-9 col-lg-8">
+                    <div class="section-heading text-center mb-5">
+                        <h2>قیمت انعطاف پذیر</h2>
+                        <span class="animate-border mx-auto mb-4"></span>
+                        <p class="lead">
+                            برای مشاهده تمامی طرح ها و مقایسه بین آنها وارد
+                            <a asp-controller="Pricing" target="_blank" asp-action="Index"> صفحه قیمت ها</a>
+                            شوید
+                        </p>
+                        
+                        <div class="d-flex justify-content-center">
+                            <a asp-controller="Pricing" target="_blank" asp-action="Index" class="btn secondary-solid-btn">  رایگان شروع کن</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="row align-items-center justify-content-center">
+                @foreach (var plan in Model.Where(p => !p.IsFree))
+                {
+                    <div class="col-lg-4 col-md-6 col-12 mb-4 plan-card-container" data-plan-id="@plan.Id">
+                        <div class="card text-center single-pricing-pack h-100 d-flex flex-column">
+
+                            <div class="price-img pt-5">
+                                @if (!string.IsNullOrEmpty(plan.PlanIcon))
+                                {
+                                    @Html.Raw(plan.PlanIcon)
+                                }
+                                else
+                                {
+                                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 150 150"
+                                         class="pricing-card-svg">
+                                        <circle cx="75" cy="75" r="50" fill="#64748b" opacity="0.12"/>
+                                    </svg>
+                                }
+                            </div>
+
+                            <div class="card-header py-4 border-0 pricing-header bg-transparent">
+
+                                <div class="price text-center mb-0">
+                                    <span id="price-display-@plan.Id">@plan.PlanItem.Price.ToPrice()</span>
+                                    <span>تومان</span>
+                                </div>
+                            </div>
+
+                            <div class="price-name">
+                                <h5 class="mb-0">@plan.Title (@plan.PlanItem.PlanLength.GetEnumName())</h5>
+                            </div>
+
+                            <div class="card-body">
+                                <ul class="list-unstyled mb-4 pricing-feature-list">
+                                    <li>@Html.Raw(plan.PlanItem.AdditionalInfo)</li>
+
+                                    @* @foreach (var item in plan.PlanItem.OptionsOfItem) *@
+                                    @* { *@
+                                    @*     <li>@item.OptionOfSoftware.Name</li> *@
+                                    @* } *@
+                                </ul>
+                                <a href="#" class="btn outline-btn mb-3" target="_blank">هم اکنون بخرید</a>
+                            </div>
+                            
+                        </div>
+                    </div>
+                }
+
+                <div class="col-12">
+                    <div class="support-cta text-center mt-5">
+                        <h5 class="mb-1"><span class="ti-headphone-alt color-primary me-3"></span>ما برای کمک به شما
+                            اینجا
+                            هستیم
+                        </h5>
+                        <p>سؤال دارید؟ <a href="#">اکنون با ما پشتیبانهای ما چت کنید </a> یا <a asp-controller="Home" asp-action="ContactUs">با ما ارتباط برقرار کنید
+                                </a> .</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+}

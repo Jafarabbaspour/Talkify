@@ -1,0 +1,54 @@
+﻿
+@using TaskjooSite.Application.Statics
+@model List<TaskjooSite.Domain.ViewModels.Customer.ClientSideCustomerReviewViewModel>
+
+@if (Model is not null && Model.Any())
+{
+       <section class="testimonial-section ptb-100"
+         style="background: url('/site/img/testimonial-bg.png')no-repeat center center / cover">
+    <div class="container">
+        <div class="row align-items-center">
+            <div class="col-md-6 col-lg-5 text-white">
+                <div class="testimonial-heading text-white">
+                    <h2 class="text-white">آنچه مشتری ما درباره ما می گوید</h2>
+                    <span class="animate-border mb-4"></span>
+                    <p>
+                        نظرات مشتریان، بهترین معیار برای سنجش کیفیت خدمات ماست. همراهی کسب‌وکارهای مختلف باعث شده تا سامانه‌ای سریع، کاربردی و قابل اعتماد برای مدیریت پروژه و کارهای تیمی ارائه دهیم.
+                    </p>
+                </div>
+            </div>
+            <div class="col-md-6 col-lg-6">
+                <div class="testimonial-content-wrap">
+                    <img src="/site/img/testimonial-arrow-top.png" class="img-fluid testimonial-tb-shape shape-top"
+                         alt="شکل توصیفی">
+                    <div class="owl-carousel owl-theme client-testimonial-1 custom-dot testimonial-shape">
+                        @foreach (var item in Model)
+                        {
+                            <div class="item">
+                                <div class="testimonial-quote-wrap">
+                                    <div class="media author-info mb-3">
+                                        <div class="author-img me-3">
+                                            <img src="@FilePaths.CustomerReviewImage@item.ImageName" alt="@item.Name" class="img-fluid">
+                                        </div>
+                                        <div class="media-body text-white">
+                                            <h5 class="mb-0 text-white">@item.Name</h5>
+                                            <span>@item.TitleOfCustomer</span>
+                                        </div>
+                                        <span class="fas fa-quote-right icon-md text-white"></span>
+                                    </div>
+                                    <div class="client-say text-white">
+                                       @Html.Raw(item.Review)
+                                    </div>
+                                </div>
+                            </div>
+                        }
+                    </div>
+                    <img src="/site/img/testimonial-arrow-bottom.png"
+                         class="img-fluid testimonial-tb-shape shape-bottom" alt="شکل توصیفی">
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+}

@@ -1,0 +1,200 @@
+@using TaskjooSite.Application.Extensions
+@using TaskjooSite.Domain.Enums.Common
+@using TaskjooSite.Domain.Enums.ContactUs
+@using TaskjooSite.Domain.Shared
+@using Microsoft.AspNetCore.Mvc.TagHelpers
+@using TaskjooSite.Data.Statics
+@model TaskjooSite.Domain.ViewModels.Admin.ContactUs.AdminFilterContactViewModel
+
+@{
+  ViewData["Title"] = "لیست درخواست های تماس با ما";
+}
+
+@section Breadcrumb
+{
+  <breadcrumb page-title="@ViewData["Title"]">
+    <breadcrumb-item last-active-item="true">@ViewData["Title"]</breadcrumb-item>
+  </breadcrumb>
+}
+
+<div class="row">
+  <div class="col-12">
+    <div class="card">
+      <div class="card-body">
+        <div class="mb-4">
+          <h2 class="card-title">فیلتــر</h2>
+        </div>
+        <div>
+          <form asp-area="Admin"
+                asp-controller="Contact"
+                asp-action="List"
+                id="filter-search"
+                method="get"
+                class="floating-labels"
+                no-validation>
+            <input asp-for="Page" type="hidden"/>
+            <div class="row filter-form justify-content-center">
+              <div class="form-group col-12 col-md-3 mb-4">
+                <input asp-for="Title" class="form-control">
+                <span class="bar"></span>
+                <label asp-for="Title"></label>
+              </div>
+              <div class="form-group col-12 col-md-3 mb-4">
+                <select class="form-control form-select" asp-for="FilterOrderBy"
+                        asp-items="@Html.GetEnumSelectList<FilterOrderBy>()"></select>
+                <span class="bar"></span>
+                <label asp-for="FilterOrderBy"></label>
+              </div>
+              <div class="form-group col-12 col-md-3 mb-4">
+                <select class="form-control form-select" asp-for="DeleteStatus"
+                        asp-items="@Html.GetEnumSelectList<DeleteStatus>()"></select>
+                <span class="bar"></span>
+                <label asp-for="DeleteStatus"></label>
+              </div>
+              <div class="form-group col-12 col-md-3 mb-4">
+                <select class="form-control form-select" asp-for="ContactUsStatus"
+                        asp-items="@Html.GetEnumSelectList<ContactUsStatus>()"></select>
+                <span class="bar"></span>
+                <label asp-for="ContactUsStatus"></label>
+              </div>
+
+              <div class=" col-12 mt-3 d-md-flex">
+                <div class="col-12 col-md-2 p-0 me-1">
+                  <button class="btn btn-rounded btn-outline-primary w-100" type="submit">جستجو
+                  </button>
+                </div>
+                @if (Model.HasFilters())
+                {
+                  <div class="col-12 col-md-2 p-0 mt-3 mt-md-0">
+                    <a class="btn btn-rounded btn-danger w-100 text-nowrap"
+                       asp-area="Admin"
+                       asp-controller="Contact"
+                       asp-action="List">حذف فیلتر ها
+                    </a>
+                  </div>
+                }
+              </div>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="col-12">
+    <div class="card">
+      <div class="card-body">
+        <div class="mb-3 d-flex justify-content-between align-items-center">
+          <div>
+            <h2 class="card-title">@ViewData["Title"]</h2>
+          </div>
+        </div>
+        @if (Model.Entities is not null && Model.Entities.Any())
+        {
+          <div class="table-responsive mb-4 border rounded-1">
+
+            <table class="table text-nowrap mb-0 align-middle">
+              <thead class="text-dark fs-4">
+              <tr>
+                <th>
+                  <h6 class="fs-4 fw-semibold mb-0">عنوان</h6>
+                </th>
+                <th>
+                  <h6 class="fs-4 fw-semibold mb-0">نام و نام خانوادگی</h6>
+                </th>
+                <th>
+                  <h6 class="fs-4 fw-semibold mb-0">شماره همراه</h6>
+                </th>
+                <th>
+                  <h6 class="fs-4 fw-semibold mb-0">ایمیل</h6>
+                </th>
+                <th>
+                  <h6 class="fs-4 fw-semibold mb-0">تاریخ ایجاد</h6>
+                </th>
+                <th>
+                  <h6 class="fs-4 fw-semibold mb-0">وضعیت</h6>
+                </th>
+                <th>
+                  <h6 class="fs-4 fw-semibold mb-0">عملیات</h6>
+                </th>
+
+              </tr>
+              </thead>
+              <tbody>
+              @foreach (var contact in Model.Entities)
+              {
+                <tr>
+                  <td>
+                    <p class="mb-0 fw-normal fs-4">@contact.Subject</p>
+                  </td>
+                  <td>
+                    <p class="mb-0 fw-normal fs-4">@contact.FullName</p>
+                  </td>
+                  <td>
+                    <p class="mb-0 fw-normal fs-4">@contact.PhoneNumber</p>
+                  </td>
+                  <td>
+                    <p class="mb-0 fw-normal fs-4">@contact.Email</p>
+                  </td>
+                  <td>
+                    <p class="mb-0 fw-normal fs-4">@contact.CreateDate.ToShamsiDateTime()</p>
+                  </td>
+                  @if (contact.Answer == null)
+                  {
+                    <td>
+                      <span class="badge bg-danger-subtle text-danger">بدون پاسخ</span>
+                    </td>
+                  }
+                  else
+                  {
+                    <td>
+                      <span class="badge bg-success-subtle text-success">پاسخ داده شده</span>
+                    </td>
+                  }
+                  <td>
+
+                    <a invoke-permission="@PermissionName.AnswerContactUs"
+                       asp-area="Admin"
+                       asp-controller="Contact"
+                       asp-action="Answer"
+                       asp-route-id="@contact.Id"
+                       asp-route-page="@Model.Page"
+                       asp-route-redirectUrl=""
+                       class="text-info removeAfterDelete @(contact.IsDeleted ? "d-none" : "")"
+                       title="مشاهده و پاسخ">
+                      <i class="fa-regular fa-eye" style="width: 22px; height: 22px;"></i>                    </a>
+                    @if (contact.IsDeleted)
+                    {
+                      <a invoke-permission="@PermissionName.DeleteOrRecoverContactUs"
+                         class="text-info"
+                         onclick="ConfirmRecover(this, '@Url.Action("DeleteOrRecover", "Contact", new { area = "Admin", id = contact.Id })')"
+                         title="بازگردانی">
+                        <i class="fa-regular fa-trash-restore-alt" style="width: 22px; height: 22px;"></i>
+                      </a>
+                    }
+                    else
+                    {
+                      <a invoke-permission="@PermissionName.DeleteOrRecoverContactUs"
+                         class="text-danger"
+                         onclick="ConfirmDelete(this, '@Url.Action("DeleteOrRecover", "Contact", new { area = "Admin", id = contact.Id })')"
+                         title="حذف">
+                        <i class="fa-regular fa-trash-can" style="width: 22px; height: 22px;"></i>
+                      </a>
+                    }
+                  </td>
+                </tr>
+              }
+              </tbody>
+
+
+            </table>
+          </div>
+          <partial name="_PagingPartial" model="@Model.GetCurrentPaging()"/>
+        }
+        else
+        {
+          <partial name="_NotFoundPartial"/>
+        }
+      </div>
+    </div>
+  </div>
+</div>

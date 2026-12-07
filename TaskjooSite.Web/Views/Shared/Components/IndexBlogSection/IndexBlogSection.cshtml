@@ -1,0 +1,61 @@
+﻿@using TaskjooSite.Application.Extensions
+@using TaskjooSite.Application.Statics
+@model List<TaskjooSite.Domain.ViewModels.Client.Blog.ClientBlogDetailsViewModel>
+
+<section class="our-blog-section ptb-100">
+    <div class="container">
+        <div class="row justify-content-center">
+            <div class="col-md-10 col-lg-9">
+                <div class="section-heading text-center mb-5">
+                    <strong class="color-secondary"> وبلاگ</strong>
+                    <h2>آخرین مقالات </h2>
+                    <span class="animate-border mx-auto mb-4"></span>
+                </div>
+            </div>
+        </div>
+        <div class="row">
+            @if (Model is not null && Model.Any())
+            {
+                foreach (var item in Model)
+                {
+                    <div class="col-md-4">
+                        <div class="single-blog-card card border-0 shadow-sm">
+
+                            <div class="blog-img position-relative">
+                                <img src="@(FilePaths.BlogOriginalImage + item.Image)" class="card-img-top"
+                                     alt="@item.Title">
+                                <div class="meta-date">
+                                    <small>@item.CreatedDate.ToShamsiDateWithoutDayName() </small>
+                                    @* <small>تیر</small> *@
+                                </div>
+                            </div>
+                            <div class="card-body blog-card-body">
+                                <div class="post-meta mb-2">
+                                    <ul class="list-inline meta-list">
+                                        <li class="list-inline-item"><i class="fas fa-heart me-2"></i><span>45</span>
+                                            نظر
+                                        </li>
+                                        <li class="list-inline-item"><i class="fas fa-clock me-2"></i><span> زمان مطالعه: </span>
+                                            @item.TimeToRead دقیقه
+                                        </li>
+                                    </ul>
+                                </div>
+                                <h3 class="h5 mb-2 card-title"><a asp-area="" asp-controller="Blog" asp-action="Details"
+                                                                  asp-route-slug="@item.Slug">@item.Title</a></h3>
+                                @Html.Raw(item.ShortDescription)
+                                <a asp-area="" asp-controller="Blog" asp-action="Details" asp-route-slug="@item.Slug"
+                                   class="detail-link">بیشتر بخوانید <span class="ti-arrow-left"></span></a>
+                            </div>
+                        </div>
+                    </div>
+                }
+            }
+            
+            <div class="d-flex justify-content-center">
+                <a asp-controller="Blog" target="_blank" asp-action="Index" class="btn primary-solid-btn">  مشاهده همه</a>
+                
+            </div>
+
+        </div>
+    </div>
+</section>

@@ -1,0 +1,111 @@
+﻿@using TaskjooSite.Application.Statics
+@using TaskjooSite.Domain.ViewModels.Blog
+@model TaskjooSite.Domain.ViewModels.Client.Blog.ClientFilterBlogViewModel
+@{
+    ViewData["Title"] = "راهنمای نرم افزار";
+    var categories = ViewBag.Categories is not null ? ViewBag.Categories as List<HelpDeskCategoryViewModel> : new List<HelpDeskCategoryViewModel>();
+}
+
+<section class="hero-section ptb-100 gradient-overlay"
+         style="background: url('/site/img/header-bg-5.jpg') no-repeat center center / cover">
+    <div class="container">
+        <div class="row justify-content-center">
+            <div class="col-md-8 col-lg-7">
+                <div class="page-header-content text-white text-center pt-sm-5 pt-md-5 pt-lg-0">
+                    <h1 class="text-white mb-0 position-relative">راهنمای نرم افزار</h1>
+                    <div class="custom-breadcrumb">
+                        <ol class="breadcrumb d-inline-block bg-transparent py-0 rtl">
+                            <li class="list-inline-item breadcrumb-item"><a href="/">خانه</a></li>
+                            <li class="list-inline-item breadcrumb-item active">راهنما</li>
+                        </ol>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+<section class="our-portfolio-section ptb-100">
+    <div class="container">
+        <div class="row justify-content-center">
+            <div class="col-lg-8">
+                <div class="section-heading text-center mb-4">
+                    <h2>راهنمای استفاده از نرم افزار</h2>
+                    <span class="animate-border mx-auto mb-4"></span>
+                    <p class="lead">
+                        در این بخش می‌توانید آموزش‌ها، راهنماها و اطلاعات موردنیاز برای استفاده بهتر از نرم‌افزار را مشاهده کنید.
+                        هدف این راهنما، کمک به شما برای آشنایی با امکانات مختلف سامانه و استفاده آسان‌تر و سریع‌تر از قابلیت‌های آن است.
+
+                        با مطالعه مقالات و آموزش‌های موجود، می‌توانید پاسخ بسیاری از سوالات خود را پیدا کرده و تجربه بهتری در استفاده از نرم‌افزار داشته باشید.
+                    </p>
+                </div>
+            </div>
+        </div>
+        <div class="row justify-content-center m-5">
+            <div class="col-md-5 col-lg-5 position-relative">
+                <form asp-action="Index" asp-controller="HelpDesk" method="post"
+                      class="subscribe-form subscribe-form-footer subscribe-form-two d-none d-md-block d-lg-block">
+                    <div class="d-flex align-items-center">
+                        <input asp-for="Title" type="text" class="form-control input ps-4" id="email-footer"
+                               placeholder="جستجو ...">
+                        <input type="submit" class="button btn secondary-solid-btn" id="submit-footer" value="جستجو">
+                    </div>
+                </form>
+            </div>
+        </div>
+        <div class="row mt-5">
+            <div class="col-md-12">
+
+                <div class="text-center pb-2">
+                    <button type="button" class="filter-btn" data-mixitup-control="" data-filter="all">همه</button>
+
+                    @if (categories is not null)
+                    {
+                        foreach (var item in categories.GroupBy(x => x.Id).Select(g => g.First()))
+                        {
+                            <button type="button" class="filter-btn" data-mixitup-control=""
+                                    data-filter=".cat-@item.Id">
+                                @item.Title
+                            </button>
+                        }
+                    }
+                </div>
+                
+                @if (Model.Entities != null && Model.Entities.Any())
+                {
+                    <div class="portfolio-container" id="MixItUp">
+                        @foreach (var blog in Model.Entities)
+                        {
+                            <div class="mix portfolio-item cat-@blog.CategoryId" data-ref="mixitup-target">
+                                <div class="portfolio-wrapper">
+                                    <a asp-action="Details" asp-route-slug="@blog.Slug" target="_blank">
+                                        <div class="content-overlay"></div>
+                                        <img src="@(FilePaths.BlogOriginalImage + blog.Image)"
+                                             class="card-img-top aspect-ratio"
+                                             alt="@blog.Title">
+                                        <div class="content-details fadeIn-bottom text-white">
+                                            <h5 class="text-white mb-1">@blog.Title</h5>
+                                            <p><span> زمان مطالعه: </span>
+                                                @blog.TimeToRead دقیقه</p>
+                                        </div>
+                                    </a>
+                                    <div class="text-center p-4">
+                                        <h5 class="mb-1">@blog.Title</h5>
+                                        <span class="clamp-text">@Html.Raw(blog.ShortDescription)</span>
+                                    </div>
+                                </div>
+                            </div>
+                        }
+
+                        <div class="gap"></div>
+                        <div class="gap"></div>
+                        <div class="gap"></div>
+                    </div>
+                }
+                else
+                {
+                    <div class="alert alert-warning text-center col-12">موردی یافت نشد.</div>
+                }
+            </div>
+        </div>
+    </div>
+</section>

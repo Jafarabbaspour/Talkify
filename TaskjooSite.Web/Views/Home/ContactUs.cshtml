@@ -1,0 +1,158 @@
+﻿
+@model TaskjooSite.Domain.ViewModels.Client.ContactUs.ClientCreateContactViewModel
+@{
+    ViewData["Title"] = "تماس با ما";
+}
+
+!--header section start-->
+    <section class="hero-section ptb-100 gradient-overlay" style="background: url('/site/img/header-bg-5.jpg')no-repeat center center / cover">
+        <div class="container">
+            <div class="row justify-content-center">
+                <div class="col-md-8 col-lg-7">
+                    <div class="page-header-content text-white text-center pt-sm-5 pt-md-5 pt-lg-0">
+                        <h1 class="text-white mb-0 position-relative">با ما تماس بگیرید</h1>
+                        <div class="custom-breadcrumb">
+                            <ol class="breadcrumb d-inline-block bg-transparent py-0 rtl">
+                                <li class="list-inline-item breadcrumb-item"><a href="/">خانه</a></li>
+                                <li class="list-inline-item breadcrumb-item active">با ما تماس بگیرید</li>
+                            </ol>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+<section class="contact-us-promo pt-100">
+    <div class="container">
+        <div class="row">
+            <div class="col-lg-3 col-md-6 col-sm-6">
+                <!-- کلاس h-100 اضافه شد -->
+                <div class="card single-promo-card single-promo-hover text-center shadow-sm h-100">
+                    <div class="card-body py-5">
+                        <div class="pb-2">
+                            <span class="ti-mobile icon-sm color-secondary"></span>
+                        </div>
+                        <div><h5 class="mb-2">با ما تماس بگیرید</h5>
+                            <p class="text-muted mb-0">@Model.ContactInformation?.PhoneNumber</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-3 col-md-6 col-sm-6">
+                <!-- کلاس h-100 اضافه شد -->
+                <div class="card single-promo-card single-promo-hover text-center shadow-sm h-100">
+                    <div class="card-body py-5">
+                        <div class="pb-2">
+                            <span class="ti-location-pin icon-sm color-secondary"></span>
+                        </div>
+                        <div><h5 class="mb-2">ما را ملاقات کنید</h5>
+                            <p class="text-muted mb-0">@Html.Raw(Model.ContactInformation?.Address)</p></div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-3 col-md-6 col-sm-6">
+                <!-- کلاس h-100 اضافه شد -->
+                <div class="card single-promo-card single-promo-hover text-center shadow-sm h-100">
+                    <div class="card-body py-5">
+                        <div class="pb-2">
+                            <span class="ti-email icon-sm color-secondary"></span>
+                        </div>
+                        <div><h5 class="mb-2">به ما ایمیل بزنید</h5>
+                            <p class="text-muted mb-0">@Model.ContactInformation?.Email</p></div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-3 col-md-6 col-sm-6">
+                <!-- کلاس h-100 اضافه شد -->
+                <div class="card single-promo-card single-promo-hover text-center shadow-sm h-100">
+                    <div class="card-body py-5">
+                        <div class="pb-2">
+                            <span class="ti-headphone-alt icon-sm color-secondary"></span>
+                        </div>
+                        <div><h5 class="mb-2">تماس با پشتیبانی</h5>
+                            <p class="text-muted mb-0">@Html.Raw(Model.ContactInformation?.TimeToContact)</p></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>  
+    <section class="contact-us-section ptb-100">
+        <div class="container">
+            <div class="row justify-content-around">
+                <div class="col-md-6">
+                    <div class="contact-us-form gray-light-bg rounded p-5">
+                        <h4>برای شروع آماده هستید؟</h4>
+                        <form asp-action="ContactUsForm" method="POST"  class="contact-us-form" novalidate="novalidate">
+                            <div class="form-row">
+                                <div class="col-12">
+                                    <div class="form-group">
+                                        <input type="text" class="form-control" asp-for="Subject" placeholder="موضوع پیام" >
+                                        <span class="text-danger" asp-validation-for="Subject"></span>
+                                    </div>
+                                </div>
+                                <div class="col-12">
+                                    <div class="form-group">
+                                        <input type="text" class="form-control" asp-for="FullName" placeholder="نام را وارد کنید" >
+                                        <span class="text-danger" asp-validation-for="FullName"></span>
+                                    </div>
+                                </div>
+                                <div class="col-12">
+                                    <div class="form-group">
+                                        <input type="number" class="form-control" asp-for="PhoneNumber" placeholder="شماره تماس">
+                                        <span class="text-danger" asp-validation-for="PhoneNumber"></span>
+                                        
+                                    </div>
+                                </div> 
+                                <div class="col-12">
+                                    <div class="form-group">
+                                        <input type="email" class="form-control" asp-for="Email" placeholder="ایمیل را وارد کنید" >
+                                        <span class="text-danger" asp-validation-for="Email"></span>
+                                        
+                                    </div>
+                                </div>
+                                <div class="col-12">
+                                    <div class="form-group">
+                                        <textarea asp-for="Message"  class="form-control" rows="10" cols="25" placeholder="پیام"></textarea>
+                                        <span class="text-danger" asp-validation-for="Message"></span>
+                                        
+                                    </div>
+                                </div>
+                                <div class="col-sm-12 mt-3">
+                                    <button type="submit" class="btn secondary-solid-btn" id="btnContactUs">
+                                        ثبت پیام
+                                    </button>
+                                </div>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+                <div class="col-md-5">
+                    <div class="contact-us-content">
+                        <h3>
+                            به دنبال راهکاری برای نظم‌دهی به کارهای تیم خود هستید؟
+                        </h3>
+                        <p class="lead">
+                            اگر برای انتخاب پلن مناسب، راه‌اندازی اختصاصی سازمان یا دریافت دموی رایگان نرم‌افزار نیاز به راهنمایی دارید، کارشناسان ما آماده پاسخگویی به شما هستند. پیام بگذارید تا در کوتاه‌ترین زمان با شما تماس بگیریم.
+                        </p>
+                        
+                        <hr class="my-5">
+
+                        <h5>دفتر مرکزی ما</h5>
+                        <address>
+                            @Html.Raw(Model.ContactInformation?.Address)
+                        </address>
+                        <br>
+                        <span>تلفن: @Model.ContactInformation?.PhoneNumber </span> <br>
+                        <span>ایمیل: <a href="mailto:@Model.ContactInformation?.Email" class="link-color">@Model.ContactInformation?.Email</a></span>
+
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+    @* *@
+    @* <div class="google-map"> *@
+    @*     <iframe src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3151.83543450937!2d144.953735315922!3d-37.817323442021234!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x6ad65d4c2b349649%3A0xb6899234e561db11!2sEnvato!5e0!3m2!1sen!2sbd!4v1571030260624!5m2!1sen!2sbd" height="450" style="border:0;" allowfullscreen=""></iframe> *@
+    @* </div> *@

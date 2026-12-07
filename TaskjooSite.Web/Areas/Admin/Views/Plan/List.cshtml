@@ -1,0 +1,187 @@
+﻿@using Microsoft.AspNetCore.Mvc.TagHelpers
+@using TaskjooSite.Application.Extensions
+@using TaskjooSite.Data.Statics
+@using TaskjooSite.Domain.Enums.Common
+@using TaskjooSite.Domain.Enums.Plan
+@using TaskjooSite.Web.Helpers.TagHelpers
+@model TaskjooSite.Domain.ViewModels.License.AdminFilterPlansViewModel
+@{
+    ViewData["Title"] = "لیست پلن ها";
+}
+
+@section Breadcrumb
+{
+    <breadcrumb page-title="@ViewData["Title"]">
+        <breadcrumb-item last-active-item="true">@ViewData["Title"]</breadcrumb-item>
+    </breadcrumb>
+}
+
+<div class="row">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-body">
+                <div class="mb-4">
+                    <h2 class="card-title">فیلتــر</h2>
+                </div>
+                <div>
+                    <form asp-area="Admin"
+                          asp-controller="Plan"
+                          asp-action="List"
+                          method="get"
+                          id="filter-search"
+                          class="floating-labels"
+                          no-validation>
+                        <input asp-for="Page" type="hidden"/>
+                        <input asp-for="IsAjax" value="@Model.IsAjax" type="hidden"/>
+                        
+                        <div class="row filter-form">
+                            <div class="form-group col-12 col-md-4 mb-4">
+                                <input asp-for="Title" class="form-control">
+                                <span class="bar"></span>
+                                <label asp-for="Title"></label>
+                            </div>
+                            <div class="form-group col-12 col-md-4 mb-4">
+                                <select class="form-control form-select" asp-for="DeleteStatus"
+                                        asp-items="@Html.GetEnumSelectList<DeleteStatus>()"></select>
+                                <span class="bar"></span>
+                                <label asp-for="DeleteStatus"></label>
+                            </div>
+
+                            <div class="col-12 mt-3 d-md-flex">
+                                <div class="col-12 col-md-2 p-0 me-1">
+                                    <button class="btn btn-rounded btn-outline-primary w-100" type="submit">جستجو
+                                    </button>
+                                </div>
+                                @if (Model.HasFilters())
+                                {
+                                    <div class="col-12 col-md-2 p-0 mt-3 mt-md-0">
+                                        <a class="btn btn-rounded btn-danger w-100 text-nowrap"
+                                           asp-area="Admin"
+                                           asp-controller="Plan"
+                                           asp-action="List">حذف فیلتر ها
+                                        </a>
+                                    </div>
+                                }
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-12">
+        <div class="card">
+            <div class="card-body">
+                <div class="mb-3 d-flex justify-content-between align-items-center">
+                    <div>
+                        <h2 class="card-title">@ViewData["Title"]</h2>
+                    </div>
+                    <div invoke-permission="@PermissionName.CreateRole">
+                        <a class="btn btn-rounded btn-success"
+                           asp-area="Admin"
+                           asp-controller="Plan"
+                           asp-action="Create"
+                           asp-ajax="true"
+                           asp-ajax-modal-type="Medium"
+                           asp-ajax-modal-title="افزودن پلن"
+                           asp-ajax-validation="true">افزودن</a>
+                    </div>
+                </div>
+                @if (Model.Entities is not null && Model.Entities.Any())
+                {
+                    <div class="table-responsive mb-4 border rounded-1">
+
+                        <table class="table text-nowrap mb-0 align-middle">
+                            <thead class="text-dark fs-4">
+                            <tr>
+                                <th>
+                                    <h6 class="fs-4 fw-semibold mb-0">عنوان </h6>
+                                </th>
+                                <th>
+                                    <h6 class="fs-4 fw-semibold mb-0">نوع پلن </h6>
+                                </th>
+                                <th>
+                                    <h6 class="fs-4 fw-semibold mb-0">نوع پلن از نظر هزینه </h6>
+                                </th>
+                                <th>
+                                    <h6 class="fs-4 fw-semibold mb-0">عملیات</h6>
+                                </th>
+                            </tr>
+                            </thead>
+                            <tbody>
+                            @foreach (var plan in Model.Entities)
+                            {
+                                <tr>
+                                    <td>
+                                        <p class="mb-0 fw-normal fs-4">@plan.Title</p>
+                                    </td>
+                                    <td>
+                                        <p class="mb-0 fw-normal fs-4 text@(plan.Type == PlanType.Personal ? "-info" : plan.Type == PlanType.Commercial ? "-success" : "-danger")">
+                                            @plan.Type.GetEnumName()
+                                        </p>
+                                    </td>
+                                    <td>
+                                        <p class="mb-0 fw-normal fs-4 
+                                        text@(plan.IsFree ? "-danger" : "-success")">
+                                            @(plan.IsFree ? "رایگان": " پولی") 
+                                        </p>
+                                    </td>
+                                    <td>
+                                        <a invoke-permission="@PermissionName.SetPermissionToRole"
+                                           asp-area="Admin"
+                                           asp-controller="PlanItem"
+                                           asp-action="List"
+                                           asp-route-PlanId="@plan.Id"
+                                           class="text-primary removeAfterDelete @(plan.IsDeleted ? "d-none" : "")"
+                                           title="لیست آیتم ها">
+                                            <i class="fa-regular fa-list-check" style="width: 22px; height: 22px;"></i>
+                                        </a>
+                                            <a invoke-permission="@PermissionName.UpdateRole"
+                                               asp-area="Admin"
+                                               asp-controller="Plan"
+                                               asp-action="Update"
+                                               asp-ajax="true"
+                                               asp-ajax-modal-type="Medium"
+                                               asp-ajax-modal-title="ویرایش پلن"
+                                               asp-ajax-validation="true"
+                                               asp-route-id="@plan.Id"
+                                               class="text-warning removeAfterDelete @(plan.IsDeleted ? "d-none" : "")"
+                                               title="ویرایش">
+                                                <i class="fa-regular fa-pen-to-square" style="width: 22px; height: 22px;"></i>                                            
+                                                </a>
+                                            @if (plan.IsDeleted)
+                                            {
+                                                <a invoke-permission="@PermissionName.DeleteOrRecoverRole"
+                                                   class="text-info"
+                                                   onclick="ConfirmRecover(this, '@Url.Action("DeleteOrRecover", "Plan", new { area = "Admin", id = plan.Id })')"
+                                                   title="بازگردانی">
+                                                    <i class="fa-regular fa-trash-restore-alt" style="width: 22px; height: 22px;"></i>
+                                                </a>
+                                            }
+                                            else
+                                            {
+                                                <a invoke-permission="@PermissionName.DeleteOrRecoverRole"
+                                                   class="text-danger"
+                                                   onclick="ConfirmDelete(this, '@Url.Action("DeleteOrRecover", "Plan", new { area = "Admin", id = plan.Id })')"
+                                                   title="حذف">
+                                                    <i class="fa-regular fa-trash-can" style="width: 22px; height: 22px;"></i>
+                                                </a>
+                                            }
+                                        
+                                      
+                                    </td>
+                                </tr>
+                            }
+                            </tbody>
+                        </table>
+                    </div>
+                    <partial name="~/Areas/Admin/Views/Shared/_PagingPartial.cshtml" model="@Model.GetCurrentPaging()"/>
+                }
+                else
+                {
+                    <partial name="_NotFoundPartial"/>
+                }
+            </div>
+        </div>
+    </div>
+</div>

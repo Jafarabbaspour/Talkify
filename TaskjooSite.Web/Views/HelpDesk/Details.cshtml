@@ -1,0 +1,76 @@
+﻿@using TaskjooSite.Application.Extensions
+@using TaskjooSite.Application.Statics
+@using TaskjooSite.Domain.ViewModels.Blog
+@using TaskjooSite.Domain.ViewModels.Client.Blog
+@model TaskjooSite.Domain.ViewModels.Client.Blog.ClientBlogDetailsViewModel
+@{
+    ViewData["Title"] = Model.Title;
+}
+
+    <section class="hero-section ptb-100 gradient-overlay blog-header-section">
+        <div class="container">
+            <div class="row justify-content-center">
+                <div class="col-md-8 col-lg-7">
+                    <div class="page-header-content text-white text-center pt-sm-5 pt-md-5 pt-lg-0">
+                        <h5 class="text-white mb-3 position-relative ">@Model.Title</h5>
+                        <div class="custom-breadcrumb">
+                            <ol class="breadcrumb d-inline-block bg-transparent py-0 rtl">
+                                <li class="list-inline-item breadcrumb-item"><a href="/">خانه</a></li>
+                                <li class="list-inline-item breadcrumb-item"><a asp-action="Index" asp-controller="Blog">راهنمای نرم افزار</a></li>
+                            </ol>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+   
+    <div class="module ptb-100">
+        <div class="container">
+            <div class="row">
+                <div class="col-lg-4 col-md-4">
+                    <div class="sidebar-left pr-4">
+
+                        <aside class="widget widget-search">
+                            <form asp-area=""
+                                  asp-controller="HelpDesk"
+                                  asp-action="Index"
+                                  method="get"
+                                  class="floating-labels"
+                                  id="filter-search"
+                                  no-validation>
+                                <input name="Page" value="1" type="hidden"/>
+                                <input id="CategoryId" name="CategoryId" type="hidden"/>
+                                <input class="form-control" name="Title" type="search" placeholder="جستجو">
+                                <button class="search-button" type="submit"><span class="ti-search"></span></button>
+                            </form>
+                        </aside>
+                        
+                        @await Component.InvokeAsync("HelpDeskBlogs", new { categoryId = Model.CategoryId })                        
+                    </div>
+                </div>
+                <div class="col-lg-8 col-md-8">
+                    <!-- Post-->
+                    <article class="post">
+                        <div class="post-preview"><img src="@FilePaths.BlogOriginalImage@Model.Image" alt="@Model.Title" class="img-fluid"></div>
+                        <div class="post-wrapper">
+                            <div class="post-header">
+                                <h1 class="post-title">@Model.Title</h1>
+                                <ul class="post-meta">
+                                    <li>@Model.CreatedDate.ToShamsiDateWithoutDayName() </li>
+                               
+                                    <li><span> مدت زمان مطالعه : @Model.TimeToRead دقیقه</span></li>
+                                </ul>
+                            </div>
+                            <div class="post-content">
+                            @Html.Raw(Model.Description)
+                                </div>
+                        
+                        </div>
+                    </article>
+
+                    
+                </div>
+            </div>
+        </div>
+    </div>

@@ -1,0 +1,91 @@
+﻿@using TaskjooSite.Application.Statics
+@using TaskjooSite.Domain.ViewModels.Client.SocialNetwork
+
+@{
+    var siteLogoName = ViewData["SiteLogo"] as string;
+    var socialMedia = ViewData["SocialMedia"] is not null ? ViewData["SocialMedia"] as List<ClientSocialMediaViewModel> : [];
+}
+<!--header section start-->
+<header class="header">
+    <!--topbar start-->
+    <div id="header-top-bar" class="primary-bg py-2">
+        <div class="container">
+            <div class="row justify-content-between align-items-center">
+                <div class="col-md-7 col-lg-7 d-none d-md-block d-lg-block">
+                    <div class="topbar-text text-white">
+                        <ul class="list-inline">
+                            <li class="list-inline-item"><span class="fas fa-headphones-alt me-2 float-start"></span>
+                                پشتیبانی 
+                            </li>
+                            <li class="list-inline-item"><span class="fas fa-phone-alt me-2 float-start"></span>
+                                @ViewData["supportNumber"]
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+                <div class="col-md-4 col-lg-4">
+                    <div class="topbar-text text-white">
+                        @if (socialMedia is not null && socialMedia.Any())
+                        {
+                            <ul class="list-inline text-md-right text-lg-right text-end  mb-0">
+                                
+                                @foreach (var item in socialMedia)
+                                {
+                                    <li class="list-inline-item">
+                                        <a href="@item.Url" class="rounded social-media-icon" target="_blank" alt="@item.IconName">
+                                            <img src="@(FilePaths.SocialMediaImage+item.IconName)"
+                                                 srcset="@(FilePaths.SocialMediaImage+item.IconName)"
+                                                 alt="@item.IconName"/>
+                                            </a>
+                                    </li>
+                                }
+                            </ul>
+                        }
+
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <!--topbar end-->
+    <!--start navbar-->
+    <nav class="navbar navbar-expand-lg fixed-top white-bg">
+        <div class="container">
+            <a class="navbar-brand" href="/">
+                <img src="@(FilePaths.SiteSettings + siteLogoName) " alt="لوگو" class="img-fluid w-5vw">
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse"
+                    data-bs-target="#navbarSupportedContent" aria-controls="navbarSupportedContent"
+                    aria-expanded="false" aria-label="ناوبری را تغییر دهید">
+                <span class="ti-menu"></span>
+            </button>
+            <div class="collapse navbar-collapse h-auto" id="navbarSupportedContent">
+                <ul class="navbar-nav ms-auto menu w-75">
+                    <li><a asp-controller="blog" asp-action="Index" asp-area="">وبلاگ</a></li>
+                    <li><a asp-controller="Pricing" asp-action="Index" >قیمت ها</a></li>
+                    <li><a asp-controller="HelpDesk" asp-action="Index">راهنما</a></li>
+                    <li><a asp-controller="Home" asp-action="Faq">سوالات متداول</a></li>
+                    <li><a asp-controller="Home" asp-action="AboutUs" asp-area="">درباره ما</a></li>
+                    <li><a asp-controller="Home" asp-action="ContactUs">تماس با ما</a></li>
+
+                    @* @if (ViewData["IsActivejobExists"] is not null) *@
+                    @* { *@
+                    @*     <li><a href="about-us.html">فرصت های شغلی</a></li> *@
+                    @* } *@
+                    @* <li><a href="about-us.html">نظرات</a></li> *@
+
+                    <li><a href="#" class="dropdown-toggle">ورود / ثبت نام</a>
+                        <ul class="sub-menu">
+                            <li><a asp-area="Admin" asp-controller="Home" asp-action="Index">پنل مدیریت</a></li>
+                            <li><a href="project-details.html">ورود به نرم افزار </a></li>
+                            <li><a href="project-details.html">خروج </a></li>
+                        </ul>
+                    </li>
+
+                    <li><a href="#" class="btn secondary-solid-btn check-btn">شروع کنید</a></li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+</header>
+<!--header section end-->

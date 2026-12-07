@@ -1,0 +1,69 @@
+﻿@using TaskjooSite.Application.Extensions
+@using TaskjooSite.Application.Statics
+@model TaskjooSite.Domain.ViewModels.Admin.AboutUs.AdminUpdateAboutViewModel
+
+@{
+    ViewData["Title"] = "ویرایش درباره ما";
+}
+
+@section Breadcrumb
+
+{
+    <breadcrumb page-title="@ViewData["Title"]">
+        <breadcrumb-item last-active-item="true">@ViewData["Title"]</breadcrumb-item>
+    </breadcrumb>
+}
+
+<div class="row">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-body">
+                <div>
+                    <form asp-area="Admin" asp-controller="About" asp-action="AboutInformation" method="post"
+                          class="mt-4 pt-2" enctype="multipart/form-data">
+
+                        <div class="row">
+
+                            <div class="col-12 col-md-12">
+                                <div class="row">
+                                    <div class="floating-labels col-md-6  my-lg-4 mb-5">
+                                        <div class="form-group">
+                                            <textarea rows="2" asp-for="Title" class="form-control"></textarea>
+                                            <span class="bar"></span>
+                                            <label asp-for="Title"></label>
+                                            <span asp-validation-for="Title"></span>
+                                        </div>
+                                    </div>
+                                    <div class="floating-labels col-12 mt-4 mb-2 mb-md-0">
+                                        <div class="form-group">
+                                            <textarea asp-for="Text" class="mt-1" ckeditor></textarea>
+                                            <span class="bar"></span>
+                                            <label asp-for="Text" class="mb-2 label-floating"></label>
+                                            <span asp-validation-for="Text"></span>
+                                        </div>
+                                    </div>
+                                    <div class="floating-labels col-12 mt-4 mb-2 mb-md-0">
+                                        <div class="form-group">
+                                            <textarea asp-for="TextForFooter" class="mt-1" ckeditor></textarea>
+                                            <span class="bar"></span>
+                                            <label asp-for="TextForFooter" class="mb-2 label-floating"></label>
+                                            <span asp-validation-for="TextForFooter"></span>
+                                        </div>
+                                    </div>
+                                    
+                                </div>
+                                
+                            </div>
+
+                            <div class="col-12 mt-5">
+                                <button class="btn btn-rounded btn-warning" type="submit">ویرایش</button>
+                                <a asp-area="Admin" asp-controller="About" asp-action="AboutInformation"
+                                   class="btn btn-rounded btn-danger">انصراف</a>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

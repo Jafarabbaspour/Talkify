@@ -1,0 +1,41 @@
+﻿@using Microsoft.AspNetCore.Mvc.TagHelpers
+@using TaskjooSite.Web.Helpers.TagHelpers
+@model TaskjooSite.Domain.ViewModels.License.UpdateOptionOfSoftwareViewModel
+
+<div class="modal-form">
+    <form asp-area="Admin"
+          asp-controller="OptionOfSoftware"
+          asp-action="Update"
+          asp-ajax="true"
+          asp-ajax-method="Post"
+          asp-ajax-success="onAjaxSuccess(data, status, xhr);"
+          asp-ajax-close-modal-onSuccess="Current"
+          asp-ajax-substitution="filter-search">
+        <div class="row">
+            <div class="floating-labels col-12 mb-4">
+                <div class="form-group">
+                    <input asp-for="Name" class="form-control">
+                    <span class="bar"></span>
+                    <label asp-for="Name"></label>
+                    <span asp-validation-for="Name"></span>
+                </div>
+            </div>
+            <div class="form-group  col-12">
+                <label asp-for="ShortDescription" class="mb-2 label-floating"></label>
+                <textarea asp-for="ShortDescription" ckeditor></textarea>
+                <span class="bar"></span>
+                <span asp-validation-for="ShortDescription"></span>
+            </div>
+            <div class="form-group  col-12">
+                <label asp-for="AdditionalInfo" class="mb-2 label-floating"></label>
+                <textarea asp-for="AdditionalInfo" ckeditor></textarea>
+                <span class="bar"></span>
+                <span asp-validation-for="AdditionalInfo"></span>
+            </div>
+
+            <div class="mt-4 col-4">
+                <button class="btn btn-rounded btn-outline-warning w-100" type="submit">ویرایش</button>
+            </div>
+        </div>
+    </form>
+</div>

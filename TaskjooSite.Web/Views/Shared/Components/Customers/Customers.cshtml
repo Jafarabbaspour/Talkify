@@ -1,0 +1,22 @@
+﻿@using TaskjooSite.Application.Statics
+@using TaskjooSite.Domain.ViewModels.Customer
+@model List<TaskjooSite.Domain.ViewModels.Customer.ClientSideCustomerViewModel>   
+
+
+
+<div class="row align-items-center justify-content-center mb-4">
+    <div class="col-md-10 col-lg-9">
+        <div class="owl-carousel owl-theme clients-carousel dot-indicator client-logo-wrap">
+            @if (Model is not null && Model.Any())
+            {
+                foreach (var item in Model)
+                {
+                    <div class="item single-client">
+                        <img src="@FilePaths.CustomerImage@item.ImageName" alt="@item.Title" class="client-img">
+                    </div>
+                }
+            }
+                        
+        </div>
+    </div>
+</div>

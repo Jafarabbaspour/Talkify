@@ -1,0 +1,147 @@
+﻿@using TaskjooSite.Application.Statics
+@using Microsoft.AspNetCore.Mvc.TagHelpers
+@model TaskjooSite.Domain.ViewModels.Admin.SiteSetting.AdminSiteSettingUpdateViewModel
+
+@{
+    ViewData["Title"] = "ویرایش تنظیمات سایت";
+}
+
+@section Breadcrumb
+{
+    <breadcrumb page-title="@ViewData["Title"]">
+        <breadcrumb-item last-active-item="true">@ViewData["Title"]</breadcrumb-item>
+    </breadcrumb>
+}
+
+
+<div class="row">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-body">
+                <div>
+                    <form asp-area="Admin" asp-controller="Setting" asp-action="UpdateSetting" method="post"
+                          class="mt-4 pt-2" enctype="multipart/form-data">
+                        <input asp-for="LogoName" type="hidden"/>
+                        <input asp-for="FooterLogoName" type="hidden"/>
+                        <input asp-for="FaviconName" type="hidden"/>
+                        <input asp-for="MainPageImageName" type="hidden"/>
+
+                        <div class="row">
+                            
+                            <div class="floating-labels col-12 mb-4">
+                                <div class="form-group ">
+                                    <input asp-for="SiteName" type="text" class="form-control"/>
+                                    <span class="bar"></span>
+                                    <span asp-validation-for="SiteName"></span>
+                                    <label asp-for="SiteName"></label>
+                                </div>
+                            </div>
+
+                            <div class="floating-labels col-12 mb-4">
+                                <div class="form-group ">
+                                    <input asp-for="Slogan" type="text" class="form-control"/>
+                                    <span class="bar"></span>
+                                    <span asp-validation-for="Slogan"></span>
+                                    <label asp-for="Slogan"></label>
+                                </div>
+                            </div>
+
+                            <div class="floating-labels col-12 mb-4">
+                                <div class="form-group ">
+                                    <input asp-for="Copyright" type="text" class="form-control"/>
+                                    <span class="bar"></span>
+                                    <span asp-validation-for="Copyright"></span>
+                                    <label asp-for="Copyright"></label>
+                                </div>
+                            </div>
+
+                            <div class="floating-labels col-12 mb-4">
+                                <div class="form-group ">
+                                    <input asp-for="CountOfCustomers" type="text" class="form-control"/>
+                                    <span class="bar"></span>
+                                    <span asp-validation-for="CountOfCustomers"></span>
+                                    <label asp-for="CountOfCustomers"></label>
+                                </div>
+                            </div>
+                            <div class="floating-labels my-lg-4 mb-5 mt-4 col-12 ">
+                                <div class="form-group ">
+                                    <textarea asp-for="Rules" type="text" class="form-control"
+                                              Ckeditor></textarea>
+                                    <span asp-validation-for="Rules" class="bar"></span>
+                                    <label asp-for="Rules"></label>
+                                </div>
+                            </div>
+                          
+                            <div class="row col-12 mt-4">
+                                <div class="col-12 col-md-3 mt-5 floating-labels mt-md-0">
+                                    <div class="position-relative">
+                                        <label asp-for="LogoFile" class="fs-2 mb-2 label-floating"></label>
+                                        <img ImageFile="1" class="w-100 rounded select-image-preview-box"
+                                             src="@FilePaths.SiteSettings@Model.LogoName"/>
+                                        <label asp-for="LogoFile"
+                                               class="hover-icon rounded d-flex align-items-center justify-content-center">
+                                            <i class="fa-regular fa-image" class="select-image-icon"></i>
+                                        </label>
+                                        <input type="file" asp-for="LogoFile" class="d-none"
+                                               accept="image/png, image/jpeg, image/webp" ImageInput="1"/>
+                                        <span asp-validation-for="LogoFile"></span>
+                                    </div>
+                                </div>
+                                <div class="col-12 col-md-3 mt-5 floating-labels mt-md-0">
+                                    <div class="position-relative">
+                                        <label asp-for="FooterLogoFile" class="fs-2 mb-2 label-floating"></label>
+                                        <img ImageFile="2" class="w-100 rounded select-image-preview-box"
+                                             src="@FilePaths.SiteSettings@Model.FooterLogoName"/>
+                                        <label asp-for="FooterLogoFile"
+                                               class="hover-icon rounded d-flex align-items-center justify-content-center">
+                                            <i class="fa-regular fa-image" class="select-image-icon"></i>
+                                        </label>
+                                        <input type="file" asp-for="FooterLogoFile" class="d-none"
+                                               accept=".jpg, .png, .jpeg, .webp" ImageInput="2"/>
+                                        <span asp-validation-for="FooterLogoFile"></span>
+                                    </div>
+                                </div>
+                                <div class="col-12 col-md-2 mt-5 floating-labels mt-md-0">
+                                    <div class="position-relative">
+                                        <label asp-for="FaviconFile" class="fs-2 mb-2 label-floating"></label>
+                                        <img ImageFile="3" class="w-100 rounded select-image-preview-box"
+                                             src="@FilePaths.SiteSettings@Model.FaviconName"/>
+                                        <label asp-for="FaviconFile"
+                                               class="hover-icon rounded d-flex align-items-center justify-content-center">
+                                            <i class="fa-regular fa-image" class="select-image-icon"></i>
+                                        </label>
+                                        <input type="file" asp-for="FaviconFile" class="d-none"
+                                               accept=".ico" ImageInput="3"/>
+                                        <span asp-validation-for="FaviconFile"></span>
+                                    </div>
+                                </div>
+                                <div class="col-12 col-md-3 mt-5 floating-labels mt-md-0">
+                                    <div class="position-relative">
+                                        <label asp-for="MainPageImageFile" class="fs-2 mb-2 label-floating"></label>
+                                        <img ImageFile="4" class="w-100 rounded select-image-preview-box"
+                                             src="@FilePaths.SiteSettings@Model.MainPageImageName"/>
+                                        <label asp-for="MainPageImageFile"
+                                               class="hover-icon rounded d-flex align-items-center justify-content-center">
+                                            <i class="fa-regular fa-image" class="select-image-icon"></i>
+                                        </label>
+                                        <input type="file" asp-for="MainPageImageFile" class="d-none"
+                                               accept=".jpg, .png, .jpeg, .webp" ImageInput="4"/>
+                                        <span asp-validation-for="MainPageImageFile"></span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+
+                        <div class="col-12 mt-4">
+                            <button class="btn btn-rounded btn-success" type="submit">ویرایش</button>
+                            <a asp-area="Admin" asp-controller="Home" asp-action="Index"
+                               class="btn btn-rounded btn-danger">انصراف</a>
+                        </div>
+
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

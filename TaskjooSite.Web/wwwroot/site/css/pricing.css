@@ -1,0 +1,119 @@
+.btn-time-toggle {
+    color: #4a5568 !important;
+    font-size: 14px;
+    font-weight: 600;
+    border: none !important;
+    background: transparent;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    transition: all 0.25s ease-in-out;
+}
+
+.btn-time-toggle:hover {
+    color: #ff007a !important; 
+}
+
+.duration-badge {
+    font-size: 11px;
+    padding: 3px 8px;
+    border-radius: 12px;
+    transition: all 0.25s ease-in-out;
+}
+.bg-success-soft { background-color: rgba(40, 167, 69, 0.12); }
+.bg-danger-soft { background-color: rgba(220, 53, 69, 0.12); }
+
+.btn-check:checked + .btn-time-toggle {
+    background-color: #ff007a !important; 
+    color: #ffffff !important;
+    box-shadow: 0 4px 12px rgba(255, 0, 122, 0.25);
+}
+
+.btn-check:checked + .btn-time-toggle .duration-badge {
+    background-color: #ffffff !important; 
+    color: #ff007a !important;           
+    font-weight: bold;
+    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+}
+
+.align-items-stretch .card {
+    height: 100% !important;
+}
+
+.pricing-feature-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px; 
+    margin-bottom: 2rem !important;
+}
+
+.card-body .mt-auto {
+    margin-top: auto !important;
+    width: 100%;
+}
+
+#compareTable th {
+    vertical-align: middle;
+    padding: 15px 10px;
+}
+#compareTable td {
+    padding: 12px 10px;
+    font-size: 14px;
+}
+.bg-light-values {
+    background-color: #fafbfc;
+    color: #4a5568;
+}
+.form-check-input {
+    width: 16px;
+    height: 16px;
+    cursor: pointer;
+}
+.form-check-input:checked {
+    background-color: #ff007a !important;
+    border-color: #ff007a !important;
+}
+.mx-16{
+    margin: 0 10vw;
+}
+.pricing-section , .pricing-cards-section{
+    direction: rtl;
+}
+.pricing-length-section , .pricing-time-duration{
+    direction: rtl; 
+    text-align: center;
+}
+.pricing-user-range-card{
+    max-width: 600px; direction: rtl;
+}
+.pricing-user-range-card .user-count{
+    font-size: 16px;
+}
+.pricing-slider-label{
+    padding: 0 5px;
+}
+.pricing-card-svg{
+    width: 140px;
+    height: 140px;
+    display: block;
+    margin: 0 auto;
+}
+
+.pricing-add-to-comparison-label{
+    cursor: pointer; 
+    user-select: none;
+}
+
+.pricing-compare-section{
+    direction: rtl; 
+    text-align: right;
+}
+.compare-section-table-head{
+    width: 25%; 
+    text-align: right;
+}
+
+.pricing-plan-title{
+    text-align: right;
+    padding-right: 15px;
+}

@@ -1,0 +1,130 @@
+﻿@model TaskjooSite.Domain.ViewModels.Admin.AboutUs.ClientAboutViewModel
+
+@{
+    ViewData["Title"] = "درباره ما";
+}
+
+
+    <section class="hero-section ptb-100 gradient-overlay" style="background: url('/site/img/header-bg-5.jpg')no-repeat center center / cover">
+        <div class="container">
+            <div class="row justify-content-center">
+                <div class="col-md-8 col-lg-7">
+                    <div class="page-header-content text-white text-center pt-sm-5 pt-md-5 pt-lg-0">
+                        <h1 class="text-white mb-0 position-relative">درباره تسکجو</h1>
+                        <div class="custom-breadcrumb">
+                            <ol class="breadcrumb d-inline-block bg-transparent py-0 rtl">
+                                <li class="list-inline-item breadcrumb-item"><a href="/">خانه</a></li>
+                                <li class="list-inline-item breadcrumb-item active">درباره تسکجو</li>
+                            </ol>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="promo-section pt-100">
+        <div class="container">
+            <div class="row justify-content-center">
+                <div class="col-md-6 col-lg-4">
+                    <div class="promo-single-wrap p-5 text-center border rounded">
+                        <div class="promo-icon mb-4">
+                            <img src="/site/img/analysis.svg" alt="تحلیل و بهینه‌سازی" width="65">
+                            <span class="number-bg">01</span>
+                        </div>
+                        <div class="promo-info">
+                            <strong class="color-secondary">تحلیل و بهینه‌سازی</strong>
+                            <h4>گزارش‌دهی و آمار دقیق</h4>
+                            <p>با نمودارهای پیشرفته، میزان بهره‌وری اعضای تیم، زمان صرف شده روی هر تسک و وضعیت کلی منابع سازمان را تحلیل و مدیریت کنید.</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-6 col-lg-4">
+                    <div class="promo-single-wrap p-5 text-center border rounded">
+                        <div class="promo-icon mb-4">
+                            <img src="/site/img/teamwork.svg" alt="تعامل سازنده" width="65">
+                            <span class="number-bg">02</span>
+                        </div>
+                        <div class="promo-info">
+                            <strong class="color-secondary">تعامل سازنده</strong>
+                            <h4>همکاری تیمی و یکپارچه</h4>
+                            <p>اعضای تیم را در یک فضای ابری مشترک جمع کنید. به راحتی فایل‌ها را به اشتراک بگذارید، کامنت بگذارید و اعلان‌های لحظه‌ای از تغییرات پروژه دریافت کنید.</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-6 col-lg-4">
+                    <div class="promo-single-wrap p-5 text-center border rounded">
+                        <div class="promo-icon mb-4">
+                            <img src="/site/img/task.svg" alt="نظم و ساختار" width="65">
+                            <span class="number-bg">03</span>
+                        </div>
+                        <div class="promo-info">
+                            <strong class="color-secondary">نظم و ساختار</strong>
+                            <h4>مدیریت هوشمندانه تسک‌ها</h4>
+                            <p>
+                                ارهای روزانه تیم را ثبت کنید، ددلاین‌ها را مشخص کنید و روند پیشرفت هر پروژه را در بورد کانبان یا گانت‌چارت به ساده‌ترین شکل ممکن ردیابی کنید.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+    
+    <section class="about-us-section ptb-100">
+        <div class="container">
+            <div class="row justify-content-between align-items-center">
+                <div class="col-md-12">
+                    <div class="about-us-content-wrap">
+                        <strong class="color-secondary">درباره ما</strong>
+                        <h3>@Model.Title</h3>
+                        <span class="animate-border mb-4"></span>
+                        <p class="align-items-justify">@Html.Raw(Model.Text)</p>
+                        <ul class="list-unstyled tech-feature-list">
+                            <li class="py-1"><span class="ti-control-forward me-2 color-secondary"></span><strong></strong>
+                                مدیریت بصری کارها با بوردهای
+                            <strong>کانبان و اسکرام</strong></li>
+                            <li class="py-1"><span class="ti-control-forward me-2 color-secondary"></span><strong></strong>
+                                برنامه‌ریزی دقیق زمان‌بندی به کمک
+                            <strong>نمودار گانت</strong></li>
+                            <li class="py-1"><span class="ti-control-forward me-2 color-secondary"></span><strong></strong>
+                                تعریف لایه‌های دسترسی و
+                            <strong>محیط کار اختصاصی تیمی</strong></li>
+                            <li class="py-1"><span class="ti-control-forward me-2 color-secondary"></span><strong></strong>
+                                گزارش‌گیری پیشرفته از میزان
+                            <strong>پیشرفت و بهره‌وری</strong></li>
+                        </ul>
+                        <div class="action-btns mt-4">
+                            <a href="#" class="btn secondary-solid-btn me-3">اکنون شروع کنید </a>
+                        </div>
+                    </div>
+                </div>
+                
+            </div>
+        </div>
+    </section>
+    
+    @await Component.InvokeAsync("WorkProcess")
+    
+    <div class="client-section ptb-100" style="background: url('/site/img/client-bg.jpg')no-repeat center center / cover">
+        <div class="container">
+            <div class="row">
+                <div class="col-md-6 col-lg-6">
+                    <div class="client-heading-wrap">
+                        <h3>از این که به رشد و توسعه کسب‌وکار شما کمک می‌کنیم، خوشحالیم.</h3>
+                    </div>
+                </div>
+                <div class="col-md-6 col-lg-6">
+                    <div class="client-para">
+                        <p>
+                            موفقیت پلتفرم ما در گرو اعتمادی است که تیم‌ها و سازمان‌های پیشرو به ما داشته‌اند. ما با ارائه زیرساختی پایدار، امنیت بالای داده‌ها و پشتیبانی همیشگی، فضایی را فراهم کرده‌ایم تا بزرگ‌ترین دغدغه‌های مدیریتی شما به فرآیندهایی ساده، شفاف و لذت‌بخش تبدیل شود.
+                        </p>
+                    </div>
+                </div>
+            </div>
+           
+            @await Component.InvokeAsync("Customers")
+            
+        </div>
+    </div>
+    

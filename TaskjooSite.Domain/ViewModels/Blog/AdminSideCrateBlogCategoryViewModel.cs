@@ -1,0 +1,24 @@
+﻿using System.ComponentModel.DataAnnotations;
+using Microsoft.AspNetCore.Http;
+using TaskjooSite.Domain.Shared;
+
+namespace TaskjooSite.Domain.ViewModels.Blog;
+
+public class AdminSideCreateBlogCategoryViewModel
+{
+
+    [Display(Name = "عنوان")]
+    [Required(ErrorMessage = ErrorMessages.RequiredError)]
+    [MaxLength(150, ErrorMessage = ErrorMessages.MaxLengthError)]
+    public string Title { get; set; }
+    
+    [Display(Name="تصویر")]
+    [Required(ErrorMessage = ErrorMessages.RequiredError)]
+    public IFormFile Image { get; set; }
+   
+    [Display(Name="توضیحات کوتاه ")]
+    [Required(ErrorMessage = ErrorMessages.RequiredError)]
+    [MaxLength(150, ErrorMessage = ErrorMessages.MaxLengthError)]
+    public string? ShortDescription { get; set; }   
+
+}

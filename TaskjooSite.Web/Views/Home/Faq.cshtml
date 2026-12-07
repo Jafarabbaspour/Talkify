@@ -1,0 +1,80 @@
+﻿
+@model TaskjooSite.Domain.ViewModels.Client.Faq.ClientFilterFaqViewModel
+@{
+    ViewData["Title"] = "سوالات متداول";
+}
+
+<!--header section start-->
+<section class="hero-section ptb-100 gradient-overlay blog-header-section"
+         style="">
+    <div class="container">
+        <div class="row justify-content-center">
+            <div class="col-md-8 col-lg-7">
+                <div class="page-header-content text-white text-center pt-sm-5 pt-md-5 pt-lg-0">
+                    <h1 class="text-white mb-0 position-relative">سوالات متداول</h1>
+                    <div class="custom-breadcrumb">
+                        <ol class="breadcrumb d-inline-block bg-transparent py-0 rtl">
+                            <li class="list-inline-item breadcrumb-item"><a href="/">خانه</a></li>
+                            <li class="list-inline-item breadcrumb-item"><a href="#">سوالات متداول</a></li>
+                        </ol>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+<!--header section end-->
+
+<!--promo section start-->
+<section class="promo-section ptb-100">
+    <div class="container">
+        <div class="row">
+            <div class="col-lg-8 col-md-9">
+                <div class="section-heading mb-5">
+                    <h2>سوالات متداول</h2>
+                    <p class="lead">
+                        در این بخش، پاسخ کامل و دقیق سوالاتی که اغلب کاربران می‌پرسند را مشاهده می‌کنید. 
+                        لطفا پیش از ثبت تیکت یا تماس با پشتیبانی، این سوالات را مرور کنید. در صورتی که جواب سوال خود را در این صفحه نیافتید از طریق بخش تماس با ما سوال خود را مطرح نمایید
+                        
+                    </p>
+                </div>
+            </div>
+        </div>
+        <!--pricing faq start-->
+        <div class="row">
+            @if (Model.Entities is not null && Model.Entities.Any())
+            {
+                var faqCount = 1;
+                <div class="col-lg-12">
+                    <div id="accordion-@faqCount" class="accordion accordion-faq row">
+                        @foreach (var item in Model.Entities)
+                        {
+                            <div class="col-lg-6 mb-1">
+                                <div class="card">
+                                    <div class="card-header py-4" id="heading-1-@faqCount" data-bs-toggle="collapse"
+                                         role="button"
+                                         data-bs-target="#collapse-1-@faqCount" aria-expanded="false"
+                                         aria-controls="collapse-1-@faqCount">
+                                        <h6 class="mb-0">@Html.Raw(item.Question)
+                                        </h6>
+                                    </div>
+                                    <div id="collapse-1-@faqCount" class="collapse"
+                                         aria-labelledby="heading-1-@faqCount"
+                                         data-parent="#accordion-@faqCount">
+                                        <div class="card-body">
+                                            @Html.Raw(item.Answer)
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            faqCount++;
+                        }
+                    </div>
+                </div>
+            }
+        </div>
+        <!--pricing faq end-->
+    </div>
+</section>
+<!--promo section end-->
