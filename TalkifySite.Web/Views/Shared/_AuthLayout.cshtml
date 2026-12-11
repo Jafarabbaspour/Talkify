@@ -1,0 +1,33 @@
+﻿<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="robots" content="noindex">
+    <title>@ViewData["Title"] | تاکیفای</title>
+    @await Component.InvokeAsync("SiteFavIcon")
+    <link rel="stylesheet" href="~/talkify/css/bootstrap.rtl.min.css" asp-append-version="true">
+    <link rel="stylesheet" href="~/talkify/css/theme.css" asp-append-version="true">
+    <link rel="stylesheet" href="~/talkify/css/effects.css" asp-append-version="true">
+    <link rel="stylesheet" href="~/talkify/css/pages.css" asp-append-version="true">
+    <link rel="stylesheet" href="~/Common/lib/toster/Toastr.min.css">
+    <link rel="stylesheet" href="~/talkify/css/site.css" asp-append-version="true">
+    <script src="~/talkify/js/theme.js" asp-append-version="true"></script>
+</head>
+<body class="l-auth">
+<partial name="_Sprite"/>
+<a class="visually-hidden-focusable btn btn-primary" href="#main">رفتن به محتوای اصلی</a>
+<div class="auth">
+    <div class="fx" aria-hidden="true"><span class="blob a"></span><span class="blob b"></span><span class="shape ring" style="left:12%;top:18%"></span><span class="shape dots" style="right:12%;top:62%;animation-delay:-4s"></span></div>
+    <div class="auth-bar">
+        <a class="brand" href="/"><svg aria-hidden="true"><use href="#logo"/></svg><span dir="ltr">Talkify</span></a>
+        <button class="btn btn-outline-secondary btn-icon" type="button" data-theme-toggle aria-label="تغییر حالت روشن و تیره"><svg class="ico" aria-hidden="true"><use href="#i-moon"/></svg></button>
+    </div>
+    <main id="main" class="auth-card">
+        @RenderBody()
+    </main>
+</div>
+<partial name="_Scripts"/>
+@await RenderSectionAsync("Scripts", false)
+</body>
+</html>

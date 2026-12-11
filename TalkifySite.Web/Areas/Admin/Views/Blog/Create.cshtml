@@ -1,0 +1,168 @@
+﻿@using Microsoft.AspNetCore.Mvc.TagHelpers
+@using TalkifySite.Application.Statics
+@using TalkifySite.Domain.Enums.Blog
+@using TalkifySite.Domain.ViewModels.Blog
+@using TalkifySite.Web.Helpers.TagHelpers
+@model TalkifySite.Domain.ViewModels.Admin.Blog.AdminCreateBlogViewModel
+
+@{
+    ViewData["Title"] = "افزودن مقاله";
+    var categories = ViewBag.Categories is not null ? ViewBag.Categories as List<AdminSideBlogCategoryViewModel> : [];
+}
+@section Breadcrumb
+{
+    <breadcrumb page-title="@ViewData["Title"]">
+        <breadcrumb-item asp-area="Admin" asp-controller="Blog" asp-action="List">لیست مقالات
+        </breadcrumb-item>
+        <breadcrumb-item last-active-item="true">@ViewData["Title"]</breadcrumb-item>
+    </breadcrumb>
+}
+
+<div class="row">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-body">
+                <div>
+
+                    <form asp-area="Admin"
+                          asp-controller="Blog"
+                          asp-action="Create"
+                          enctype="multipart/form-data">
+                        <div class="row">
+
+                        <div class="col-12">
+                            
+                            <div class="row">
+                                <div class=" col-md-4 mb-5">
+                                    <label asp-for="Title"></label>
+                                    <div class="form-group">
+                                        <input asp-for="Title" id="title" class="form-control"
+                                               oninput="generateSlug('title', 'slug')">
+                                        <span class="bar"></span>
+                                        <span asp-validation-for="Title"></span>
+                                    </div>
+                                </div>
+
+                                <div class=" col-md-4 mb-5">
+                                    <label asp-for="Slug"></label>
+                                    <div class="form-group">
+                                        <input asp-for="Slug" id="slug" class="form-control">
+                                        <span class="bar"></span>
+                                        <span asp-validation-for="Slug"></span>
+                                    </div>
+                                </div>
+                                <div class="col-md-4 mb-5">
+                                    <div class="form-group">
+                                        <label asp-for="Author"></label>
+                                        <input asp-for="Author" class="form-control">
+                                        <span class="bar"></span>
+                                        <span asp-validation-for="Author"></span>
+                                    </div>
+                                </div>
+                                <div class="col-12 col-md-3 mb-4">
+                                    <div class="form-group">
+                                        <label asp-for="BlogType"></label>
+                                        <select asp-for="BlogType"
+                                                asp-items="Html.GetEnumSelectList<BlogType>()"
+                                                class="form-control form-select bit-more-padding-on-select-input">
+                                            <option value="">انتخاب کنید...</option>
+                                        </select>
+
+                                    </div>
+                                </div>
+                                @if (categories is not null && categories.Any())
+                                {
+                                    <div class="col-12 col-md-3 mb-4">
+                                        <div class="form-group">
+                                            <label asp-for="CategoryId"></label>
+                                            <select asp-for="CategoryId" class="form-control form-select bit-more-padding-on-select-input">
+                                            <option value="">انتخاب کنید...</option>
+                                                    @foreach (var item in categories)
+                                                    {
+                                                        <option value="@item.Id">@item.Title</option>
+                                                    }
+                                            </select>
+
+                                        </div>
+                                    </div>
+                                }
+                                
+                                <div class="col-md-2 mb-5">
+                                    <div class="form-group">
+                                        <label asp-for="RequiredTimeToRead"></label>
+                                        <input type="number" asp-for="RequiredTimeToRead" class="form-control">
+                                        <span class="bar"></span>
+                                        <span asp-validation-for="RequiredTimeToRead"></span>
+                                    </div>
+                                </div>
+                                <div class="col-12 col-md-4 mb-4">
+                                    <div class="form-group position-relative"> 
+                                        <label asp-for="VideoName"></label>
+                                        <input asp-for="VideoName" class="form-control" readonly="readonly">
+
+                                        <a class="select-icon video-uploader"
+                                           chunk-upload="true"
+                                           allowed-type="Video"
+                                           location="@FilePaths.BlogVideo"
+                                           bind="VideoName"
+                                           > 
+                                            <i class="fa-regular fa-camera"></i>
+                                        </a>
+                                        <span class="bar"></span>
+                                    </div>
+                                </div>
+
+                            </div>
+
+                            <div class=" col-md-12 mb-5 row">
+                                <div class="form-group col-md-8 col-12">
+                                    <label asp-for="ShortDescription" class="mb-2 label-floating"></label>
+                                    <textarea asp-for="ShortDescription" ckeditor></textarea>
+                                    <span class="bar"></span>
+                                    <span asp-validation-for="ShortDescription"></span>
+                                </div>
+
+                                <div class="floating-labels col-md-4 col-12 ">
+                                    <div class="position-relative">
+                                        <img ImageFile="1" class="w-100 rounded select-image-preview-box"
+                                             src="@FilePaths.CommonImagesPath@FilePaths.DefaultImageName"/>
+                                        <label asp-for="Image"
+                                               class="hover-icon rounded d-flex align-items-center justify-content-center">
+                                            <i class="fa-regular fa-image-pen" class="select-image-icon"></i>
+                                        </label>
+                                        <input type="file" asp-for="Image" class="d-none"
+                                               accept="image/png, image/jpeg, image/webp" ImageInput="1"/>
+                                        <span asp-validation-for="Image"></span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="floating-labels col-12 col-md-12 mb-3 mt-3">
+                                <div class="form-group">
+                                    <textarea asp-for="Description" ckeditor></textarea>
+                                    <span class="bar"></span>
+                                    <label asp-for="Description" class="mb-2 label-floating"></label>
+                                    <span asp-validation-for="Description"></span>
+                                </div>
+                            </div>
+
+                            <div class="col-12 mt-4">
+                                <button class="btn btn-rounded btn-success" type="submit">افزودن</button>
+                                <a asp-area="Admin" asp-controller="Blog" asp-action="List"
+                                   class="btn btn-rounded btn-danger">انصراف</a>
+                            </div>
+
+                        </div>
+                        </div>
+
+                    </form>
+
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    
+</style>

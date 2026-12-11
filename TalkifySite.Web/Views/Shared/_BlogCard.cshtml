@@ -1,0 +1,12 @@
+﻿@using TalkifySite.Application.Extensions
+@using TalkifySite.Application.Statics
+@model (string Title, string Slug, string? ShortDescription, string? Image, DateTime CreatedDate, int TimeToRead)
+<article class="cell post h-100 reveal">
+    @if (!string.IsNullOrWhiteSpace(Model.Image))
+    {
+        <img class="cover" src="@(FilePaths.BlogOriginalImage + Model.Image)" width="720" height="405" alt="" loading="lazy">
+    }
+    <h3 class="h5"><a class="stretched-link" asp-area="" asp-controller="Blog" asp-action="Details" asp-route-slug="@Model.Slug">@Model.Title</a></h3>
+    <div class="rich">@Html.Raw(Model.ShortDescription)</div>
+    <div class="meta"><span>@Model.CreatedDate.ToShamsiDateWithoutDayName()</span><span>@Model.TimeToRead دقیقه مطالعه</span></div>
+</article>

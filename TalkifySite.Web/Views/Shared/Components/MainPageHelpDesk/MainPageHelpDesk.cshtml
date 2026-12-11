@@ -1,0 +1,20 @@
+﻿@model List<TalkifySite.Domain.ViewModels.Client.Blog.ClientBlogViewModel>
+@if (Model is { Count: > 0 })
+{
+    <section id="help">
+        <div class="head"><h2>مرکز راهنما</h2><p>پاسخ سریع برای پرسش‌های روزمره.</p></div>
+        <div class="row g-3 help">
+            @foreach (var blog in Model)
+            {
+                <div class="col-sm-6 col-lg-3">
+                    <article class="cell h-100 reveal">
+                        <span class="tk-icon mb-3"><svg class="ico" aria-hidden="true"><use href="#i-life"/></svg></span>
+                        <h3><a asp-area="" asp-controller="HelpDesk" asp-action="Details" asp-route-slug="@blog.Slug">@blog.Title</a></h3>
+                        <div class="rich">@Html.Raw(blog.ShortDescription)</div>
+                    </article>
+                </div>
+            }
+        </div>
+        <div class="see-all"><a class="btn btn-outline-secondary" asp-area="" asp-controller="HelpDesk" asp-action="Index">ورود به مرکز راهنما</a></div>
+    </section>
+}

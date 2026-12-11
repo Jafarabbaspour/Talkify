@@ -1,0 +1,13 @@
+﻿@model List<TalkifySite.Domain.ViewModels.Client.Blog.LatestBlogViewModel>
+@if (Model is { Count: > 0 })
+{
+    <div class="tk-card">
+        <h2 class="h6">تازه‌ترین نوشته‌ها</h2>
+        <ul class="toc">
+            @foreach (var blog in Model)
+            {
+                <li><a asp-area="" asp-controller="Blog" asp-action="Details" asp-route-slug="@blog.Slug">@blog.Title</a></li>
+            }
+        </ul>
+    </div>
+}

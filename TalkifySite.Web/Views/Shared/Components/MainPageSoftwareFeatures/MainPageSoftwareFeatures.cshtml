@@ -1,0 +1,60 @@
+﻿@model TalkifySite.Domain.ViewModels.Client.Blog.MainPageSoftwareFeaturesBlogViewModel
+@{
+    var items = new[] { Model?.FirstBlog, Model?.SecondBlog, Model?.ThirdBlog, Model?.FourthBlog, Model?.FifthBlog, Model?.SixthBlog }
+        .Where(x => x is not null).ToList();
+}
+@if (items.Count > 0)
+{
+    <section id="features">
+        <div class="head"><h2>یک ابزار، به‌جای چند ابزار</h2><p>هر آنچه پیش، حین و پس از جلسه لازم دارید.</p></div>
+        <div class="row g-3">
+            @foreach (var blog in items)
+            {
+                <div class="col-md-6 col-lg-4">
+                    <article class="cell h-100 reveal">
+                        <h3>@blog!.Title</h3>
+                        <div class="rich">@Html.Raw(blog.ShortDescription)</div>
+                        <a asp-area="" asp-controller="Blog" asp-action="Details" asp-route-slug="@blog.Slug">بیشتر بخوانید</a>
+                    </article>
+                </div>
+            }
+        </div>
+    </section>
+}
+else
+{
+<section id="features">
+    <div class="fx" aria-hidden="true"><span class="shape square" style="right:4%;top:14%"></span><span class="shape bubble" style="left:6%;top:12%"></span></div>
+    <div class="head"><h2>یک ابزار، به‌جای چند ابزار</h2><p>هر آنچه پیش، حین و پس از جلسه لازم دارید.</p></div>
+    <div class="bento">
+      <article class="cell wide reveal">
+        <h3>اشتراک صفحه روان</h3><p>ارائه، سند یا نرم‌افزار را زنده نشان دهید و کنترل نمایش را به همکارتان بسپارید.</p>
+        <div class="demo"><div class="screen" aria-hidden="true"><i style="height:35%"></i><i style="height:55%"></i><i style="height:45%"></i><i style="height:90%"></i><i style="height:65%"></i><i style="height:75%"></i></div></div>
+      </article>
+      <article class="cell reveal">
+        <h3>اتاق‌های همیشگی</h3><p>برای هر تیم یک لینک ثابت. هر وقت خواستید وارد شوید.</p>
+        <div class="demo"><div class="row-line"><span>تیم طراحی<small class="d-block text-secondary"><bdi dir="ltr">talkify.ir/design</bdi></small></span><span class="tk-badge is-success">۳ نفر حاضر</span></div><div class="row-line"><span>تیم فروش<small class="d-block text-secondary"><bdi dir="ltr">talkify.ir/sales</bdi></small></span><span class="tk-badge">خالی</span></div></div>
+      </article>
+      <article class="cell reveal">
+        <h3>زمان‌بندی و دعوت</h3><p>جلسه را تنظیم کنید و لینک را بفرستید.</p>
+        <div class="demo"><div class="row-line"><span>بازبینی طراحی</span><bdi>۱۴:۳۰</bdi></div><div class="row-line"><span>گفتگو با مشتری</span><bdi>۱۶:۰۰</bdi></div></div>
+      </article>
+      <article class="cell reveal">
+        <h3>ضبط و بایگانی</h3><p>جلسه‌ها را بعداً دوباره ببینید.</p>
+        <div class="demo"><div class="row-line"><span>جلسه فروش</span><span class="tk-badge is-success">آماده</span></div><div class="row-line"><span>آموزش تیم</span><span class="tk-badge is-warning">در حال پردازش</span></div></div>
+      </article>
+      <article class="cell reveal">
+        <h3>وبینار و رویداد</h3><p>ثبت‌نام، سخنران، پرسش‌وپاسخ و آمار حضور.</p>
+        <div class="demo"><div class="price"><bdi>۵۰۰</bdi> <small>ظرفیت نمونه</small></div></div>
+      </article>
+      <article class="cell half reveal">
+        <span class="tk-icon mb-3"><svg class="ico" aria-hidden="true"><use href="#i-chat"/></svg></span>
+        <h3>پیام‌رسانی کنار جلسه</h3><p>گفتگوی خصوصی و گروهی که پس از پایان تماس هم می‌ماند.</p>
+      </article>
+      <article class="cell half reveal">
+        <span class="tk-icon mb-3"><svg class="ico" aria-hidden="true"><use href="#i-shield"/></svg></span>
+        <h3>امنیت و حریم خصوصی</h3><p>رمز جلسه، اتاق انتظار، قفل جلسه و کنترل دسترسی شرکت‌کنندگان.</p>
+      </article>
+    </div>
+  </section>
+}

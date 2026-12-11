@@ -1,0 +1,76 @@
+﻿@using TalkifySite.Domain.Enums.Plan
+@model IEnumerable<TalkifySite.Domain.ViewModels.License.ClientSidePlanViewModel>
+@{
+    ViewData["Title"] = "تعرفه‌ها";
+    var plans = Model.ToList();
+    // the comparison table reads each plan's monthly item (or its first one)
+    var columns = plans.Select(plan =>
+        (plan.PlanItems.Where(x => x.PlanLength == PlanLength.OneMonth).OrderBy(x => x.Price).FirstOrDefault()
+         ?? plan.PlanItems.FirstOrDefault())?.PlanItemOptions.ToList() ?? []).ToList();
+    var features = columns.SelectMany(x => x).GroupBy(x => x.Id).Select(x => x.First()).OrderBy(x => x.Id).ToList();
+}
+<div class="page-hero"><h1>تعرفه‌های ساده</h1><p>طرح مناسب تیم خود را انتخاب کنید.</p></div>
+
+@if (plans.Count == 0)
+{
+    <p class="empty">هنوز طرحی ثبت نشده است.</p>
+}
+else
+{
+    <section id="pricing">
+        <partial name="_PlanCards" model="plans"/>
+    </section>
+
+    @if (features.Count > 0)
+    {
+        <section>
+            <div class="head"><h2>مقایسه طرح‌ها</h2></div>
+            <div class="table-responsive tk-card p-0">
+                <table class="table align-middle mb-0 text-center">
+                    <caption class="visually-hidden">مقایسه طرح‌ها</caption>
+                    <thead>
+                    <tr>
+                        <th scope="col" class="text-start">امکان</th>
+                        @foreach (var plan in plans)
+                        {
+                            <th scope="col">@plan.Title</th>
+                        }
+                    </tr>
+                    </thead>
+                    <tbody>
+                    @foreach (var feature in features)
+                    {
+                        <tr>
+                            <th scope="row" class="text-start fw-normal">@feature.Name</th>
+                            @foreach (var column in columns)
+                            {
+                                var cell = column.FirstOrDefault(x => x.Id == feature.Id);
+                                <td>
+                                    @if (cell is null)
+                                    {
+                                        <span class="text-secondary">—</span>
+                                    }
+                                    else if (!string.IsNullOrWhiteSpace(cell.Value))
+                                    {
+                                        @cell.Value
+                                    }
+                                    else
+                                    {
+                                        <span class="yes"><svg class="ico" aria-hidden="true"><use href="#i-check"/></svg><span class="visually-hidden">دارد</span></span>
+                                    }
+                                </td>
+                            }
+                        </tr>
+                    }
+                    </tbody>
+                </table>
+            </div>
+        </section>
+    }
+}
+<section>
+    <div class="cta-box reveal">
+        <div><h2>همین امروز جلسه بسازید</h2><p>ثبت‌نام رایگان است و به کارت بانکی نیاز ندارد.</p></div>
+        <div class="d-flex flex-wrap gap-2"><a class="btn btn-primary btn-lg" asp-area="" asp-controller="Account" asp-action="Register">شروع رایگان</a><a class="btn btn-outline-secondary btn-lg" asp-area="" asp-controller="Home" asp-action="ContactUs">تماس با ما</a></div>
+    </div>
+</section>

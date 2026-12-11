@@ -1,0 +1,251 @@
+﻿@using Microsoft.AspNetCore.Mvc.TagHelpers
+@using TalkifySite.Application.Extensions
+@using TalkifySite.Data.Statics
+@using TalkifySite.Domain.Enums.Common
+@using TalkifySite.Domain.Enums.Plan
+@using TalkifySite.Web.Helpers.TagHelpers
+@model TalkifySite.Domain.ViewModels.License.AdminFilterPlanItemViewModel
+@{
+    ViewData["Title"] = "لیست آیتم های پلن ";
+}
+
+@section Breadcrumb
+
+{
+    <breadcrumb page-title="@ViewData["Title"]">
+        <breadcrumb-item last-active-item="true">@ViewData["Title"]</breadcrumb-item>
+    </breadcrumb>
+}
+
+@section Scripts
+
+{
+    <script src="/admin/js/planItem-Option-service.js"></script>
+
+}
+
+<div class="row">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-body">
+                <div class="mb-4">
+                    <h2 class="card-title">فیلتــر</h2>
+                </div>
+                <div>
+                    <form asp-area="Admin"
+                          asp-controller="PlanItem"
+                          asp-action="List"
+                          method="get"
+                          asp-route-PlanId="@Model.PlanId"
+                          id="filter-search"
+                          class="floating-labels"
+                          no-validation>
+                        <input asp-for="Page" type="hidden"/>
+                        <input asp-for="PlanId" type="hidden"/>
+                        <input asp-for="IsAjax" value="@Model.IsAjax" type="hidden"/>
+
+                        <div class="row filter-form">
+                            <div class="form-group col-12 col-md-3 mb-4">
+                                <input type="number" asp-for="CountOfUsersFrom" class="form-control">
+                                <span class="bar"></span>
+                                <label asp-for="CountOfUsersFrom"></label>
+                            </div>
+                            <div class="form-group col-12 col-md-3 mb-4">
+                                <input type="number" asp-for="CountOfUsersTo" class="form-control">
+                                <span class="bar"></span>
+                                <label asp-for="CountOfUsersTo"></label>
+                            </div>
+                            <div class="form-group col-12 col-md-3 mb-4">
+                                <input type="number" asp-for="CountOfGiftUsersFrom" class="form-control">
+                                <span class="bar"></span>
+                                <label asp-for="CountOfGiftUsersFrom"></label>
+                            </div>
+                            <div class="form-group col-12 col-md-3 mb-4">
+                                <input type="number" asp-for="CountOfGiftUsersTo" class="form-control">
+                                <span class="bar"></span>
+                                <label asp-for="CountOfGiftUsersTo"></label>
+                            </div>
+                            <div class="form-group col-12 col-md-3 mb-4">
+                                <input type="number" asp-for="PriceFrom" class="form-control">
+                                <span class="bar"></span>
+                                <label asp-for="PriceFrom"></label>
+                            </div>
+                            <div class="form-group col-12 col-md-3 mb-4">
+                                <input type="number" asp-for="PriceTo" class="form-control">
+                                <span class="bar"></span>
+                                <label asp-for="PriceTo"></label>
+                            </div>
+                            <div class="form-group col-12 col-md-3 mb-4">
+                                <select class="form-control form-select" asp-for="DeleteStatus"
+                                        asp-items="@Html.GetEnumSelectList<DeleteStatus>()"></select>
+                                <span class="bar"></span>
+                                <label asp-for="DeleteStatus"></label>
+                            </div>
+                            
+                            <div class="form-group col-12 col-md-3 mb-4">
+                                <select class="form-control form-select" asp-for="PlanLength"
+                                        asp-items="@Html.GetEnumSelectList<FilterPlanLength>()"></select>
+                                <span class="bar"></span>
+                                <label asp-for="PlanLength"></label>
+                            </div>
+
+                            <div class="col-12 mt-3 d-md-flex">
+                                <div class="col-12 col-md-2 p-0 me-1">
+                                    <button class="btn btn-rounded btn-outline-primary w-100" type="submit">جستجو
+                                    </button>
+                                </div>
+                                @if (Model.HasFilters())
+                                {
+                                    <div class="col-12 col-md-2 p-0 mt-3 mt-md-0">
+                                        <a class="btn btn-rounded btn-danger w-100 text-nowrap"
+                                           asp-area="Admin"
+                                           asp-controller="PlanItem"
+                                           asp-route-PlanId="@Model.PlanId"
+                                           asp-action="List">حذف فیلتر ها
+                                        </a>
+                                    </div>
+                                }
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-12">
+        <div class="card">
+            <div class="card-body">
+                <div class="mb-3 d-flex justify-content-between align-items-center">
+                    <div>
+                        <h2 class="card-title">@ViewData["Title"]</h2>
+                    </div>
+                    <div invoke-permission="@PermissionName.CreateRole">
+                        <a class="btn btn-rounded btn-success"
+                           asp-area="Admin"
+                           asp-controller="PlanItem"
+                           asp-action="Create"
+                           asp-ajax="true"
+                           asp-route-planId="@Model.PlanId"
+                           asp-ajax-modal-type="Medium"
+                           asp-ajax-modal-title="افزودن آیتم"
+                           asp-ajax-validation="true">افزودن</a>
+                    </div>
+                </div>
+                @if (Model.Entities is not null && Model.Entities.Any())
+                {
+                    <div class="table-responsive mb-4 border rounded-1">
+
+                        <table class="table text-nowrap mb-0 align-middle">
+                            <thead class="text-dark fs-4">
+                            <tr>
+                                <th>
+                                    <h6 class="fs-4 fw-semibold mb-0">تعداد کاربر </h6>
+                                </th>
+                                <th>
+                                    <h6 class="fs-4 fw-semibold mb-0">تعداد کاربر هدیه</h6>
+                                </th>
+                                <th>
+                                    <h6 class="fs-4 fw-semibold mb-0">فضای اختصاص یافته</h6>
+                                </th>
+                                <th>
+                                    <h6 class="fs-4 fw-semibold mb-0">قیمت (ریال) </h6>
+                                </th> 
+                                <th>
+                                    <h6 class="fs-4 fw-semibold mb-0"> طول دوره پلن </h6>
+                                </th>
+                                <th>
+                                    <h6 class="fs-4 fw-semibold mb-0">عملیات</h6>
+                                </th>
+                            </tr>
+                            </thead>
+                            <tbody>
+                            @foreach (var item in Model.Entities)
+                            {
+                                <tr>
+                                    <td>
+                                        <p class="mb-0 fw-normal fs-4">@item.CountOfUsers</p>
+                                    </td>
+                                    <td>
+                                        <p class="mb-0 fw-normal fs-4">@item.CountOfGiftUsers</p>
+                                    </td>
+                                    <td>
+                                        <p class="mb-0 fw-normal fs-4">@item.AllocatedSpace</p>
+                                    </td>
+                                    <td>
+                                        <p class="mb-0 fw-normal fs-4">@item.Price.ToPrice()</p>
+                                    </td> 
+                                    <td>
+                                        <p class="mb-0 fw-normal fs-4">@item.PlanLength.GetEnumName()</p>
+                                    </td>
+                                    <td>
+                                        <a class="text-primary cursor-pointer @(item.IsDeleted ? "d-none" : "")"
+                                           invoke-permission="@PermissionName.CreateOptionOfPlanItem"
+                                           data-bs-toggle="tooltip"
+                                           data-bs-custom-class="custom-tooltip"
+                                           data-bs-placement="top"
+                                           data-bs-title="افزودن آپشن نرم افزار به پلن"
+                                           asp-area="Admin"
+                                           asp-controller="PlanItem"
+                                           asp-action="SetOptionToPlanItem"
+                                           asp-route-itemId="@item.Id"
+                                           asp-ajax="true"
+                                           asp-ajax-method="Get"
+                                           asp-ajax-modal-type="Large"
+                                           asp-ajax-modal-title="لیست آپشن ها"
+                                           asp-ajax-success="PlanItemOption.FillFromModel(); PlanItemOption.UpdateTable();">
+                                            <i class="fa-regular fa-list-check" width="25" height="25"></i>
+                                        </a>
+                                        
+                                        <a invoke-permission="@PermissionName.UpdateRole"
+                                           asp-area="Admin"
+                                           asp-controller="PlanItem"
+                                           asp-action="Update"
+                                           asp-ajax="true"
+                                           asp-route-PlanId="@Model.PlanId"
+                                           asp-ajax-modal-type="Medium"
+                                           asp-ajax-modal-title="ویرایش "
+                                           asp-ajax-validation="true"
+                                           asp-route-id="@item.Id"
+                                           class="text-warning removeAfterDelete @(item.IsDeleted ? "d-none" : "")"
+                                           title="ویرایش">
+                                            <i class="fa-regular fa-pen-to-square"
+                                               style="width: 22px; height: 22px;"></i>
+                                        </a>
+                                        @if (item.IsDeleted)
+                                        {
+                                            <a invoke-permission="@PermissionName.DeleteOrRecoverRole"
+                                               class="text-info"
+                                               onclick="ConfirmRecover(this, '@Url.Action("DeleteOrRecover", "PlanItem", new { area = "Admin", id = item.Id })')"
+                                               title="بازگردانی">
+                                                <i class="fa-regular fa-trash-restore-alt"
+                                                   style="width: 22px; height: 22px;"></i>
+                                            </a>
+                                        }
+                                        else
+                                        {
+                                            <a invoke-permission="@PermissionName.DeleteOrRecoverRole"
+                                               class="text-danger"
+                                               onclick="ConfirmDelete(this, '@Url.Action("DeleteOrRecover", "PlanItem", new { area = "Admin", id = item.Id })')"
+                                               title="حذف">
+                                                <i class="fa-regular fa-trash-can"
+                                                   style="width: 22px; height: 22px;"></i>
+                                            </a>
+                                        }
+
+
+                                    </td>
+                                </tr>
+                            }
+                            </tbody>
+                        </table>
+                    </div>
+                    <partial name="~/Areas/Admin/Views/Shared/_PagingPartial.cshtml" model="@Model.GetCurrentPaging()"/>
+                }
+                else
+                {
+                    <partial name="_NotFoundPartial"/>
+                }
+            </div>
+        </div>
+    </div>
+</div>

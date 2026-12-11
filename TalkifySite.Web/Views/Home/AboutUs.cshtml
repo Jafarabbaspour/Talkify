@@ -1,0 +1,25 @@
+﻿@using TalkifySite.Application.Statics
+@model TalkifySite.Domain.ViewModels.Admin.AboutUs.ClientAboutViewModel
+@{
+    ViewData["Title"] = "درباره ما";
+}
+<div class="page-hero"><h1>درباره تاکیفای</h1><p>تاکیفای پلتفرمی برای گفتگو و همکاری آنلاین است؛ برای تیم، کسب‌وکار، آموزش و رویداد.</p></div>
+@if (!string.IsNullOrWhiteSpace(Model?.Text))
+{
+    <article class="tk-card mb-3 prose">
+        <h2 class="h4">@Model.Title</h2>
+        @if (!string.IsNullOrWhiteSpace(Model.ImageName))
+        {
+            <img class="img-fluid rounded mb-3" src="@(FilePaths.AboutUsImage + Model.ImageName)" alt="">
+        }
+        <div class="rich">@Html.Raw(Model.Text)</div>
+    </article>
+}
+<div class="row g-3"><div class="col-md-6"><article class="tk-card h-100"><h2 class="h4">مأموریت</h2><p>فاصله را از سر راه کار گروهی برداریم تا هر کس از هر جا بتواند رودررو گفتگو کند.</p></article></div><div class="col-md-6"><article class="tk-card h-100"><h2 class="h4">چشم‌انداز</h2><p>ابزاری فارسی و راست‌چین که انتخاب اول تیم‌ها برای جلسه و رویداد آنلاین باشد.</p></article></div></div>
+@await Component.InvokeAsync("WhyUs")
+
+@await Component.InvokeAsync("Customers")
+
+<section>
+    <div class="cta-box reveal"><div><h2>سؤالی دارید؟</h2><p>خوشحال می‌شویم بشنویم.</p></div><div class="d-flex flex-wrap gap-2"><a class="btn btn-primary btn-lg" asp-area="" asp-controller="Account" asp-action="Register">شروع رایگان</a><a class="btn btn-outline-secondary btn-lg" asp-area="" asp-controller="Home" asp-action="ContactUs">تماس با ما</a></div></div>
+</section>

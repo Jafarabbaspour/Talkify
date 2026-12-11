@@ -1,0 +1,154 @@
+﻿
+@using Microsoft.AspNetCore.Mvc.TagHelpers
+@using TalkifySite.Application.Extensions
+@using TalkifySite.Domain.Enums.Common
+@using TalkifySite.Web.Helpers.TagHelpers
+@model TalkifySite.Domain.ViewModels.License.AdminFilterOptionOfSoftwareViewModel
+@{
+    var optionValues = (Dictionary<int, string>)ViewBag.OptionValues;
+}
+
+<div class="row">
+
+    <div class="col-12">
+        <div class="card">
+            <div class="card-body">
+                <h4 class="mb-4">فیلتر</h4>
+
+                <form id="filter-search"
+                      asp-area="Admin"
+                      asp-controller="PlanItem"
+                      asp-action="SetOptionToPlanItem"
+                      asp-ajax="true"
+                      asp-ajax-method="Get"
+                      asp-ajax-modal-type="Large"
+                      asp-ajax-modal-title="لیست آپشن ها"
+                      asp-ajax-success="PlanItemOption.UpdateTable()">
+                    <input type="hidden" asp-for="Page">
+                    <input type="hidden" name="ItemId" value="@ViewBag.ItemId" />
+
+                    <div class="row">
+                        <div class="mb-3 col-12 col-md-6 floating-labels">
+                            <div class="form-group mb-4">
+                                <input asp-for="Name" type="text" class="form-control">
+                                <span class="bar"></span>
+                                <label asp-for="Name" class="fs-2"></label>
+                            </div>
+                        </div>
+                        <div class="col-12 d-md-flex">
+                            <div class="col-12 col-md-4 p-0 me-1">
+                                <button class="btn btn-rounded btn-outline-primary w-100">فیلتر</button>
+                            </div>
+
+                            @if (Model.HasFilters())
+                            {
+                                <div class="col-12 col-md-4 p-0 mt-3 mt-md-0">
+                                    <a class="btn btn-rounded btn-danger w-100 text-nowrap"
+                                       asp-area="Admin"
+                                       asp-controller="PlanItem"
+                                       asp-action="SetOptionToPlanItem"
+                                       asp-route-itemId="@ViewBag.ItemId"
+                                       asp-ajax="true"
+                                       asp-ajax-method="Get"
+                                       asp-ajax-modal-type="Large"
+                                       asp-ajax-modal-title="لیست آپشن ها"
+                                       asp-ajax-success="PlanItemOption.UpdateTable()">حذف فیلتر</a>
+                                </div>
+                            }
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-12">
+        <div class="card">
+            <div class="card-body">
+                <div class="d-flex mb-2 align-items-center">
+                    <div>
+                        <h5>لیست آپشن ها</h5>
+                    </div>
+
+                </div>
+                @if (Model != null && Model.Entities != null && Model.Entities.Any())
+                {
+                    <div class="table-responsive border rounded-1">
+                        <table class="table text-nowrap customize-table mb-0 align-middle">
+                            <thead class="text-dark fs-4">
+                                <tr>
+                                    <th>
+                                        <h6 class="fs-4 fw-semibold mb-0">عنوان آپشن</h6>
+                                    </th>
+                                    <th>
+                                        <h6 class="fs-4 fw-semibold mb-0">توضیحات</h6>
+                                    </th>
+                                    <th>
+                                        <h6 class="fs-4 fw-semibold mb-0">مقدار در جدول مقایسه</h6>
+                                    </th>
+                                    <th>
+                                        <h6 class="fs-4 fw-semibold mb-0">عملیات</h6>
+                                    </th>
+                                </tr>
+                            </thead>
+                            <tbody id="planItemOption-body">
+                                @foreach (var item in Model.Entities ?? [])
+                                {
+                                    <tr>
+                                        <td>
+                                            <p class="mb-0 fw-normal fs-4">@item.Name</p>
+                                        </td> 
+                                        <td>
+                                            <p class="mb-0 fw-normal fs-4">@Html.Raw(item.ShortDescription)</p>
+                                        </td>
+                                       
+                                        <td>
+                                            <input class="form-control" form="planItemOption-form"
+                                                   name="Values[@item.Id]" value="@optionValues.GetValueOrDefault(item.Id)"
+                                                   maxlength="100" placeholder="خالی = تیک"
+                                                   aria-label="مقدار @item.Name">
+                                        </td>
+
+                                        <td id="planItemOption-@item.Id">
+                                            <a class="text-success cursor-pointer add-btn"
+                                               onclick="PlanItemOption.Add(event , @item.Id)">
+                                                <i class="fa-regular fa-square-plus" style="font-size:24px;"></i>
+
+                                            </a>
+                                        </td>
+
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                    <div class="mt-5">
+                        <button class="btn btn-outline-success col-3" type="button" onclick="PlanItemOption.SaveChangesAndHideModal();$('#planItemOption-form').find('button').click()">ثبت</button>
+                    </div>
+                    <partial name="~/Areas/Admin/Views/Shared/_PagingPartial.cshtml" model="@Model.GetCurrentPaging()" />
+                }
+                else
+                {
+                    <partial name="~/Areas/Admin/Views/Shared/_NotFoundPartial.cshtml" />
+                }
+            </div>
+        </div>
+    </div>
+</div>
+<form asp-area="Admin"
+      asp-controller="PlanItem"
+      asp-action="SetOptionToPlanItem"
+      asp-ajax="true"
+      asp-ajax-method="Post"
+      asp-ajax-begin="open_waiting()"
+      asp-ajax-success="ajaxSubmitSuccess(data, status, xhr);"
+      id="planItemOption-form">
+    <input type="hidden" name="ItemId" id="ItemId" value="@ViewBag.ItemId" />
+    <input type="hidden" name="PlanItemOptionIds" id="PlanItemOptionIds" value="@ViewBag.PlanItemOptionIds" />
+    @* values of options that are not on this page must survive the save *@
+    @foreach (var pair in optionValues.Where(p => Model?.Entities?.Any(e => e.Id == p.Key) != true))
+    {
+        <input type="hidden" name="Values[@pair.Key]" value="@pair.Value" />
+    }
+    <button type="submit" class="d-none"></button>
+</form>

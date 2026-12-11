@@ -1,0 +1,32 @@
+﻿@model TalkifySite.Domain.ViewModels.Common.PagingViewModel
+@functions {
+    string Go(int page) => string.IsNullOrEmpty(Model.FormId)
+        ? $"FillPageId({page})"
+        : $"FillPageIdByFromId({page}, '{Model.FormId}')";
+}
+@if (Model.EndPage > 1)
+{
+    <nav aria-label="صفحه‌بندی" class="mt-4">
+        <ul class="pagination justify-content-center">
+            @if (Model.StartPage < Model.Page)
+            {
+                <li class="page-item"><button type="button" class="page-link" aria-label="صفحه قبل" onclick="@Go(Model.Page - 1)">&rsaquo;</button></li>
+            }
+            @for (var i = Model.StartPage; i <= Model.EndPage; i++)
+            {
+                if (i == Model.Page)
+                {
+                    <li class="page-item active"><span class="page-link" aria-current="page">@i</span></li>
+                }
+                else
+                {
+                    <li class="page-item"><button type="button" class="page-link" onclick="@Go(i)">@i</button></li>
+                }
+            }
+            @if (Model.EndPage > Model.Page)
+            {
+                <li class="page-item"><button type="button" class="page-link" aria-label="صفحه بعد" onclick="@Go(Model.Page + 1)">&lsaquo;</button></li>
+            }
+        </ul>
+    </nav>
+}

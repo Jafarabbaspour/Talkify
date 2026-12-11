@@ -1,0 +1,72 @@
+﻿@using Microsoft.AspNetCore.Mvc.TagHelpers
+@using TalkifySite.Domain.Enums.Plan
+@using TalkifySite.Web.Helpers.TagHelpers
+@model TalkifySite.Domain.ViewModels.License.CreatePlanItemViewModel
+
+<div class="modal-form">
+    <form asp-area="Admin"
+          asp-controller="PlanItem"
+          asp-action="Create"
+          asp-ajax="true"
+          asp-ajax-method="Post"
+          asp-ajax-success="onAjaxSuccess(data, status, xhr);"
+          asp-ajax-close-modal-onSuccess="Current"
+          asp-ajax-substitution="filter-search">
+        <input asp-for="PlanId" type="hidden"/>
+        
+        <div class="row">
+
+            <div class="floating-labels col-6 mb-4">
+                <div class="form-group">
+                    <input type="number" asp-for="CountOfUsers" class="form-control">
+                    <span class="bar"></span>
+                    <label asp-for="CountOfUsers"></label>
+                    <span asp-validation-for="CountOfUsers"></span>
+                </div>
+            </div>
+            <div class="floating-labels col-6 mb-4">
+                <div class="form-group">
+                    <input type="number" asp-for="CountOfGiftUsers" class="form-control">
+                    <span class="bar"></span>
+                    <label asp-for="CountOfGiftUsers"></label>
+                    <span asp-validation-for="CountOfGiftUsers"></span>
+                </div>
+            </div>
+            <div class="floating-labels col-6 mb-4">
+                <div class="form-group">
+                    <input asp-for="AllocatedSpace" class="form-control">
+                    <span class="bar"></span>
+                    <label asp-for="AllocatedSpace"></label>
+                    <span asp-validation-for="AllocatedSpace"></span>
+                </div>
+            </div>
+            <div class="floating-labels col-6 mb-4">
+                <div class="form-group">
+                    <input type="number" asp-for="Price" class="form-control">
+                    <span class="bar"></span>
+                    <label asp-for="Price"></label>
+                    <span asp-validation-for="Price"></span>
+                </div>
+            </div> 
+          
+            <div class="floating-labels col-12 col-md-12 mt-5 mt-md-0 mb-md-5">
+                <div class="form-group mt-2">
+                    <select class="form-control form-select" asp-for="PlanLength"
+                            asp-items="@Html.GetEnumSelectList<PlanLength>()"></select>
+                    <span class="bar"></span>
+                </div>
+            </div>
+            <div class="floating-labels col-12 mt-4 mb-2 mb-md-0">
+                <div class="form-group">
+                    <textarea asp-for="AdditionalInfo" class="mt-1" ckeditor></textarea>
+                    <span class="bar"></span>
+                    <label asp-for="AdditionalInfo" class="mb-2 label-floating"></label>
+                </div>
+            </div>
+
+            <div class="mt-4 col-5">
+                <button class="btn btn-rounded btn-outline-success w-100" type="submit">افزودن</button>
+            </div>
+        </div>
+    </form>
+</div>

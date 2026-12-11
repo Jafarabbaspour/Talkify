@@ -1,0 +1,68 @@
+﻿@model TalkifySite.Domain.ViewModels.Client.ContactUs.ClientCreateContactViewModel
+@{
+    ViewData["Title"] = "تماس با ما";
+    var info = Model?.ContactInformation;
+}
+<div class="page-hero"><h1>تماس با ما</h1><p>پرسش، پیشنهاد یا درخواست طرح سازمانی دارید؟</p></div>
+<div class="row g-4">
+    <div class="col-lg-7">
+        <form class="tk-card" asp-area="" asp-controller="Home" asp-action="ContactUsForm" method="post">
+            <div class="row g-3">
+                <div class="col-md-6">
+                    <div class="mb-3">
+                        <label class="form-label" asp-for="FullName">نام</label>
+                        <input class="form-control" asp-for="FullName" autocomplete="name">
+                        <span class="text-danger small" asp-validation-for="FullName"></span>
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="mb-3">
+                        <label class="form-label" asp-for="Email">ایمیل</label>
+                        <input class="form-control" asp-for="Email" type="email" dir="ltr" autocomplete="email">
+                        <span class="text-danger small" asp-validation-for="Email"></span>
+                    </div>
+                </div>
+            </div>
+            <div class="mb-3">
+                        <label class="form-label" asp-for="PhoneNumber">شماره تلفن</label>
+                        <input class="form-control" asp-for="PhoneNumber" type="tel" dir="ltr" autocomplete="tel">
+                        <span class="text-danger small" asp-validation-for="PhoneNumber"></span>
+                    </div>
+            <div class="mb-3">
+                        <label class="form-label" asp-for="Subject">موضوع</label>
+                        <input class="form-control" asp-for="Subject">
+                        <span class="text-danger small" asp-validation-for="Subject"></span>
+                    </div>
+            <div class="mb-3">
+                        <label class="form-label" asp-for="Message">پیام</label>
+                        <textarea class="form-control" asp-for="Message" rows="5"></textarea>
+                        <span class="text-danger small" asp-validation-for="Message"></span>
+                    </div>
+            <button class="btn btn-primary" type="submit">ارسال پیام</button>
+        </form>
+    </div>
+    <div class="col-lg-5">
+        <div class="tk-card h-100">
+            <h2 class="h5">اطلاعات تماس</h2>
+            <ul class="info-list">
+                @if (!string.IsNullOrWhiteSpace(info?.Email))
+                {
+                    <li><span class="tk-icon"><svg class="ico" aria-hidden="true"><use href="#i-mail"/></svg></span><a href="mailto:@info.Email"><bdi dir="ltr">@info.Email</bdi></a></li>
+                }
+                @if (!string.IsNullOrWhiteSpace(info?.PhoneNumber))
+                {
+                    <li><span class="tk-icon"><svg class="ico" aria-hidden="true"><use href="#i-phone"/></svg></span><bdi dir="ltr">@info.PhoneNumber</bdi></li>
+                }
+                @if (!string.IsNullOrWhiteSpace(info?.TimeToContact))
+                {
+                    <li><span class="tk-icon"><svg class="ico" aria-hidden="true"><use href="#i-clock"/></svg></span><span>@Html.Raw(info.TimeToContact)</span></li>
+                }
+                @if (!string.IsNullOrWhiteSpace(info?.Address))
+                {
+                    <li><span class="tk-icon"><svg class="ico" aria-hidden="true"><use href="#i-home"/></svg></span><span>@Html.Raw(info.Address)</span></li>
+                }
+            </ul>
+            <a class="btn btn-outline-secondary" asp-area="" asp-controller="HelpDesk" asp-action="Index">ابتدا مرکز راهنما را ببینید</a>
+        </div>
+    </div>
+</div>

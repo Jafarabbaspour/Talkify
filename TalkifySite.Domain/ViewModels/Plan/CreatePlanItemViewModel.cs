@@ -1,0 +1,31 @@
+using System.ComponentModel.DataAnnotations;
+using Microsoft.AspNetCore.Http;
+using TalkifySite.Domain.Enums.Plan;
+
+namespace TalkifySite.Domain.ViewModels.License;
+
+public class CreatePlanItemViewModel
+{
+    
+    [Display(Name="تعداد کاربر مجاز")]
+    public int CountOfUsers { get; set; }
+    
+    [Display(Name="تعداد کاربر هدیه")]
+    public byte CountOfGiftUsers { get; set; }
+    
+    [Display(Name="میزان حجم اختصاص یافته")]
+    public string? AllocatedSpace { get; set; }
+    
+    [Display(Name="عنوان آیتم")]
+    public int PlanId { get; set; }
+    
+    [Display(Name="قیمت (تومان)")]
+    public int Price { get; set; }
+    
+    [Display(Name="توضیحات اضافی")]
+    public string? AdditionalInfo { get; set; }
+    
+    [Display(Name="طول مدت پلن")]
+    public PlanLength PlanLength { get; set; }
+    
+}

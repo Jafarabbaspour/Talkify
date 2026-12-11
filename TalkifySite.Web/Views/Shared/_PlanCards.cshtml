@@ -1,0 +1,62 @@
+﻿@using TalkifySite.Application.Extensions
+@using TalkifySite.Domain.Enums.Plan
+@using TalkifySite.Domain.ViewModels.License
+@model List<ClientSidePlanViewModel>
+@functions {
+    static ClientSidePlanItemViewModel? Item(ClientSidePlanViewModel plan, PlanLength length) =>
+        plan.PlanItems.Where(x => x.PlanLength == length).OrderBy(x => x.Price).FirstOrDefault();
+
+    static string Price(ClientSidePlanViewModel plan, ClientSidePlanItemViewModel? item) =>
+        plan.IsFree ? "۰" : item is null ? "—" : item.Price.ToPrice();
+
+    static List<string> Bullets(ClientSidePlanViewModel plan)
+    {
+        var lines = plan.Highlights?.Split('\n', StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries).ToList();
+        if (lines is { Count: > 0 })
+            return lines;
+
+        var item = Item(plan, PlanLength.OneMonth) ?? plan.PlanItems.FirstOrDefault();
+        if (item is null)
+            return [];
+
+        return new[] { $"تا {item.CountOfUsers} نفر", item.AllocatedSpace }
+            .Concat(item.PlanItemOptions.Select(x => x.Name))
+            .Where(x => !string.IsNullOrWhiteSpace(x))
+            .Take(4)
+            .ToList()!;
+    }
+}
+<fieldset class="seg">
+    <legend class="visually-hidden">دوره پرداخت</legend>
+    <label><input class="visually-hidden" type="radio" name="period" checked> ماهانه</label>
+    <label><input class="visually-hidden" type="radio" name="period" id="yearly"> سالانه</label>
+</fieldset>
+<div class="row g-3 justify-content-center">
+    @foreach (var plan in Model)
+    {
+        <div class="col-md-6 col-lg-4">
+            <article class="tk-card plan h-100 d-flex flex-column @(plan.IsRecommended ? "featured" : null)">
+                @if (plan.IsRecommended)
+                {
+                    <div><span class="tk-badge mb-2">پیشنهادی</span></div>
+                }
+                <h3 class="h4">@plan.Title</h3>
+                @if (!string.IsNullOrWhiteSpace(plan.ShortDescription))
+                {
+                    <p class="text-secondary">@plan.ShortDescription</p>
+                }
+                <p class="price">
+                    <span class="monthly"><bdi>@Price(plan, Item(plan, PlanLength.OneMonth))</bdi> <small>تومان / ماه</small></span>
+                    <span class="yearly"><bdi>@Price(plan, Item(plan, PlanLength.OneYear))</bdi> <small>تومان / سال</small></span>
+                </p>
+                <ul class="checks mb-4">
+                    @foreach (var line in Bullets(plan))
+                    {
+                        <li><svg class="ico" aria-hidden="true"><use href="#i-check"/></svg>@line</li>
+                    }
+                </ul>
+                <a class="btn @(plan.IsRecommended ? "btn-primary" : "btn-outline-secondary") w-100 mt-auto" asp-area="" asp-controller="Account" asp-action="Register">انتخاب طرح</a>
+            </article>
+        </div>
+    }
+</div>

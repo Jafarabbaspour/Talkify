@@ -1,0 +1,35 @@
+﻿<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>@ViewData["Title"] | تاکیفای</title>
+    <meta name="description" content="@(ViewData["Description"] ?? "تاکیفای؛ جلسه آنلاین، گفتگو و همکاری تیمی.")">
+    @await Component.InvokeAsync("SiteFavIcon")
+    <link rel="stylesheet" href="~/talkify/css/bootstrap.rtl.min.css" asp-append-version="true">
+    <link rel="stylesheet" href="~/talkify/css/theme.css" asp-append-version="true">
+    <link rel="stylesheet" href="~/talkify/css/landing.css" asp-append-version="true">
+    <link rel="stylesheet" href="~/talkify/css/effects.css" asp-append-version="true">
+    <link rel="stylesheet" href="~/talkify/css/pages.css" asp-append-version="true">
+    <link rel="stylesheet" href="~/Common/lib/toster/Toastr.min.css">
+    <link rel="stylesheet" href="~/talkify/css/site.css" asp-append-version="true">
+    @await RenderSectionAsync("Styles", false)
+    <script src="~/talkify/js/theme.js" asp-append-version="true"></script>
+</head>
+<body class="l-public">
+<partial name="_Sprite"/>
+<a class="visually-hidden-focusable btn btn-primary" href="#main">رفتن به محتوای اصلی</a>
+
+@await Component.InvokeAsync("Header")
+
+<main id="main" class="container">
+    @RenderBody()
+</main>
+
+@await Component.InvokeAsync("Footer")
+
+<partial name="_Scripts"/>
+<script src="~/talkify/js/effects.js" asp-append-version="true"></script>
+@await RenderSectionAsync("Scripts", false)
+</body>
+</html>

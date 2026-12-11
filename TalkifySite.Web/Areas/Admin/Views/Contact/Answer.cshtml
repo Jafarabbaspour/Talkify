@@ -1,0 +1,87 @@
+@using TalkifySite.Application.Extensions
+@using TalkifySite.Web.Extensions
+@model TalkifySite.Domain.ViewModels.Admin.ContactUs.AdminAnswerContactMessageViewModel
+@{
+    ViewData["Title"] = "مشاهده و پاسخ";
+}
+
+@section Breadcrumb{
+    <breadcrumb page-title="@ViewData["Title"]">
+        <breadcrumb-item asp-area="Admin" asp-controller="ContactUs" asp-action="List">لیست پیام های تماس با ما
+        </breadcrumb-item>
+        <breadcrumb-item last-active-item="true">@ViewData["Title"]</breadcrumb-item>
+    </breadcrumb>
+}
+
+<div class="row">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-body">
+                <div>
+                    <form asp-area="Admin"
+                          asp-controller="Contact"
+                          asp-action="Answer"
+                          method="post">
+                        <input type="hidden" asp-for="Id"/>
+
+
+                        <div class="row">
+
+                            <div class="row">
+                                <div class="floating-labels mb-4 col-12 col-md-4">
+                                    <div class="form-group">
+                                        <input asp-for="Subject" readonly class="form-control">
+                                        <span asp-validation-for="Subject" class="bar"></span>
+                                        <label asp-for="Subject"> </label>
+                                    </div>
+                                </div>
+                                <div class="floating-labels mb-4 col-12 col-md-4">
+                                    <div class="form-group ">
+                                        <input asp-for="Email" readonly type="text" class="form-control">
+                                        <span class="bar"></span>
+                                        <label asp-for="Email"></label>
+                                    </div>
+                                </div>
+                                <div class="floating-labels mb-4 col-12 col-md-4">
+                                    <div class="form-group ">
+                                        <input asp-for="Createdate" readonly type="text" class="form-control">
+                                        <span class="bar"></span>
+                                        <label asp-for="Createdate"></label>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="row col-12 col-md-12">
+                                <div class="floating-labels col-12  mt-5">
+                                    <div class="form-group">
+                                        <textarea asp-for="UserMessage" readonly ckeditor
+                                                  class="form-control h-100"></textarea>
+                                        <span class="bar"></span>
+                                        <label class="label-floating" asp-for="UserMessage"></label>
+                                        <span asp-validation-for="UserMessage"></span>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="row col-12 col-md-12">
+                                <div class="floating-labels col-12  mt-5">
+                                    <div class="form-group">
+                                        <textarea asp-for="Answer" ckeditor class="form-control h-100"></textarea>
+                                        <span class="bar"></span>
+                                        <label class="label-floating" asp-for="Answer"></label>
+                                        <span asp-validation-for="Answer"></span>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-12 mt-5">
+                                <button class="btn btn-rounded btn-success" type="submit">پاسخ</button>
+                                <a href="@Url.Action("List", "Contact", new { area = "Admin", page = ViewBag.Page })"
+                                   class="btn btn-rounded btn-danger">انصراف</a>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+

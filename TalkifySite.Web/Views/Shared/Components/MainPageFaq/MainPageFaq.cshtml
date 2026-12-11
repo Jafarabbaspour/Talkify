@@ -1,0 +1,14 @@
+﻿@model List<TalkifySite.Domain.ViewModels.Client.Faq.ClientFaqViewModel>
+@if (Model is { Count: > 0 })
+{
+    <section id="faq">
+        <div class="head"><h2>پرسش‌های پرتکرار</h2></div>
+        <div class="faq">
+            @foreach (var item in Model)
+            {
+                <details name="faq"><summary>@Html.Raw(item.Question)</summary><div class="rich">@Html.Raw(item.Answer)</div></details>
+            }
+        </div>
+        <div class="see-all"><a class="btn btn-outline-secondary" asp-area="" asp-controller="Home" asp-action="Faq">همه پرسش‌ها</a></div>
+    </section>
+}

@@ -1,0 +1,42 @@
+﻿@using TalkifySite.Application.Extensions
+@using TalkifySite.Domain.ViewModels.Blog
+@model TalkifySite.Domain.ViewModels.Client.Blog.ClientFilterBlogViewModel
+@{
+    ViewData["Title"] = "مرکز راهنما";
+    var categories = ViewBag.Categories as List<HelpDeskCategoryViewModel> ?? [];
+}
+<div data-filter>
+    <div class="page-hero"><h1>چطور کمکتان کنیم؟</h1><p>جستجو کنید یا یک دسته را انتخاب کنید.</p></div>
+    <form class="big-search" asp-area="" asp-controller="HelpDesk" asp-action="Index" method="post">
+        <label class="visually-hidden" for="help-search">جستجو در مرکز راهنما</label>
+        <svg class="ico" aria-hidden="true"><use href="#i-search"/></svg>
+        <input id="help-search" type="search" name="Title" value="@Model.Title" placeholder="جستجو در راهنما">
+    </form>
+    @if (categories.Count > 0)
+    {
+        <div class="chips" role="group" aria-label="دسته‌ها">
+            <button type="button" data-cat-set="" aria-pressed="true">همه</button>
+            @foreach (var category in categories)
+            {
+                <button type="button" data-cat-set="@category.Id" aria-pressed="false">@category.Title</button>
+            }
+        </div>
+    }
+    <h2 class="visually-hidden">مقاله‌ها</h2>
+    <ul class="articles">
+        @foreach (var blog in Model.Entities ?? [])
+        {
+            <li data-item data-cat="@blog.CategoryId">
+                <a asp-area="" asp-controller="HelpDesk" asp-action="Details" asp-route-slug="@blog.Slug">
+                    <strong>@blog.Title</strong>
+                    <span>@Html.Raw(blog.ShortDescription)</span>
+                    <small>@blog.CreatedDate.ToShamsiDateWithoutDayName() · @blog.TimeToRead دقیقه مطالعه</small>
+                </a>
+            </li>
+        }
+    </ul>
+    <p class="empty" data-empty hidden>مقاله‌ای پیدا نشد.</p>
+</div>
+<section>
+    <div class="cta-box reveal"><div><h2>پاسخ را پیدا نکردید؟</h2><p>تیم پشتیبانی کمک می‌کند.</p></div><a class="btn btn-primary btn-lg" asp-area="" asp-controller="Home" asp-action="ContactUs">تماس با پشتیبانی</a></div>
+</section>

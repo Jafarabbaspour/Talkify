@@ -1,0 +1,39 @@
+﻿@model TalkifySite.Domain.ViewModels.Client.User.OtpCodeViewModel
+@{
+    Layout = "_AuthLayout";
+    ViewData["Title"] = "کد تایید";
+    var phone = ViewData["PhoneNumber"] as string ?? string.Empty;
+    var masked = phone.Length == 11 ? $"{phone[..4]}***{phone[^4..]}" : phone;
+    var seconds = ViewData["OtpSecondsRemaining"] as int? ?? 0;
+}
+<h1 class="h3 mb-1">کد تایید</h1>
+<p class="text-secondary mb-4">کد ۶ رقمی به <bdi dir="ltr">@masked</bdi> فرستاده شد.</p>
+<form asp-area="" asp-controller="Account" asp-action="ConfirmOtpCode" method="post">
+    <input type="hidden" asp-for="ReturnUrl">
+    <div class="mb-3">
+        <label class="form-label" asp-for="Code">کد تایید</label>
+        <input class="form-control code otp-input" asp-for="Code" inputmode="numeric" dir="ltr" maxlength="6" autocomplete="one-time-code" autofocus>
+        <span class="text-danger small" asp-validation-for="Code"></span>
+    </div>
+    <button class="btn btn-primary w-100" type="submit">تایید و ورود</button>
+</form>
+<form class="text-center mt-3" asp-area="" asp-controller="Account" asp-action="ResendOtpCode" asp-route-returnUrl="@Model.ReturnUrl" method="post">
+    <button class="btn btn-link" type="submit" id="resend" data-seconds="@seconds">ارسال دوباره کد</button>
+    <p class="small text-secondary mb-0" id="countdown"></p>
+</form>
+<p class="text-center small mt-2 mb-0"><a asp-area="" asp-controller="Account" asp-action="Login" asp-route-returnUrl="@Model.ReturnUrl">تغییر شماره</a></p>
+@section Scripts {
+    <script>
+        (function () {
+            const button = document.getElementById('resend');
+            const text = document.getElementById('countdown');
+            const end = Date.now() + Number(button.dataset.seconds) * 1000;
+            (function tick() {
+                const left = Math.max(0, Math.ceil((end - Date.now()) / 1000));
+                button.disabled = left > 0;
+                text.textContent = left > 0 ? `ارسال دوباره تا ${left.toLocaleString('fa-IR')} ثانیه دیگر` : '';
+                if (left > 0) setTimeout(tick, 1000);
+            })();
+        })();
+    </script>
+}

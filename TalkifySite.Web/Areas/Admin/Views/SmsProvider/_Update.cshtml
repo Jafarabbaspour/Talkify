@@ -1,0 +1,67 @@
+﻿@using GemShell.Domain.Enums.SmsProvider
+@using Microsoft.AspNetCore.Mvc.TagHelpers
+@using TalkifySite.Application.Extensions
+@using TalkifySite.Application.Statics
+@using TalkifySite.Web.Helpers.TagHelpers
+@model TalkifySite.Domain.ViewModels.SmsProvider.AdminSideUpdateSmsProviderViewModel
+<div class="row">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-body">
+                <div>
+                    <form asp-area="Admin"
+                          asp-controller="SmsProvider"
+                          asp-action="Update"
+                          asp-ajax="true"
+                          asp-ajax-method="Post"
+                          asp-ajax-upload="true"
+                          asp-ajax-close-modal-onSuccess="Current"
+                          asp-ajax-substitution="filter-search"
+                          asp-ajax-success="onAjaxSuccess(data, status, xhr);">
+                        <input asp-for="Id" type="hidden"/>
+                        
+                        <div class="row">
+
+                            <div class="row col-12">
+
+                                <div class="floating-labels col-md-6  col-12 mt-5 mt-md-0 mb-md-5">
+                                    <div class="form-group">
+                                        <input asp-for="Title" class="form-control">
+                                        <span class="bar"></span>
+                                        <label asp-for="Title"></label>
+                                        <span asp-validation-for="Title"></span>
+                                    </div>
+                                </div>  
+                                <div class="floating-labels col-md-6  col-12 mt-5 mt-md-0 mb-md-5">
+                                    <div class="form-group">
+                                        <input asp-for="SmsProviderType" readonly="readonly" class="form-control">
+                                        <span class="bar"></span>
+                                        <label  asp-for="SmsProviderType"></label>
+                                    </div>
+                                </div>
+                                
+                                <div class="floating-labels  col-12 mt-5 mt-md-0 mb-md-5">
+                                    <div class="form-group">
+                                        <input asp-for="ApiKey" class="form-control">
+                                        <span class="bar"></span>
+                                        <label asp-for="ApiKey"></label>
+                                        <span asp-validation-for="ApiKey"></span>
+                                    </div>
+                                </div>
+                                
+                            </div>
+                            
+                           
+                            <div class="col-12 mt-4">
+                                <button class="btn btn-rounded btn-warning" type="submit">ویرایش</button>
+                                <button
+                                    class="btn btn-rounded btn-danger" type="button" data-bs-dismiss="modal">انصراف
+                                </button>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

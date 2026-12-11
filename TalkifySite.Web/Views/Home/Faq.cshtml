@@ -1,0 +1,22 @@
+﻿@model TalkifySite.Domain.ViewModels.Client.Faq.ClientFilterFaqViewModel
+@{
+    ViewData["Title"] = "پرسش‌های پرتکرار";
+}
+<div data-filter>
+    <div class="page-hero"><h1>پرسش‌های پرتکرار</h1><p>در پرسش‌ها جستجو کنید.</p></div>
+    <div class="big-search">
+        <label class="visually-hidden" for="faq-search">جستجو در پرسش‌ها</label>
+        <svg class="ico" aria-hidden="true"><use href="#i-search"/></svg>
+        <input id="faq-search" type="search" placeholder="مثلاً: صدا، رمز، وبینار">
+    </div>
+    <div class="faq">
+        @foreach (var item in Model.Entities ?? [])
+        {
+            <details data-item><summary>@Html.Raw(item.Question)</summary><div class="rich">@Html.Raw(item.Answer)</div></details>
+        }
+        <p class="empty" data-empty hidden>پرسشی پیدا نشد. عبارت دیگری بنویسید یا <a asp-area="" asp-controller="Home" asp-action="ContactUs">از ما بپرسید</a>.</p>
+    </div>
+</div>
+<section>
+    <div class="cta-box reveal"><div><h2>همین امروز جلسه بسازید</h2><p>ثبت‌نام رایگان است و به کارت بانکی نیاز ندارد.</p></div><div class="d-flex flex-wrap gap-2"><a class="btn btn-primary btn-lg" asp-area="" asp-controller="Account" asp-action="Register">شروع رایگان</a><a class="btn btn-outline-secondary btn-lg" asp-area="" asp-controller="Home" asp-action="ContactUs">تماس با ما</a></div></div>
+</section>

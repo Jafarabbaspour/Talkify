@@ -1,0 +1,24 @@
+﻿@model TalkifySite.Domain.ViewModels.Client.Blog.ClientFilterBlogViewModel
+@{
+    ViewData["Title"] = "وبلاگ";
+}
+<div class="page-hero"><h1>وبلاگ تاکیفای</h1><p>نکته‌هایی برای جلسه و همکاری بهتر.</p></div>
+@if (Model.Entities is not null && Model.Entities.Any())
+{
+    <div class="row g-3">
+        @foreach (var item in Model.Entities)
+        {
+            <div class="col-md-6 col-lg-4"><partial name="_BlogCard" model="(item.Title, item.Slug, item.ShortDescription, item.Image, item.CreatedDate, item.TimeToRead)"/></div>
+        }
+    </div>
+}
+else
+{
+    <p class="empty">نوشته‌ای پیدا نشد.</p>
+}
+<partial name="_PagingPartial" model="Model.GetCurrentPaging()"/>
+<form asp-area="" asp-controller="Blog" asp-action="Index" method="get" id="filter-search">
+    <input asp-for="Page" type="hidden">
+    <input asp-for="Title" type="hidden">
+    <input asp-for="CategoryId" type="hidden">
+</form>

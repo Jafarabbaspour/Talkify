@@ -1,0 +1,18 @@
+﻿@model TalkifySite.Domain.ViewModels.Client.User.RegisterViewModel
+@{
+    Layout = "_AuthLayout";
+    ViewData["Title"] = "ثبت‌نام";
+}
+<h1 class="h3 mb-1">ساخت حساب</h1>
+<p class="text-secondary mb-4">شماره همراه خود را وارد کنید؛ کد تایید می‌فرستیم.</p>
+<form asp-area="" asp-controller="Account" asp-action="Register" method="post">
+    <input type="hidden" asp-for="ReturnUrl">
+            <div class="mb-3">
+                <label class="form-label" for="PhoneNumber">شماره همراه</label>
+                <input class="form-control" id="PhoneNumber" name="PhoneNumber" value="@Model.PhoneNumber" type="tel" inputmode="numeric" dir="ltr" autocomplete="tel-national" placeholder="09xxxxxxxxx" maxlength="11" required>
+                <span class="text-danger small" asp-validation-for="PhoneNumber"></span>
+            </div>
+    <button class="btn btn-primary w-100" type="submit">دریافت کد</button>
+</form>
+<p class="text-center small mt-4 mb-0">با ثبت‌نام <a asp-area="" asp-controller="Home" asp-action="Rules">قوانین استفاده</a> را می‌پذیرید.</p>
+<p class="text-center small mt-2 mb-0">حساب دارید؟ <a asp-area="" asp-controller="Account" asp-action="Login" asp-route-returnUrl="@Model.ReturnUrl">وارد شوید</a></p>

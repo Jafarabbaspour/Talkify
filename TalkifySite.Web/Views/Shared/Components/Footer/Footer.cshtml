@@ -1,0 +1,89 @@
+﻿@using TalkifySite.Application.Statics
+@using TalkifySite.Domain.ViewModels.Client.ContactUsInformation
+@using TalkifySite.Domain.ViewModels.Client.SocialNetwork
+@model TalkifySite.Domain.ViewModels.Admin.SiteSetting.FooterSiteSettingUpdateViewModel
+@{
+    var footerText = ViewData["FooterAboutText"] as string;
+    var contact = ViewData["FooterContactInfo"] as ClientContactInformationViewModel;
+    var socialMedia = ViewData["SocialMedia"] as List<ClientSocialMediaViewModel> ?? [];
+}
+<footer class="site-foot">
+    <div class="container">
+        <div class="foot-grid">
+            <div class="foot-brand">
+                <a class="brand" href="/">
+                    @if (Model?.FooterLogoName?.Contains('.') == true && !Model.FooterLogoName.StartsWith("default"))
+                    {
+                        <img src="@(FilePaths.SiteSettings + Model.FooterLogoName)" alt="تاکیفای">
+                    }
+                    else
+                    {
+                        <svg aria-hidden="true"><use href="#logo"/></svg><span dir="ltr">Talkify</span>
+                    }
+                </a>
+                @if (string.IsNullOrWhiteSpace(footerText))
+                {
+                    <p>پلتفرم ارتباط و همکاری آنلاین؛ جلسه، گفتگو و وبینار در یک جا.</p>
+                }
+                else
+                {
+                    <div class="rich">@Html.Raw(footerText)</div>
+                }
+                <div class="news">
+                    <label for="newsletter-email">از امکانات تازه باخبر شوید</label>
+                    <form class="join" asp-area="" asp-controller="Home" asp-action="Subscribe" method="post">
+                        <input id="newsletter-email" name="Email" type="email" dir="ltr" placeholder="name@company.com" autocomplete="email" maxlength="100" required>
+                        <button type="submit">عضویت</button>
+                    </form>
+                </div>
+                @if (socialMedia.Any())
+                {
+                    <ul class="social-icons mt-3">
+                        @foreach (var item in socialMedia)
+                        {
+                            <li><a href="@item.Url" target="_blank" rel="noopener" title="@item.SocialName"><img src="@(FilePaths.SocialMediaImage + item.IconName)" alt="@item.SocialName"></a></li>
+                        }
+                    </ul>
+                }
+            </div>
+            <nav aria-label="محصول">
+                <h2>محصول</h2>
+                <a href="/#features">امکانات</a>
+                <a asp-area="" asp-controller="Pricing" asp-action="Index">تعرفه‌ها</a>
+                <a href="/#usecases">کاربردها</a>
+            </nav>
+            <nav aria-label="شرکت">
+                <h2>شرکت</h2>
+                <a asp-area="" asp-controller="Home" asp-action="AboutUs">درباره ما</a>
+                <a asp-area="" asp-controller="Home" asp-action="ContactUs">تماس با ما</a>
+                <a asp-area="" asp-controller="Blog" asp-action="Index">وبلاگ</a>
+            </nav>
+            <nav aria-label="پشتیبانی">
+                <h2>پشتیبانی</h2>
+                <a asp-area="" asp-controller="HelpDesk" asp-action="Index">مرکز راهنما</a>
+                <a asp-area="" asp-controller="Home" asp-action="Faq">پرسش‌های پرتکرار</a>
+                <a asp-area="" asp-controller="Account" asp-action="Login">ورود به حساب</a>
+                <a asp-area="" asp-controller="Home" asp-action="Rules">قوانین استفاده</a>
+            </nav>
+            <div>
+                <h2>تماس</h2>
+                <ul class="contact">
+                    @if (!string.IsNullOrWhiteSpace(contact?.Email))
+                    {
+                        <li><span class="tk-icon"><svg class="ico" aria-hidden="true"><use href="#i-mail"/></svg></span><bdi dir="ltr">@contact.Email</bdi></li>
+                    }
+                    @if (!string.IsNullOrWhiteSpace(contact?.PhoneNumber))
+                    {
+                        <li><span class="tk-icon"><svg class="ico" aria-hidden="true"><use href="#i-phone"/></svg></span><bdi dir="ltr">@contact.PhoneNumber</bdi></li>
+                    }
+                    @if (!string.IsNullOrWhiteSpace(contact?.Address))
+                    {
+                        <li><span class="tk-icon"><svg class="ico" aria-hidden="true"><use href="#i-home"/></svg></span><span>@Html.Raw(contact.Address)</span></li>
+                    }
+                </ul>
+                @await Component.InvokeAsync("ElectronicSymbols")
+            </div>
+        </div>
+        <div class="foot-bottom"><span>@(Model?.Copyright ?? "© Talkify")</span><a href="#main">بازگشت به بالا ↑</a></div>
+    </div>
+</footer>

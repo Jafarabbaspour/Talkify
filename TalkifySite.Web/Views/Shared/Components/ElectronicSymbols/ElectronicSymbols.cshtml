@@ -1,0 +1,11 @@
+﻿@using TalkifySite.Application.Statics
+@model List<TalkifySite.Domain.ViewModels.ElectronicSymbol.AdminSideElectronicSymbolViewModel>
+@if (Model is { Count: > 0 })
+{
+    <div class="trust-badges">
+        @foreach (var item in Model)
+        {
+            <a href="@item.Url" target="_blank" rel="noopener"><img src="@(FilePaths.ElectronicSymbolImage + item.Image)" alt="@item.Title" loading="lazy"></a>
+        }
+    </div>
+}

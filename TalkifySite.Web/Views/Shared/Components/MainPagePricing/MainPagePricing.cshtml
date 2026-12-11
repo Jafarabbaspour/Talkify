@@ -1,0 +1,9 @@
+﻿@model List<TalkifySite.Domain.ViewModels.License.ClientSidePlanViewModel>
+@if (Model is { Count: > 0 })
+{
+    <section id="pricing">
+        <div class="head"><h2>تعرفه ساده و شفاف</h2></div>
+        <partial name="_PlanCards" model="Model"/>
+        <div class="see-all"><a class="btn btn-outline-secondary" asp-area="" asp-controller="Pricing" asp-action="Index">مقایسه کامل طرح‌ها</a></div>
+    </section>
+}

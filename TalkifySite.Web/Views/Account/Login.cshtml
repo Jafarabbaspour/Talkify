@@ -1,0 +1,42 @@
+﻿@model TalkifySite.Domain.ViewModels.Client.User.LoginViewModel
+@{
+    Layout = "_AuthLayout";
+    ViewData["Title"] = "ورود";
+}
+<h1 class="h3 mb-1">ورود</h1>
+<p class="text-secondary mb-4">خوش برگشتید.</p>
+<div class="nav nav-pills mb-3" role="tablist" aria-label="روش ورود">
+    <button class="nav-link @(Model.UsePassword ? null : "active")" type="button" role="tab" id="otp-tab" data-bs-toggle="pill" data-bs-target="#by-otp" aria-controls="by-otp" aria-selected="@(Model.UsePassword ? "false" : "true")">کد یکبار مصرف</button>
+    <button class="nav-link @(Model.UsePassword ? "active" : null)" type="button" role="tab" id="password-tab" data-bs-toggle="pill" data-bs-target="#by-password" aria-controls="by-password" aria-selected="@(Model.UsePassword ? "true" : "false")">رمز عبور</button>
+</div>
+<div class="tab-content">
+    <div class="tab-pane fade @(Model.UsePassword ? null : "show active")" id="by-otp" role="tabpanel" aria-labelledby="otp-tab">
+        <form asp-area="" asp-controller="Account" asp-action="Login" method="post">
+            <input type="hidden" asp-for="ReturnUrl">
+            <input type="hidden" name="UsePassword" value="false">
+            <div class="mb-3">
+                <label class="form-label" for="otp-phone">شماره همراه</label>
+                <input class="form-control" id="otp-phone" name="PhoneNumber" value="@Model.PhoneNumber" type="tel" inputmode="numeric" dir="ltr" autocomplete="tel-national" placeholder="09xxxxxxxxx" maxlength="11" required>
+                <span class="text-danger small" asp-validation-for="PhoneNumber"></span>
+            </div>
+            <button class="btn btn-primary w-100" type="submit">دریافت کد</button>
+        </form>
+    </div>
+    <div class="tab-pane fade @(Model.UsePassword ? "show active" : null)" id="by-password" role="tabpanel" aria-labelledby="password-tab">
+        <form asp-area="" asp-controller="Account" asp-action="Login" method="post">
+            <input type="hidden" asp-for="ReturnUrl">
+            <input type="hidden" name="UsePassword" value="true">
+            <div class="mb-3">
+                <label class="form-label" for="password-phone">شماره همراه</label>
+                <input class="form-control" id="password-phone" name="PhoneNumber" value="@Model.PhoneNumber" type="tel" inputmode="numeric" dir="ltr" autocomplete="tel-national" placeholder="09xxxxxxxxx" maxlength="11" required>
+                <span class="text-danger small" asp-validation-for="PhoneNumber"></span>
+            </div>
+            <div class="mb-3">
+                <label class="form-label" for="Password">رمز عبور</label>
+                <input class="form-control" id="Password" name="Password" type="password" autocomplete="current-password" required>
+            </div>
+            <button class="btn btn-primary w-100" type="submit">ورود</button>
+        </form>
+    </div>
+</div>
+<p class="text-center small mt-4 mb-0">حساب ندارید؟ <a asp-area="" asp-controller="Account" asp-action="Register" asp-route-returnUrl="@Model.ReturnUrl">ثبت‌نام کنید</a></p>

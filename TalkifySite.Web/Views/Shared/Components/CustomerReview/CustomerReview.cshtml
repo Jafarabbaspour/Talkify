@@ -1,0 +1,22 @@
+﻿@using TalkifySite.Application.Statics
+@model List<TalkifySite.Domain.ViewModels.Customer.ClientSideCustomerReviewViewModel>
+@if (Model is { Count: > 0 })
+{
+    <section id="reviews">
+        <div class="head"><h2>نظر کاربران</h2></div>
+        <div class="row g-3 justify-content-center">
+            @foreach (var item in Model)
+            {
+                <div class="col-md-6 col-lg-4">
+                    <figure class="tk-card h-100 mb-0">
+                        <blockquote class="rich">@Html.Raw(item.Review)</blockquote>
+                        <figcaption class="d-flex align-items-center gap-2">
+                            <img class="rounded-circle" src="@(FilePaths.CustomerReviewImage + item.ImageName)" width="44" height="44" alt="" loading="lazy">
+                            <span><strong>@item.Name</strong><small class="d-block text-secondary">@item.TitleOfCustomer</small></span>
+                        </figcaption>
+                    </figure>
+                </div>
+            }
+        </div>
+    </section>
+}

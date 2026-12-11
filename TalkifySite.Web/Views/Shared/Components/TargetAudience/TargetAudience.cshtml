@@ -1,0 +1,54 @@
+﻿@using TalkifySite.Application.Statics
+@model List<TalkifySite.Domain.ViewModels.License.TargetAudienceViewModel>
+@if (Model is { Count: > 0 })
+{
+    <section id="usecases">
+        <div class="head"><h2>برای شیوه کار شما</h2></div>
+        <div class="seg" role="tablist" aria-label="کاربردها">
+            @for (var i = 0; i < Model.Count; i++)
+            {
+                <button class="@(i == 0 ? "active" : null)" type="button" role="tab" id="audience-tab-@i" data-bs-toggle="tab" data-bs-target="#audience-@i" aria-controls="audience-@i" aria-selected="@(i == 0 ? "true" : "false")">@Model[i].Title</button>
+            }
+        </div>
+        <div class="tab-content panel">
+            @for (var i = 0; i < Model.Count; i++)
+            {
+                <div class="tab-pane fade @(i == 0 ? "show active" : null)" id="audience-@i" role="tabpanel" aria-labelledby="audience-tab-@i">
+                    <div class="row g-4 align-items-center">
+                        <div class="col-md-8">
+                            <h3>@Model[i].Title</h3>
+                            <div class="text-secondary rich">@Html.Raw(Model[i].ShortDescription)</div>
+                            <div class="rich">@Html.Raw(Model[i].Description)</div>
+                        </div>
+                        <div class="col-md-4"><img class="img-fluid rounded" src="@(FilePaths.TargetAudienceImage + Model[i].Image)" alt="" loading="lazy"></div>
+                    </div>
+                </div>
+            }
+        </div>
+    </section>
+}
+else
+{
+<section id="usecases">
+    <div class="head"><h2>برای شیوه کار شما</h2></div>
+    <div class="seg" role="tablist" aria-label="کاربردها">
+      <button class="active" type="button" role="tab" id="t1" data-bs-toggle="tab" data-bs-target="#u1" aria-controls="u1" aria-selected="true">کسب‌وکارها</button>
+      <button type="button" role="tab" id="t2" data-bs-toggle="tab" data-bs-target="#u2" aria-controls="u2" aria-selected="false">آموزش</button>
+      <button type="button" role="tab" id="t3" data-bs-toggle="tab" data-bs-target="#u3" aria-controls="u3" aria-selected="false">مشاوره و فریلنس</button>
+    </div>
+    <div class="tab-content panel">
+      <div class="tab-pane fade show active" id="u1" role="tabpanel" aria-labelledby="t1"><div class="row g-4">
+        <div class="col-md-6"><h3>تیم‌ها و سازمان‌ها</h3><p class="text-secondary">جلسه روزانه، بازبینی پروژه و گفتگو با مشتری را در یک جا مدیریت کنید.</p></div>
+        <ul class="checks col-md-6"><li><svg class="ico" aria-hidden="true"><use href="#i-check"/></svg>اتاق ثابت برای هر تیم</li><li><svg class="ico" aria-hidden="true"><use href="#i-check"/></svg>مدیریت اعضا و دسترسی‌ها</li><li><svg class="ico" aria-hidden="true"><use href="#i-check"/></svg>تاریخچه و ضبط جلسات</li></ul>
+      </div></div>
+      <div class="tab-pane fade" id="u2" role="tabpanel" aria-labelledby="t2"><div class="row g-4">
+        <div class="col-md-6"><h3>مدارس و مراکز آموزشی</h3><p class="text-secondary">کلاس‌های گروهی و کارگاه‌ها را منظم و بدون پیچیدگی برگزار کنید.</p></div>
+        <ul class="checks col-md-6"><li><svg class="ico" aria-hidden="true"><use href="#i-check"/></svg>اتاق انتظار و کنترل میکروفون</li><li><svg class="ico" aria-hidden="true"><use href="#i-check"/></svg>ضبط کلاس برای مرور</li><li><svg class="ico" aria-hidden="true"><use href="#i-check"/></svg>گفتگوی متنی همزمان</li></ul>
+      </div></div>
+      <div class="tab-pane fade" id="u3" role="tabpanel" aria-labelledby="t3"><div class="row g-4">
+        <div class="col-md-6"><h3>مشاوران، مربیان و فریلنسرها</h3><p class="text-secondary">جلسه خصوصی حرفه‌ای با لینک شخصی خودتان.</p></div>
+        <ul class="checks col-md-6"><li><svg class="ico" aria-hidden="true"><use href="#i-check"/></svg>زمان‌بندی جلسه با مراجع</li><li><svg class="ico" aria-hidden="true"><use href="#i-check"/></svg>جلسه دارای رمز</li><li><svg class="ico" aria-hidden="true"><use href="#i-check"/></svg>اشتراک صفحه برای ارائه کار</li></ul>
+      </div></div>
+    </div>
+  </section>
+}

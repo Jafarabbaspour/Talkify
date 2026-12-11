@@ -1,0 +1,147 @@
+﻿
+@using Microsoft.AspNetCore.Mvc.TagHelpers
+@using TalkifySite.Application.Extensions
+@using TalkifySite.Domain.Enums.Plan
+@using TalkifySite.Web.Helpers.TagHelpers
+@model TalkifySite.Domain.ViewModels.License.AdminFilterPlansViewModel
+
+<div class="row">
+
+    <div class="col-12">
+        <div class="card">
+            <div class="card-body">
+                <h4 class="mb-4">فیلتر</h4>
+
+                <form id="filter-search"
+                      asp-area="Admin"
+                      asp-controller="Discount"
+                      asp-action="SetPlanToDiscount"
+                      asp-ajax="true"
+                      asp-ajax-method="Get"
+                      asp-ajax-modal-type="Large"
+                      asp-ajax-modal-title="لیست آپشن ها"
+                      asp-ajax-success="Plan.UpdateTable()">
+                    <input type="hidden" asp-for="Page">
+                    <input type="hidden" name="ItemId" value="@ViewBag.ItemId" />
+
+                    <div class="row">
+                        <div class="mb-3 col-12 col-md-6 floating-labels">
+                            <div class="form-group mb-4">
+                                <input asp-for="Title" type="text" class="form-control">
+                                <span class="bar"></span>
+                                <label asp-for="Title" class="fs-2"></label>
+                            </div>
+                        </div>
+                        <div class="col-12 d-md-flex">
+                            <div class="col-12 col-md-4 p-0 me-1">
+                                <button class="btn btn-rounded btn-outline-primary w-100">فیلتر</button>
+                            </div>
+
+                            @if (Model.HasFilters())
+                            {
+                                <div class="col-12 col-md-4 p-0 mt-3 mt-md-0">
+                                    <a class="btn btn-rounded btn-danger w-100 text-nowrap"
+                                       asp-area="Admin"
+                                       asp-controller="Discount"
+                                       asp-action="SetPlanToDiscount"
+                                       asp-route-itemId="@ViewBag.ItemId"
+                                       asp-ajax="true"
+                                       asp-ajax-method="Get"
+                                       asp-ajax-modal-type="Large"
+                                       asp-ajax-modal-title="لیست پلن ها"
+                                       asp-ajax-success="Plan.UpdateTable()">حذف فیلتر</a>
+                                </div>
+                            }
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-12">
+        <div class="card">
+            <div class="card-body">
+                <div class="d-flex mb-2 align-items-center">
+                    <div>
+                        <h5>لیست آپشن ها</h5>
+                    </div>
+
+                </div>
+                @if (Model != null && Model.Entities != null && Model.Entities.Any())
+                {
+                    <div class="table-responsive border rounded-1">
+                        <table class="table text-nowrap customize-table mb-0 align-middle">
+                            <thead class="text-dark fs-4">
+                                <tr>
+                                    <th>
+                                        <h6 class="fs-4 fw-semibold mb-0">عنوان </h6>
+                                    </th>
+                                    <th>
+                                        <h6 class="fs-4 fw-semibold mb-0">نوع پلن</h6>
+                                    </th>
+                                    <th>
+                                        <h6 class="fs-4 fw-semibold mb-0">نوع پلن از نظر هزینه</h6>
+                                    </th>
+                                    <th>
+                                        <h6 class="fs-4 fw-semibold mb-0">عملیات</h6>
+                                    </th>
+                                </tr>
+                            </thead>
+                            <tbody id="plan-body">
+                                @foreach (var item in Model.Entities ?? [])
+                                {
+                                    <tr>
+                                        <td>
+                                            <p class="mb-0 fw-normal fs-4">@item.Title</p>
+                                        </td>
+                                        <td>
+                                            <p class="mb-0 fw-normal fs-4 text@(item.Type == PlanType.Personal ? "-info" : item.Type == PlanType.Commercial ? "-success" : "-danger")">
+                                                @item.Type.GetEnumName()
+                                            </p>
+                                        </td>
+                                        <td>
+                                            <p class="mb-0 fw-normal fs-4 
+                                        text@(item.IsFree ? "-danger" : "-success")">
+                                                @(item.IsFree ? "رایگان": " پولی")
+                                            </p>
+                                        </td>
+
+                                        <td id="plan-@item.Id">
+                                            <a class="text-success cursor-pointer add-btn"
+                                               onclick="Plan.Add(event , @item.Id)">
+                                                <i class="fa-regular fa-square-plus" style="font-size:24px;"></i>
+
+                                            </a>
+                                        </td>
+
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                    <div class="mt-5">
+                        <button class="btn btn-outline-success col-3" type="button" onclick="Plan.SaveChangesAndHideModal();$('#plan-form').find('button').click()">ثبت</button>
+                    </div>
+                    <partial name="~/Areas/Admin/Views/Shared/_PagingPartial.cshtml" model="@Model.GetCurrentPaging()" />
+                }
+                else
+                {
+                    <partial name="~/Areas/Admin/Views/Shared/_NotFoundPartial.cshtml" />
+                }
+            </div>
+        </div>
+    </div>
+</div>
+<form asp-area="Admin"
+      asp-controller="Discount"
+      asp-action="SetPlanToDiscount"
+      asp-ajax="true"
+      asp-ajax-method="Post"
+      asp-ajax-begin="open_waiting()"
+      asp-ajax-success="ajaxSubmitSuccess(data, status, xhr);"
+      id="plan-form">
+    <input type="hidden" name="DiscountId" id="DiscountId" value="@ViewBag.DiscountId" />
+    <input type="hidden" name="PlanIds" id="PlanIds" value="@ViewBag.PlanIds" />
+    <button type="submit" class="d-none"></button>
+</form>

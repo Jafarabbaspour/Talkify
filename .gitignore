@@ -417,10 +417,10 @@ FodyWeavers.xsd
 *.msm
 *.msp
 .idea/
-/TaskjooSite.Web/appsettings.Development.json
-/Taskjoo-Site.sln.DotSettings
-/TaskjooSite.sln.DotSettings
-/Taskjoo.sln.DotSettings
-/TaskjooSite.Data/Migrations
-/TaskjooSite.Web/wwwroot/content/
-/TaskjooSite.Web/wwwroot/Content/SiteSettings
+/TalkifySite.Web/appsettings.Development.json
+/Talkify-Site.sln.DotSettings
+/TalkifySite.sln.DotSettings
+/Talkify.sln.DotSettings
+/TalkifySite.Data/Migrations
+/TalkifySite.Web/wwwroot/content/
+/TalkifySite.Web/wwwroot/Content/SiteSettings

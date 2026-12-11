@@ -1,0 +1,14 @@
+﻿/* Admin-managed content that the static template had no markup for. */
+/* signed-in header has one more link than the template: keep labels on one line */
+.top .nav-link, .top .btn { white-space: nowrap; }
+.brand img { max-height: 36px; width: auto; }
+.social-icons { display: flex; flex-wrap: wrap; gap: .75rem; padding: 0; list-style: none; }
+.social-icons img { width: 28px; height: 28px; object-fit: contain; }
+.trust-badges { display: flex; flex-wrap: wrap; gap: 1rem; margin-top: 1.5rem; }
+.trust-badges img { max-height: 90px; width: auto; }
+.logos { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 2rem; }
+.logos img { max-height: 56px; width: auto; }
+.post .cover, .cover.big { aspect-ratio: 16 / 9; object-fit: cover; }
+.post { position: relative; }
+.rich img { max-width: 100%; height: auto; }
+.otp-input { letter-spacing: .5em; text-align: center; }

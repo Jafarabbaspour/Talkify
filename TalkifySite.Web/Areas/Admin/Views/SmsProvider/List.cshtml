@@ -1,0 +1,98 @@
+﻿@using Microsoft.AspNetCore.Mvc.TagHelpers
+@using TalkifySite.Application.Extensions
+@using TalkifySite.Data.Statics
+@using TalkifySite.Web.Helpers.TagHelpers
+@model TalkifySite.Domain.ViewModels.SmsProvider.AdminFilterSmsProviderViewModel
+
+@{
+    ViewData["Title"] = "لیست پنل پیامکی";
+}
+
+@section Breadcrumb{
+    <breadcrumb page-title="@ViewData["Title"]">
+        <breadcrumb-item last-active-item="true">@ViewData["Title"]</breadcrumb-item>
+    </breadcrumb>
+}
+
+<div class="row">
+
+    <div class="col-12">
+        <div class="card">
+            <div class="card-body">
+                <div class="mb-3 d-flex justify-content-between align-items-center">
+                    <div>
+                        <h2 class="card-title">@ViewData["Title"]</h2>
+                    </div>
+                   
+                </div>
+                @if (Model.Entities is not null && Model.Entities.Any())
+                {
+                    <div class="table-responsive mb-4 border rounded-1">
+
+                        <table class="table text-nowrap mb-0 align-middle">
+                            <thead class="text-dark fs-4">
+                            <tr>
+                                <th>
+                                    <h6 class="fs-4 fw-semibold mb-0">عنوان</h6>
+                                </th>
+                                <th>
+                                    <h6 class="fs-4 fw-semibold mb-0"> نوع</h6>
+                                </th>
+                                <th>
+                                    <h6 class="fs-4 fw-semibold mb-0">کلید </h6>
+                                </th>
+                                <th>
+                                    <h6 class="fs-4 fw-semibold mb-0">عملیات</h6>
+                                </th>
+
+                            </tr>
+                            </thead>
+                            <tbody>
+                            @foreach (var item in Model.Entities)
+                            {
+                                <tr>
+                                    <td>
+                                        <h6 class="fs-4 fw-semibold mb-0">@item.Title</h6>
+                                    </td>
+                                    <td>
+                                        <p class="mb-0 fw-normal fs-4">@item.SmsProviderType.GetEnumName()</p>
+                                    </td>
+                                    <td>
+                                        <p class="mb-0 fw-normal fs-4">@item.ApiKey</p>
+                                    </td>
+
+                                    <td>
+                                        <a invoke-permission="@PermissionName.UpdateElectronicSymbol"
+                                           asp-area="Admin"
+                                           class="text-warning removeAfterDelete"
+                                           asp-controller="SmsProvider"
+                                           asp-action="Update"
+                                           asp-ajax="true"
+                                           asp-ajax-modal-type="Medium"
+                                           asp-ajax-modal-title="ویرایش"
+                                           asp-ajax-validation="true"
+                                           asp-route-id="@item.Id"
+                                           title="ویرایش">
+                                            <i class="fa-regular fa-pen-to-square"
+                                               style="width: 22px; height: 22px;"></i>
+                                        </a>
+                                        
+                                    </td>
+                                </tr>
+                            }
+                            </tbody>
+                        </table>
+                    </div>
+                    <partial name="_PagingPartial" model="@Model.GetCurrentPaging()"/>
+                }
+                else
+                {
+                    <partial name="_NotFoundPartial"/>
+                }
+            </div>
+        </div>
+    </div>
+</div>
+
+
+

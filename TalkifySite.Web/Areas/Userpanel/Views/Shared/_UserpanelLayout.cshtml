@@ -1,0 +1,65 @@
+﻿@using System.Security.Claims
+@{
+    var name = string.IsNullOrWhiteSpace(User.Identity?.Name) ? User.FindFirstValue(ClaimTypes.MobilePhone) : User.Identity!.Name;
+}
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="robots" content="noindex">
+    <title>@ViewData["Title"] | تاکیفای</title>
+    @await Component.InvokeAsync("SiteFavIcon")
+    <link rel="stylesheet" href="~/talkify/css/bootstrap.rtl.min.css" asp-append-version="true">
+    <link rel="stylesheet" href="~/talkify/css/theme.css" asp-append-version="true">
+    <link rel="stylesheet" href="~/talkify/panel/css/panel.css" asp-append-version="true">
+    <link rel="stylesheet" href="~/Common/lib/toster/Toastr.min.css">
+    <script src="~/talkify/js/theme.js" asp-append-version="true"></script>
+</head>
+<body class="l-panel">
+<partial name="_Sprite"/>
+<a class="visually-hidden-focusable btn btn-primary" href="#main">رفتن به محتوای اصلی</a>
+<div class="app-shell">
+    <aside class="side offcanvas-lg offcanvas-start" id="side" tabindex="-1" aria-label="منوی پنل">
+        <div class="side-top"><a class="brand" asp-area="" asp-controller="Home" asp-action="Index"><svg aria-hidden="true"><use href="#logo"/></svg><span dir="ltr">Talkify</span></a><button class="btn btn-icon d-lg-none" type="button" data-bs-dismiss="offcanvas" data-bs-target="#side" aria-label="بستن منو"><svg class="ico" aria-hidden="true"><use href="#i-x"/></svg></button></div>
+        <ul class="side-nav"><li><a class="side-link active" asp-area="Userpanel" asp-controller="Home" asp-action="Index" aria-current="page" title="داشبورد"><svg class="ico" aria-hidden="true"><use href="#i-home"/></svg><span>داشبورد</span></a></li><li><a class="side-link" aria-disabled="true" title="جلسه‌ها (به‌زودی)"><svg class="ico" aria-hidden="true"><use href="#i-cam"/></svg><span>جلسه‌ها</span></a></li><li><a class="side-link" aria-disabled="true" title="اتاق‌ها (به‌زودی)"><svg class="ico" aria-hidden="true"><use href="#i-door"/></svg><span>اتاق‌ها</span></a></li><li><a class="side-link" aria-disabled="true" title="وبینارها (به‌زودی)"><svg class="ico" aria-hidden="true"><use href="#i-megaphone"/></svg><span>وبینارها</span></a></li><li><a class="side-link" aria-disabled="true" title="ضبط‌ها (به‌زودی)"><svg class="ico" aria-hidden="true"><use href="#i-record"/></svg><span>ضبط‌ها</span></a></li><li><a class="side-link" aria-disabled="true" title="مخاطبان (به‌زودی)"><svg class="ico" aria-hidden="true"><use href="#i-users"/></svg><span>مخاطبان</span></a></li><li><a class="side-link" aria-disabled="true" title="پیام‌ها (به‌زودی)"><svg class="ico" aria-hidden="true"><use href="#i-chat"/></svg><span>پیام‌ها</span></a></li><li><a class="side-link" aria-disabled="true" title="اعلان‌ها (به‌زودی)"><svg class="ico" aria-hidden="true"><use href="#i-bell"/></svg><span>اعلان‌ها</span></a></li><li><a class="side-link" aria-disabled="true" title="اشتراک (به‌زودی)"><svg class="ico" aria-hidden="true"><use href="#i-card"/></svg><span>اشتراک</span></a></li><li><a class="side-link" aria-disabled="true" title="کیف پول (به‌زودی)"><svg class="ico" aria-hidden="true"><use href="#i-wallet"/></svg><span>کیف پول</span></a></li><li><a class="side-link" aria-disabled="true" title="پشتیبانی (به‌زودی)"><svg class="ico" aria-hidden="true"><use href="#i-life"/></svg><span>پشتیبانی</span></a></li><li><a class="side-link" aria-disabled="true" title="پروفایل (به‌زودی)"><svg class="ico" aria-hidden="true"><use href="#i-user"/></svg><span>پروفایل</span></a></li><li><a class="side-link" aria-disabled="true" title="رمز عبور (به‌زودی)"><svg class="ico" aria-hidden="true"><use href="#i-lock"/></svg><span>رمز عبور</span></a></li><li><a class="side-link" aria-disabled="true" title="تنظیمات (به‌زودی)"><svg class="ico" aria-hidden="true"><use href="#i-gear"/></svg><span>تنظیمات</span></a></li></ul>
+        <div class="side-plan"><strong>طرح حرفه‌ای</strong><span><bdi>۶</bdi> از <bdi>۲۰</bdi> گیگابایت ضبط</span><div class="progress" role="progressbar" aria-label="فضای ضبط" aria-valuenow="30" aria-valuemin="0" aria-valuemax="100"><div class="progress-bar" style="width:30%"></div></div></div>
+    </aside>
+    <div class="app-main">
+        <header class="topbar">
+      <button class="btn btn-icon d-lg-none" type="button" data-bs-toggle="offcanvas" data-bs-target="#side" aria-controls="side" aria-label="باز کردن منو"><svg class="ico" aria-hidden="true"><use href="#i-menu"/></svg></button>
+      <button class="btn btn-icon d-none d-lg-inline-flex" type="button" data-side-toggle aria-label="جمع یا باز کردن منو"><svg class="ico" aria-hidden="true"><use href="#i-menu"/></svg></button>
+      <span class="demo-note">نسخه نمایشی</span>
+      <div class="ms-auto d-flex align-items-center gap-2">
+        <button class="btn btn-outline-secondary btn-icon" type="button" data-theme-toggle aria-label="تغییر حالت روشن و تیره"><svg class="ico" aria-hidden="true"><use href="#i-moon"/></svg></button>
+        <div class="dropdown">
+          <button class="btn btn-outline-secondary btn-icon has-dot" type="button" data-bs-toggle="dropdown" aria-expanded="false" aria-label="اعلان‌ها (۲ خوانده‌نشده)"><svg class="ico" aria-hidden="true"><use href="#i-bell"/></svg></button>
+          <div class="dropdown-menu dropdown-menu-end notes">
+            <h2 class="dropdown-header">اعلان‌ها</h2>
+            <a class="dropdown-item" aria-disabled="true" title="به‌زودی"><strong>علی شما را دعوت کرد</strong><small>بازبینی طراحی · <bdi>۱۰</bdi> دقیقه پیش</small></a>
+            <a class="dropdown-item" aria-disabled="true" title="به‌زودی"><strong>یادآوری جلسه</strong><small>جلسه هفتگی تیم تا <bdi>۱</bdi> ساعت دیگر</small></a>
+            <a class="dropdown-item text-center" aria-disabled="true" title="به‌زودی">دیدن همه</a>
+          </div>
+        </div>
+        <div class="dropdown">
+          <button class="user-btn" type="button" data-bs-toggle="dropdown" aria-expanded="false"><img src="/talkify/images/person-1.svg#face" width="40" height="40" alt=""><span class="d-none d-sm-inline">@name</span></button>
+          <ul class="dropdown-menu dropdown-menu-end">
+            <li><a class="dropdown-item" aria-disabled="true" title="به‌زودی">ویرایش پروفایل</a></li>
+            <li><a class="dropdown-item" aria-disabled="true" title="به‌زودی">رمز عبور</a></li>
+            <li><a class="dropdown-item" aria-disabled="true" title="به‌زودی">تنظیمات</a></li>
+            <li><a class="dropdown-item" aria-disabled="true" title="به‌زودی">اشتراک و صورتحساب</a></li>
+            <li><hr class="dropdown-divider"></li>
+            <li><a class="dropdown-item" asp-area="" asp-controller="Account" asp-action="Logout">خروج</a></li>
+          </ul>
+        </div>
+      </div>
+    </header>
+        <main id="main" class="app-content">
+            @RenderBody()
+        </main>
+    </div>
+</div>
+<partial name="_Scripts"/>
+<script src="~/talkify/panel/js/panel.js" asp-append-version="true"></script>
+</body>
+</html>

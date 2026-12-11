@@ -1,0 +1,14 @@
+﻿@using TalkifySite.Application.Statics
+@model List<TalkifySite.Domain.ViewModels.Customer.ClientSideCustomerViewModel>
+@if (Model is { Count: > 0 })
+{
+    <section aria-label="مشتریان ما">
+        <div class="head"><h2>همراهان ما</h2></div>
+        <div class="logos">
+            @foreach (var item in Model)
+            {
+                <img src="@(FilePaths.CustomerImage + item.ImageName)" alt="@item.Title" loading="lazy">
+            }
+        </div>
+    </section>
+}

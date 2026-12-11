@@ -1,0 +1,27 @@
+﻿@using TalkifySite.Application.Statics
+@model List<TalkifySite.Domain.ViewModels.License.WhyUsViewModel>
+@if (Model is { Count: > 0 })
+{
+    <section>
+        <div class="head"><h2>چرا تاکیفای؟</h2></div>
+        <div class="row g-3">
+            @foreach (var item in Model)
+            {
+                <div class="col-sm-6 col-lg-3">
+                    <article class="cell h-100 reveal">
+                        @if (!string.IsNullOrWhiteSpace(item.Image))
+                        {
+                            <img class="mb-3" src="@(FilePaths.WhyUsImage + item.Image)" width="56" height="56" alt="" loading="lazy">
+                        }
+                        <h3 class="h5">@item.Title</h3>
+                        <div class="rich">@Html.Raw(item.Description)</div>
+                    </article>
+                </div>
+            }
+        </div>
+    </section>
+}
+else
+{
+<section><div class="head"><h2>به چه باور داریم؟</h2></div><div class="row g-3"><div class="col-sm-6 col-lg-3"><article class="cell h-100 reveal"><span class="tk-icon mb-3"><svg class="ico" aria-hidden="true"><use href="#i-link"/></svg></span><h3 class="h5">سادگی</h3><p>ورود به جلسه باید یک کلیک باشد.</p></article></div><div class="col-sm-6 col-lg-3"><article class="cell h-100 reveal"><span class="tk-icon mb-3"><svg class="ico" aria-hidden="true"><use href="#i-shield"/></svg></span><h3 class="h5">اعتماد</h3><p>کنترل دسترسی در دست میزبان است.</p></article></div><div class="col-sm-6 col-lg-3"><article class="cell h-100 reveal"><span class="tk-icon mb-3"><svg class="ico" aria-hidden="true"><use href="#i-users"/></svg></span><h3 class="h5">همکاری</h3><p>گفتگو پیش و پس از جلسه ادامه دارد.</p></article></div><div class="col-sm-6 col-lg-3"><article class="cell h-100 reveal"><span class="tk-icon mb-3"><svg class="ico" aria-hidden="true"><use href="#i-phone"/></svg></span><h3 class="h5">در دسترس</h3><p>روی هر دستگاهی با مرورگر کار می‌کند.</p></article></div></div></section>
+}

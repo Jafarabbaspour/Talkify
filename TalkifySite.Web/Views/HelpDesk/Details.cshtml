@@ -1,0 +1,38 @@
+﻿@using TalkifySite.Application.Extensions
+@using TalkifySite.Application.Statics
+@using TalkifySite.Domain.ViewModels.Blog
+@model TalkifySite.Domain.ViewModels.Client.Blog.ClientBlogDetailsViewModel
+@{
+    ViewData["Title"] = Model.Title;
+}
+@section Styles {
+    <link rel="stylesheet" href="~/Common/lib/ckeditor5/ckeditor5.css">
+}
+<nav aria-label="مسیر صفحه" class="mt-4">
+    <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a asp-area="" asp-controller="HelpDesk" asp-action="Index">مرکز راهنما</a></li>
+        <li class="breadcrumb-item active" aria-current="page">@Model.Title</li>
+    </ol>
+</nav>
+<div class="row g-5">
+    <article class="col-lg-8 prose">
+        <h1>@Model.Title</h1>
+        <p class="text-secondary small">@Model.CreatedDate.ToShamsiDateWithoutDayName() · @Model.TimeToRead دقیقه مطالعه</p>
+        @if (!string.IsNullOrWhiteSpace(Model.Image))
+        {
+            <img class="cover big img-fluid" src="@(FilePaths.BlogOriginalImage + Model.Image)" alt="@Model.Title">
+        }
+        <div class="ck-content rich">@Html.Raw(Model.Description)</div>
+    </article>
+    <aside class="col-lg-4">
+        <div class="tk-card mb-3">
+            <form id="filter-search" asp-area="" asp-controller="HelpDesk" asp-action="Index" method="post">
+                <input name="Page" value="1" type="hidden">
+                <input id="CategoryId" name="CategoryId" type="hidden">
+                <label class="form-label" for="side-search">جستجو</label>
+                <input id="side-search" class="form-control" name="Title" type="search">
+            </form>
+        </div>
+        @await Component.InvokeAsync("HelpDeskBlogs", new { categoryId = Model.CategoryId })
+    </aside>
+</div>
