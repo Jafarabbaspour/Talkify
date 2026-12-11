@@ -1,6 +1,5 @@
 ﻿using TalkifySite.Domain.Enums.PaymentGateway;
 using TalkifySite.Domain.Models.Common;
-using TalkifySite.Domain.Models.Wallets;
 
 
 namespace TalkifySite.Domain.Models.PaymentGateway;
@@ -15,7 +14,7 @@ public class PaymentGateway:BaseEntity<short>
 
     public string TerminalId { get; set; }
 
-    public string AdditionalData { get; set; }
+    public string? AdditionalData { get; set; }
 
     public string Image { get; set; }
 
@@ -23,12 +22,18 @@ public class PaymentGateway:BaseEntity<short>
 
     public bool IsDefault { get; set; }
 
+    /// <summary>Used when the default gateway cannot open a payment page.</summary>
+    public bool IsBackup { get; set; }
+
+    public bool IsActive { get; set; }
+
     #endregion
 
     #region Relations
 
-    public ICollection<Wallet> WalletTransactions { get; set; }
-    
+
+    public ICollection<PaymentRequest.PaymentRequest> PaymentRequests { get; set; }
+        = new List<PaymentRequest.PaymentRequest>();    
 
     #endregion
 }

@@ -1,0 +1,23 @@
+/* Live room additions (real video). meeting.css is copied from the template; this file only holds what the simulated room had no need for. */
+.tile video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; background: var(--tk-stage-card); }
+.tile video.mirror { transform: scaleX(-1); }
+.tile .avatar { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; object-position: center bottom; }
+.tile.has-video .avatar { display: none; }
+.tiles { grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr)); }
+.tiles[data-count="1"] { grid-template-columns: minmax(0, 1fr); }
+.tiles[data-count="2"] { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.screen-share video { max-width: 100%; max-height: 100%; width: 100%; height: 100%; object-fit: contain; border-radius: 12px; background: #000; }
+.screen-share:not([hidden]) + .tiles { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.live-fatal { margin: auto; max-width: 28rem; text-align: center; padding: 2rem; }
+.live-start { position: absolute; inset: 0; z-index: 4; display: grid; place-items: center; background: var(--tk-stage-bg); }
+.rows .badge-wait { font-size: .75rem; }
+.log .time { margin-inline-start: .4rem; }
+@media (max-width: 767.98px) { .tiles, .tiles[data-count="2"] { grid-template-columns: minmax(0, 1fr); } }
+
+/* raise hand, lock, recording indicator */
+.tile .hand { margin-inline-start: .4rem; padding: .05rem .5rem; border-radius: 99px; background: #F59E0B; color: #1C1917; font-size: .72rem; font-weight: 700; }
+.lock-badge { padding: .1rem .7rem; border-radius: 99px; background: #475569; color: #fff; font-size: .8rem; }
+.rec { animation: rec-pulse 1.6s ease-in-out infinite; }
+@keyframes rec-pulse { 50% { opacity: .55; } }
+@media (prefers-reduced-motion: reduce) { .rec { animation: none; } }
+.rows .btn-sm { white-space: nowrap; }

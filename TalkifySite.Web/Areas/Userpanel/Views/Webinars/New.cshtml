@@ -1,0 +1,26 @@
+@using TalkifySite.Domain.ViewModels.Meeting
+@model WebinarFormViewModel
+@{
+    var limits = (MeetingLimits)ViewBag.Limits;
+    ViewData["Title"] = "وبینار تازه";
+}
+<div class="page-head"><div><h1>وبینار تازه</h1><p>شرکت‌کنندگان ثبت‌نام می‌کنند و فقط تماشا و گفتگو می‌کنند؛ تصویر و صدا فقط از میزبان پخش می‌شود.</p></div></div>
+<form class="tk-card" method="post" asp-action="New" novalidate>
+    <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+    <div class="row g-3">
+        <div class="col-12"><label class="form-label" asp-for="Title">عنوان وبینار</label><input class="form-control" asp-for="Title" maxlength="200" required><span class="text-danger" asp-validation-for="Title"></span></div>
+        <div class="col-12"><label class="form-label" asp-for="Description">توضیحات</label><textarea class="form-control" asp-for="Description" rows="3" maxlength="2000"></textarea></div>
+        <div class="col-md-4"><label class="form-label" asp-for="Date">تاریخ</label><input class="form-control" asp-for="Date" type="date" required><span class="text-danger" asp-validation-for="Date"></span></div>
+        <div class="col-md-4"><label class="form-label" asp-for="Time">ساعت</label><input class="form-control" asp-for="Time" type="time" required><span class="text-danger" asp-validation-for="Time"></span></div>
+        <div class="col-md-4"><label class="form-label" asp-for="DurationMinutes">مدت (دقیقه)</label><input class="form-control" asp-for="DurationMinutes" type="number" min="15" max="@(limits.MaxMinutes > 0 ? limits.MaxMinutes : 480)" dir="ltr">
+            @if (limits.MaxMinutes > 0) { <div class="form-text">سقف طرح «@limits.PlanName»: @limits.MaxMinutes دقیقه.</div> }</div>
+        <div class="col-md-6"><label class="form-label" asp-for="Capacity">ظرفیت ثبت‌نام</label><input class="form-control" asp-for="Capacity" type="number" min="10" max="@limits.Capacity" dir="ltr"><div class="form-text">سقف طرح «@limits.PlanName»: @limits.Capacity نفر.</div><span class="text-danger" asp-validation-for="Capacity"></span></div>
+        <div class="col-md-6"><label class="form-label" asp-for="Speaker">سخنران</label><input class="form-control" asp-for="Speaker" maxlength="100" required><span class="text-danger" asp-validation-for="Speaker"></span></div>
+        <div class="col-12"><label class="form-label" asp-for="Topics">موضوع‌ها</label><input class="form-control" asp-for="Topics" maxlength="500"></div>
+        <div class="col-12 d-flex flex-wrap gap-4">
+            <div class="form-check form-switch"><input class="form-check-input" type="checkbox" role="switch" asp-for="AllowChat"><label class="form-check-label" asp-for="AllowChat">پرسش‌وپاسخ (گفتگو برای شرکت‌کنندگان)</label></div>
+            <div class="form-check form-switch"><input class="form-check-input" type="checkbox" role="switch" asp-for="AutoRecord"><label class="form-check-label" asp-for="AutoRecord">یادآوری ضبط وبینار</label></div>
+        </div>
+        <div class="col-12 d-flex flex-wrap gap-2"><button class="btn btn-primary" type="submit">ساخت وبینار</button><a class="btn btn-outline-secondary" asp-action="Index">انصراف</a></div>
+    </div>
+</form>

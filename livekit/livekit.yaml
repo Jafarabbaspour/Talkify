@@ -1,0 +1,11 @@
+# Development LiveKit server. The key and secret must match "LiveKit" in TalkifySite.Web/appsettings.json.
+# For production use long random values, keep them in user secrets / environment variables, and set a real node IP.
+port: 7880
+rtc:
+  tcp_port: 7881
+  port_range_start: 50000
+  port_range_end: 50100
+  # Advertise this PC's real network addresses. Forcing 127.0.0.1 breaks the browser's media connection.
+  use_external_ip: false
+keys:
+  devkey: devsecret-change-me-devsecret-change-me

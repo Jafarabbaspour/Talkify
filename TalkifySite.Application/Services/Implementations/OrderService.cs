@@ -1,0 +1,327 @@
+﻿using System.Text.Json;
+using Microsoft.EntityFrameworkCore;
+using TalkifySite.Application.DTOs.Payment;
+using TalkifySite.Application.Extensions;
+using TalkifySite.Application.Generators;
+using TalkifySite.Application.Services.Interfaces;
+using TalkifySite.Domain.Contracts;
+using TalkifySite.Domain.Enums.Payment;
+using TalkifySite.Domain.Enums.Plan;
+using TalkifySite.Domain.Enums.Wallet;
+using TalkifySite.Domain.Models.Plan;
+using TalkifySite.Domain.Models.Wallet;
+using TalkifySite.Domain.Shared;
+using TalkifySite.Domain.ViewModels.Discount;
+using TalkifySite.Domain.ViewModels.Order;
+using OrderEntity = TalkifySite.Domain.Models.Order.Order;
+using PaymentRequestEntity = TalkifySite.Domain.Models.PaymentRequest.PaymentRequest;
+
+namespace TalkifySite.Application.Services.Implementations;
+
+public class OrderService(
+    IOrderRepository orders,
+    IPlanItemRepository planItems,
+    IUserPlanRepository userPlans,
+    IWalletRepository wallets,
+    IWalletTransactionRepository walletTransactions,
+    IPaymentRequestRepository paymentRequests,
+    IPaymentGatewayRepository gateways,
+    IDiscountService discounts,
+    INotificationService notifications,
+    IPaymentSmsService paymentSms) : IOrderService
+{
+    #region Admin
+
+    public async Task<Result<AdminFilterOrdersViewModel>> FilterAsync(AdminFilterOrdersViewModel filter)
+    {
+        filter ??= new();
+        var conditions = Filter.GenerateConditions<OrderEntity>();
+        var sort = Filter.GenerateOrders<OrderEntity>();
+
+        conditions.Add(x => !x.IsDeleted);
+        if (!string.IsNullOrWhiteSpace(filter.TrackingCode))
+        {
+            var code = $"%{filter.TrackingCode.Trim()}%";
+            conditions.Add(x => EF.Functions.Like(x.TrackingCode, code));
+        }
+        if (filter.UserId is not null) conditions.Add(x => x.UserId == filter.UserId);
+        if (!string.IsNullOrWhiteSpace(filter.Mobile))
+        {
+            var mobile = $"%{filter.Mobile.Trim()}%";
+            conditions.Add(x => EF.Functions.Like(x.User.Mobile, mobile));
+        }
+        if (filter.FromDate is not null) conditions.Add(x => x.CreatedDate >= filter.FromDate);
+        if (filter.ToDate is not null) conditions.Add(x => x.CreatedDate < filter.ToDate.Value.Date.AddDays(1));
+        if (filter.DiscountType is not null) conditions.Add(x => x.DiscountType == filter.DiscountType);
+        sort.Add(x => x.CreatedDate, FilterOrderBy.Descending);
+
+        await orders.FilterAsync(filter, conditions, x => new AdminOrderViewModel
+        {
+            Id = x.Id, TrackingCode = x.TrackingCode, UserId = x.UserId,
+            UserName = (x.User.FirstName + " " + x.User.LastName).Trim(), UserMobile = x.User.Mobile,
+            PlanTitle = x.PlanTitle, LengthTitle = x.LengthTitle, PlanPrice = x.PlanPrice, DiscountAmount = x.DiscountAmount,
+            FinalAmount = x.FinalAmount, DiscountType = x.DiscountType, CreatedDate = x.CreatedDate, ExpireDate = x.ExpireDate
+        }, sort);
+        return filter;
+    }
+
+    public async Task<Result<OrderDetailViewModel>> GetDetailAsync(int orderId)
+    {
+        var o = await orders.FirstOrDefaultAsync(x => x.Id == orderId && !x.IsDeleted, null, default, "User", "DiscountCode", "WalletTransactions");
+        if (o is null) return Result.Failure<OrderDetailViewModel>(ErrorMessages.NotFoundError);
+
+        return new OrderDetailViewModel
+        {
+            Id = o.Id, TrackingCode = o.TrackingCode, UserId = o.UserId, UserName = $"{o.User.FirstName} {o.User.LastName}".Trim(),
+            UserMobile = o.User.Mobile, PlanTitle = o.PlanTitle, LengthTitle = o.LengthTitle, PlanPrice = o.PlanPrice,
+            DiscountAmount = o.DiscountAmount, FinalAmount = o.FinalAmount, DiscountType = o.DiscountType,
+            CreatedDate = o.CreatedDate, StartDate = o.StartDate, ExpireDate = o.ExpireDate, DiscountCodeTitle = o.DiscountCode?.Title,
+            Payments = o.WalletTransactions.OrderBy(t => t.CreatedDate).Select(t => new OrderPaymentLineViewModel
+            {
+                TrackingCode = t.TrackingCode, Type = t.Type, Status = t.Status, Price = t.Price, Date = t.CreatedDate, Description = t.Description
+            }).ToList()
+        };
+    }
+
+    #endregion
+
+    #region Userpanel
+
+    public async Task<List<ClientOrderViewModel>> GetUserOrdersAsync(int userId) =>
+        (await orders.GetAllAsync(x => x.UserId == userId && !x.IsDeleted)).OrderByDescending(x => x.CreatedDate).Select(ToClient).ToList();
+
+    public async Task<Result<ClientOrderViewModel>> GetUserOrderAsync(int userId, int orderId)
+    {
+        var o = await orders.FirstOrDefaultAsync(x => x.Id == orderId && x.UserId == userId && !x.IsDeleted);
+        return o is null ? Result.Failure<ClientOrderViewModel>(ErrorMessages.NotFoundError) : ToClient(o);
+    }
+
+    public async Task<Result<CheckoutQuoteViewModel>> QuoteAsync(int userId, int planItemId, string? discountCode)
+    {
+        var item = await planItems.FirstOrDefaultAsync(x => x.Id == planItemId && !x.IsDeleted, null, default, "Plan");
+        if (item is null || item.Plan.IsFree || item.Price <= 0)
+            return Result.Failure<CheckoutQuoteViewModel>("این طرح قابل خرید نیست.");
+
+        var quote = new CheckoutQuoteViewModel
+        {
+            PlanItemId = item.Id, PlanTitle = item.Plan.Title, LengthTitle = item.PlanLength.GetEnumName(), PlanPrice = item.Price,
+            CountOfUsers = item.CountOfUsers, StorageMb = item.StorageMb, MaxMeetingMinutes = item.MaxMeetingMinutes,
+            WalletBalance = (await wallets.FirstOrDefaultAsync(w => w.UserId == userId))?.Balance ?? 0
+        };
+
+        var now = DateTime.Now;
+        var current = await userPlans.FirstOrDefaultAsync(x => x.UserId == userId && x.PlanItemId == item.Id && !x.IsDeleted
+            && x.StartDate <= now && (x.EndDate == null || x.EndDate > now));
+        quote.IsExtension = current is not null;
+        quote.CurrentEndDate = current?.EndDate;
+
+        // a code that does not work is shown to the buyer, but the price stays what it was: no silent surprises
+        var priced = await discounts.CalculateAsync(item.Id, userId, discountCode);
+        if (priced.IsSuccess)
+        {
+            quote.DiscountAmount = priced.Value.DiscountAmount;
+            quote.DiscountTitle = priced.Value.DiscountTitle;
+            quote.DiscountCode = priced.Value.DiscountType == DiscountType.DiscountCode ? discountCode?.Trim() : null;
+            if (!string.IsNullOrWhiteSpace(discountCode))
+                quote.DiscountMessage = priced.Value.DiscountType == DiscountType.DiscountCode
+                    ? $"کد تخفیف اعمال شد: {priced.Value.DiscountAmount:N0} تومان"
+                    : "این کد از تخفیف خودکار کمتر است؛ تخفیف بهتر اعمال شد.";
+        }
+        else
+        {
+            var auto = await discounts.CalculateAsync(item.Id, userId, null);
+            if (auto.IsSuccess) { quote.DiscountAmount = auto.Value.DiscountAmount; quote.DiscountTitle = auto.Value.DiscountTitle; }
+            quote.DiscountMessage = priced.Message;
+        }
+        return quote;
+    }
+
+    public async Task<Result> BuyWithWalletAsync(int userId, int planItemId, string? discountCode, string? ip)
+    {
+        var priced = await PriceAsync(userId, planItemId, discountCode);
+        if (priced.IsFailure) return Result.Failure(priced.Message!);
+
+        var wallet = await wallets.GetOrCreateAsync(userId);
+        var (item, calc) = priced.Value;
+        return await PlaceOrderAsync(userId, item, calc, wallet, ip, paymentRequestId: null);
+    }
+
+    public async Task<Result<RegisterChargeWalletDto>> CreateGatewayPaymentAsync(int userId, int planItemId, string? discountCode, short gatewayId, string? ip)
+    {
+        var priced = await PriceAsync(userId, planItemId, discountCode);
+        if (priced.IsFailure) return Result.Failure<RegisterChargeWalletDto>(priced.Message!);
+        var (item, calc) = priced.Value;
+
+        var gateway = await gateways.FirstOrDefaultAsync(g => g.Id == gatewayId && g.IsActive && !g.IsDeleted);
+        if (gateway is null) return Result.Failure<RegisterChargeWalletDto>(ErrorMessages.PaymentGatewayNotFound);
+
+        var wallet = await wallets.GetOrCreateAsync(userId);
+
+        // the bank charges the wallet with the full price first; the plan is taken out of the wallet afterwards (see CreateAfterPaymentAsync)
+        var transaction = new WalletTransaction
+        {
+            Wallet = wallet, UserId = userId, Type = WalletTransactionType.Deposit, Status = WalletTransactionStatus.Pending,
+            Case = WalletTransactionCase.ChargeWallet, Price = calc.FinalAmount, BalanceBefore = wallet.Balance, BalanceAfter = wallet.Balance,
+            TrackingCode = ShortLinkGenerators.GenerateBuyPlanTrackingCode(), ExpireTime = DateTime.Now.AddMinutes(30), IP = ip,
+            Description = $"پرداخت اینترنتی {item.Plan.Title}"
+        };
+        await walletTransactions.InsertAsync(transaction);
+
+        var request = new PaymentRequestEntity
+        {
+            UserId = userId, Wallet = wallet, WalletTransaction = transaction, Price = calc.FinalAmount, WalletPaymentAmount = 0,
+            OrderTotalAmount = calc.FinalAmount, Type = PaymentRequestType.Order, GatewayId = gatewayId,
+            AdditionalData = JsonSerializer.Serialize(new OrderPaymentData(item.Id, calc.PlanPrice, calc.DiscountAmount, calc.DiscountId, calc.DiscountType))
+        };
+        await paymentRequests.InsertAsync(request);
+        await paymentRequests.SaveChangesAsync();
+
+        return new RegisterChargeWalletDto { UserId = userId, PaymentRequestId = request.Id };
+    }
+
+    #endregion
+
+    #region After the bank
+
+    public async Task<Result> CreateAfterPaymentAsync(Guid paymentRequestId)
+    {
+        var request = await paymentRequests.FirstOrDefaultAsync(x => x.Id == paymentRequestId);
+        if (request is null || request.Type != PaymentRequestType.Order || !request.Payed || string.IsNullOrEmpty(request.AdditionalData))
+            return Result.Failure(ErrorMessages.PaymentDiscrepancyOfInformationError);
+
+        // an order from this payment already exists: a second callback must not charge the wallet twice
+        if (request.OrderId.HasValue) return Result.Success();
+
+        OrderPaymentData? data;
+        try { data = JsonSerializer.Deserialize<OrderPaymentData>(request.AdditionalData); }
+        catch (JsonException) { data = null; }
+        if (data is null) return Result.Failure(ErrorMessages.OrderFailedMoneyInWallet);
+
+        var item = await planItems.FirstOrDefaultAsync(x => x.Id == data.PlanItemId && !x.IsDeleted, null, default, "Plan");
+        var wallet = await wallets.FirstOrDefaultAsync(w => w.Id == request.WalletId);
+        if (item is null || wallet is null) return Result.Failure(ErrorMessages.OrderFailedMoneyInWallet);
+
+        var calc = new DiscountCalculationViewModel
+        {
+            PlanPrice = data.PlanPrice, DiscountAmount = data.DiscountAmount, DiscountId = data.DiscountId, DiscountType = data.DiscountType
+        };
+        // the price the bank took is the price that was quoted when the payment was opened
+        if (calc.FinalAmount != request.Price) return Result.Failure(ErrorMessages.OrderFailedMoneyInWallet);
+
+        var placed = await PlaceOrderAsync(request.UserId, item, calc, wallet, request.WalletTransaction?.IP, request.Id);
+        return placed.IsFailure ? Result.Failure(ErrorMessages.OrderFailedMoneyInWallet) : placed;
+    }
+
+    #endregion
+
+    #region Core
+
+    private async Task<Result<(PlanItem Item, DiscountCalculationViewModel Calc)>> PriceAsync(int userId, int planItemId, string? discountCode)
+    {
+        var item = await planItems.FirstOrDefaultAsync(x => x.Id == planItemId && !x.IsDeleted, null, default, "Plan");
+        if (item is null || item.Plan.IsFree || item.Price <= 0)
+            return Result.Failure<(PlanItem, DiscountCalculationViewModel)>("این طرح قابل خرید نیست.");
+
+        var calc = await discounts.CalculateAsync(item.Id, userId, discountCode);
+        // a wrong code is refused before any money moves
+        return calc.IsFailure ? Result.Failure<(PlanItem, DiscountCalculationViewModel)>(calc.Message!) : Result.Success((item, calc.Value));
+    }
+
+    /// <summary>
+    /// Takes the price out of the wallet (one atomic UPDATE), then writes the order, the wallet row and the user's plan.
+    /// If anything after the debit fails the money is put back, so a failure never costs the buyer.
+    /// </summary>
+    private async Task<Result> PlaceOrderAsync(int userId, PlanItem item, DiscountCalculationViewModel calc, Wallet wallet, string? ip, Guid? paymentRequestId)
+    {
+        var price = calc.FinalAmount;
+
+        if (price > 0 && !await wallets.TryDebitAsync(wallet.Id, price))
+            return Result.Failure("موجودی کیف پول کافی نیست.");
+
+        try
+        {
+            // the last use of a code goes to whoever takes it first; the money goes back when this buyer lost
+            if (calc.DiscountId is { } discountId && !await discounts.TryConsumeUsageAsync(discountId))
+            {
+                if (price > 0) await wallets.CreditAsync(wallet.Id, price);
+                return Result.Failure("ظرفیت استفاده از این کد تخفیف تمام شده است.");
+            }
+
+            var now = DateTime.Now;
+            var plan = await StartPlanAsync(userId, item, now);
+
+            var order = new OrderEntity
+            {
+                UserId = userId, PlanItemId = item.Id, TrackingCode = ShortLinkGenerators.GenerateBuyPlanTrackingCode(),
+                PlanTitle = item.Plan.Title, LengthTitle = item.PlanLength.GetEnumName(), PlanPrice = calc.PlanPrice,
+                DiscountAmount = calc.DiscountAmount, FinalAmount = price, DiscountType = calc.DiscountType, DiscountCodeId = calc.DiscountId,
+                StartDate = plan.StartDate, ExpireDate = plan.EndDate, UserPlan = plan
+            };
+            await orders.InsertAsync(order);
+
+            if (price > 0)
+            {
+                var after = await wallets.GetBalanceAsync(wallet.Id);
+                await walletTransactions.InsertAsync(new WalletTransaction
+                {
+                    WalletId = wallet.Id, UserId = userId, Order = order, Type = WalletTransactionType.Withdrawal,
+                    Status = WalletTransactionStatus.Successful, Price = price, BalanceBefore = after + price, BalanceAfter = after,
+                    TrackingCode = ShortLinkGenerators.GenerateBuyPlanTrackingCode(), IP = ip, Description = $"خرید {item.Plan.Title} ({order.LengthTitle})"
+                });
+            }
+
+            if (paymentRequestId is { } id)
+            {
+                var request = await paymentRequests.FirstOrDefaultAsync(x => x.Id == id);
+                if (request is not null) request.Order = order;
+            }
+
+            await orders.SaveChangesAsync();
+
+            await notifications.CreateAsync(userId, Domain.Enums.Meeting.NotificationType.System, "طرح شما فعال شد",
+                $"{item.Plan.Title} ({order.LengthTitle}) تا {(plan.EndDate is { } end ? end.ToShamsi() : "بدون محدودیت زمانی")} فعال است.", "/Userpanel/Orders");
+            return Result.Success(SuccessMessages.SuccessfullyDone);
+        }
+        catch (Exception)
+        {
+            if (price > 0) await wallets.CreditAsync(wallet.Id, price);
+            throw;
+        }
+    }
+
+    /// <summary>The same plan item again extends it from where it ends; a different one replaces the current plan from now (no proration).</summary>
+    private async Task<UserPlan> StartPlanAsync(int userId, PlanItem item, DateTime now)
+    {
+        var start = now;
+        var active = await userPlans.GetAllAsync(x => x.UserId == userId && !x.IsDeleted && x.StartDate <= now && (x.EndDate == null || x.EndDate > now));
+        foreach (var a in active)
+        {
+            if (a.PlanItemId == item.Id && a.EndDate is { } end) { if (end > start) start = end; }
+            else a.EndDate = now;
+        }
+        userPlans.UpdateRange(active);
+
+        var plan = new UserPlan { UserId = userId, PlanItemId = item.Id, StartDate = start, EndDate = EndOf(start, item.PlanLength) };
+        await userPlans.InsertAsync(plan);
+        return plan;
+    }
+
+    private static DateTime? EndOf(DateTime start, PlanLength length) => length switch
+    {
+        PlanLength.OneMonth => start.AddMonths(1),
+        PlanLength.ThreeMonth => start.AddMonths(3),
+        PlanLength.SixMonth => start.AddMonths(6),
+        PlanLength.OneYear => start.AddYears(1),
+        _ => null
+    };
+
+    private static ClientOrderViewModel ToClient(OrderEntity o) => new()
+    {
+        Id = o.Id, TrackingCode = o.TrackingCode, PlanTitle = o.PlanTitle, LengthTitle = o.LengthTitle, PlanPrice = o.PlanPrice,
+        DiscountAmount = o.DiscountAmount, FinalAmount = o.FinalAmount, CreatedDate = o.CreatedDate, StartDate = o.StartDate, ExpireDate = o.ExpireDate
+    };
+
+    private sealed record OrderPaymentData(int PlanItemId, decimal PlanPrice, decimal DiscountAmount, int? DiscountId, DiscountType DiscountType);
+
+    #endregion
+}

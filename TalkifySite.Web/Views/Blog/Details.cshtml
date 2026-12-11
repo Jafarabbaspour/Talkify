@@ -23,6 +23,10 @@
         {
             <img class="cover big img-fluid" src="@(FilePaths.BlogOriginalImage + Model.Image)" alt="@Model.Title">
         }
+        @if (!string.IsNullOrWhiteSpace(Model.Video))
+        {
+            <video class="w-100 rounded mb-4" controls preload="metadata" src="@(FilePaths.BlogVideo + Model.Video)"></video>
+        }
         <div class="ck-content rich">@Html.Raw(Model.Description)</div>
     </article>
     <aside class="col-lg-4">

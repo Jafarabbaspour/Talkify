@@ -52,7 +52,13 @@
                             {
                                 <tr>
                                     <td>
-                                        <h6 class="fs-4 fw-semibold mb-0">@item.Title</h6>
+                                        <h6 class="fs-4 fw-semibold mb-0">
+                                            @item.Title
+                                            @if (item.IsDefault)
+                                            {
+                                                <span class="badge bg-success">فعال</span>
+                                            }
+                                        </h6>
                                     </td>
                                     <td>
                                         <p class="mb-0 fw-normal fs-4">@item.SmsProviderType.GetEnumName()</p>
@@ -62,7 +68,7 @@
                                     </td>
 
                                     <td>
-                                        <a invoke-permission="@PermissionName.UpdateElectronicSymbol"
+                                        <a invoke-permission="@PermissionName.UpdateSmsProvider"
                                            asp-area="Admin"
                                            class="text-warning removeAfterDelete"
                                            asp-controller="SmsProvider"

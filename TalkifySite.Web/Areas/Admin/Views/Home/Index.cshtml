@@ -1,10 +1,121 @@
-﻿@{
+﻿@using System.Text.Json
+@using TalkifySite.Application.Extensions
+@using TalkifySite.Domain.ViewModels.AdminDashboard
+@model AdminDashboardViewModel
+@{
     ViewData["Title"] = "پنل مدیریت";
+    var c = Model.Counts;
+    var charts = JsonSerializer.Serialize(Model.Charts, new JsonSerializerOptions(JsonSerializerDefaults.Web));
+    string Num(decimal v) => v.ToString("#,0");
+    string Size(long bytes) => bytes switch { < 1_048_576 => $"{bytes / 1024.0:0.#} KB", < 1_073_741_824 => $"{bytes / 1_048_576.0:0.#} MB", _ => $"{bytes / 1_073_741_824.0:0.##} GB" };
 }
 
 @section Breadcrumb{
     <breadcrumb page-title="@ViewData["Title"]"></breadcrumb>
 }
+
+<form method="get" class="card" action="@Url.Action("Index", "Home", new { area = "Admin" })">
+    <div class="card-body p-3">
+        <div class="row g-2 align-items-end">
+            <div class="col-sm-6 col-lg-3">
+                <label for="Period" class="form-label">بازه گزارش</label>
+                <select id="Period" name="Period" class="form-select">
+                    @foreach (var period in Enum.GetValues<DashboardPeriod>())
+                    {
+                        <option value="@period" selected="@(Model.Filter.Period == period)">@period.GetEnumName()</option>
+                    }
+                </select>
+            </div>
+            <div class="col-sm-6 col-lg-2 custom-range">
+                <label for="From" class="form-label">از تاریخ</label>
+                <input id="From" name="From" value="@Model.Filter.From" class="form-control" datepicker autocomplete="off">
+            </div>
+            <div class="col-sm-6 col-lg-2 custom-range">
+                <label for="To" class="form-label">تا تاریخ</label>
+                <input id="To" name="To" value="@Model.Filter.To" class="form-control" datepicker autocomplete="off">
+            </div>
+            <div class="col-auto">
+                <button type="submit" class="btn btn-primary">اعمال</button>
+            </div>
+            <div class="col text-muted small text-end">بازه: @Model.PeriodTitle · مبالغ به تومان</div>
+        </div>
+    </div>
+</form>
+
+@if (Model.Error is not null)
+{
+    <div class="alert alert-warning" role="alert">@Model.Error</div>
+}
+
+<div class="row g-3 mb-3">
+    @{
+        void Card(string title, string value, string color, string? hint = null, string? url = null)
+        {
+            <div class="col-6 col-md-4 col-xl-3">
+                <div class="card h-100 mb-0 border-start border-3 border-@color">
+                    <div class="card-body p-3">
+                        <div class="text-muted small">@title</div>
+                        <div class="fs-5 fw-semibold text-@color">@value</div>
+                        @if (hint is not null) { <div class="small text-muted">@hint</div> }
+                        @if (url is not null) { <a class="stretched-link small" href="@url">مشاهده</a> }
+                    </div>
+                </div>
+            </div>
+        }
+    }
+    @{ Card("درآمد امروز", Num(Model.TodayRevenue), "success"); }
+    @{ Card("درآمد بازه", Num(Model.PeriodRevenue), "success", $"{Model.PeriodOrders:#,0} سفارش", Url.Action("Revenue", "Finance", new { area = "Admin" })); }
+    @{ Card("درآمد کل", Num(Model.TotalRevenue), "primary", $"{Model.TotalOrders:#,0} سفارش", Url.Action("Index", "Finance", new { area = "Admin" })); }
+    @{ Card("موجودی کیف پول کاربران", Num(Model.WalletBalance), "info", "پیش‌پرداخت مشتریان", Url.Action("Wallets", "Finance", new { area = "Admin" })); }
+    @{ Card("کاربران", Num(c.Users), "primary", $"{c.NewUsers:#,0} جدید در بازه · {c.NewUsersToday:#,0} امروز"); }
+    @{ Card("مشترکان پولی", Num(c.PaidSubscribers), "success", "اشتراک پولی فعال"); }
+    @{ Card("جلسه‌ها", Num(c.Meetings), "info", $"{c.MeetingsInPeriod:#,0} در بازه · {c.LiveNow:#,0} زنده"); }
+    @{ Card("شرکت‌کننده در جلسه‌ها", Num(c.Participants), "info", "ورود در بازه"); }
+    @{ Card("وبینارها", Num(c.Webinars), "secondary", $"{c.WebinarRegistrations:#,0} ثبت‌نام"); }
+    @{ Card("ضبط‌ها", Num(c.Recordings), "secondary", Size(c.RecordingBytes)); }
+    @{ Card("پرداخت‌های در انتظار", Num(c.PendingPayments), c.PendingPayments > 0 ? "warning" : "success", null, Url.Action("Payments", "Finance", new { area = "Admin", Status = "Pending" })); }
+    @{ Card("تیکت‌های در حال بررسی", Num(c.OpenTickets), c.OpenTickets > 0 ? "warning" : "success", $"{c.UnansweredContactMessages:#,0} پیام تماس بی‌پاسخ", Url.Action("List", "Ticket", new { area = "Admin" })); }
+</div>
+
+<div class="row">
+    <div class="col-xl-8"><div class="card"><div class="card-body p-3"><h5 class="card-title">درآمد خالص روزانه</h5><div id="chart-revenue"></div></div></div></div>
+    <div class="col-xl-4"><div class="card"><div class="card-body p-3"><h5 class="card-title">اشتراک‌های فعال به تفکیک طرح</h5><div id="chart-plans"></div></div></div></div>
+    <div class="col-12"><div class="card"><div class="card-body p-3"><h5 class="card-title">رشد: کاربر جدید و جلسه</h5><div id="chart-growth"></div></div></div></div>
+</div>
+
+<div class="row">
+    <div class="col-lg-6">
+        <div class="card"><div class="card-body p-3">
+            <h5 class="card-title">پرفروش‌ترین طرح‌ها در بازه</h5>
+            @if (Model.PopularPlans.Count == 0) { <p class="text-muted my-3 text-center">در این بازه فروشی ثبت نشده است.</p> }
+            else
+            {
+                <div class="table-responsive"><table class="table table-sm table-striped mb-0"><thead><tr><th>طرح</th><th>سفارش</th><th>درآمد</th></tr></thead><tbody>
+                @foreach (var p in Model.PopularPlans) { <tr><td>@p.Title</td><td>@p.Orders</td><td>@Num(p.Revenue)</td></tr> }
+                </tbody></table></div>
+            }
+        </div></div>
+    </div>
+    <div class="col-lg-6">
+        <div class="card"><div class="card-body p-3">
+            <h5 class="card-title">آخرین رویدادها</h5>
+            @if (Model.Activities.Count == 0) { <p class="text-muted my-3 text-center">رویدادی ثبت نشده است.</p> }
+            else
+            {
+                <ul class="list-unstyled mb-0">
+                @foreach (var a in Model.Activities)
+                {
+                    <li class="d-flex justify-content-between gap-2 py-1 border-bottom">
+                        <span><span class="badge bg-light text-dark me-1">@a.Type</span>
+                            @if (a.Url is not null) { <a href="@a.Url">@a.Title</a> } else { @a.Title }</span>
+                        <span class="text-muted small text-nowrap">@a.Date.ToShamsiDateTime()</span>
+                    </li>
+                }
+                </ul>
+            }
+        </div></div>
+    </div>
+</div>
 
 @await Component.InvokeAsync("InProgressTicket")
 
@@ -18,3 +129,45 @@
 
 
 
+
+@section Scripts{
+    <script type="application/json" id="dashboard-charts">@Html.Raw(charts)</script>
+    <script>
+        (function () {
+            const format = value => Number(value).toLocaleString("en-US");
+            const data = JSON.parse(document.getElementById("dashboard-charts").textContent);
+
+            const period = document.getElementById("Period");
+            const toggle = () => document.querySelectorAll(".custom-range").forEach(x => x.style.display = period.value === "Custom" ? "" : "none");
+            period.addEventListener("change", toggle);
+            toggle();
+
+            function draw(id, chart, type) {
+                const element = document.getElementById("chart-" + id);
+                if (!element || !chart) return;
+                if (!chart.labels.length || chart.series.every(s => s.data.every(v => v === 0))) {
+                    element.innerHTML = '<p class="text-muted text-center my-4">داده‌ای برای نمایش نیست.</p>';
+                    return;
+                }
+                const donut = type === "donut";
+                const options = {
+                    chart: {type, height: 300, fontFamily: "inherit", foreColor: "#7c8fac", toolbar: {show: false}, zoom: {enabled: false}},
+                    dataLabels: {enabled: false}, legend: {position: "bottom"}
+                };
+                if (donut) { options.series = chart.series[0].data; options.labels = chart.labels; }
+                else {
+                    options.series = chart.series;
+                    options.xaxis = {categories: chart.labels, tickAmount: chart.labels.length > 31 ? 15 : undefined};
+                    options.yaxis = {labels: {formatter: format}};
+                    options.stroke = {curve: "smooth", width: 2};
+                    options.tooltip = {y: {formatter: v => format(v)}};
+                }
+                new ApexCharts(element, options).render();
+            }
+
+            draw("revenue", data.revenue, "area");
+            draw("plans", data.plans, "donut");
+            draw("growth", data.growth, "line");
+        })();
+    </script>
+}

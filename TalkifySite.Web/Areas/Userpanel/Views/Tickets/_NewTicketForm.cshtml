@@ -1,0 +1,26 @@
+@model TalkifySite.Domain.ViewModels.Client.Ticket.ClientCreateTicketViewModel
+@{
+    // low priority first, as in the template; the seeded ids are 1 high .. 3 low
+    var priorities = ((IEnumerable<SelectListItem>?)ViewBag.Priorities ?? [])
+        .OrderByDescending(x => x.Value)
+        .Select(x => new SelectListItem(x.Text, x.Value, x.Value == Model.PriorityId.ToString()))
+        .ToList();
+}
+<form method="post" asp-controller="Tickets" asp-action="New" class="row g-3">
+    <div class="col-12">
+        <label class="form-label" for="q-subj">موضوع</label>
+        <input class="form-control" id="q-subj" name="Title" value="@Model.Title" type="text" maxlength="60" required aria-describedby="q-subj-err">
+        <span class="text-danger small" id="q-subj-err" asp-validation-for="Title"></span>
+    </div>
+    <div class="col-12">
+        <label class="form-label" for="q-prio">اولویت</label>
+        <select class="form-select" id="q-prio" name="PriorityId" asp-items="priorities" required></select>
+        <span class="text-danger small" asp-validation-for="PriorityId"></span>
+    </div>
+    <div class="col-12">
+        <label class="form-label" for="q-body">شرح مشکل</label>
+        <textarea class="form-control" id="q-body" name="Message.Message" rows="4" required minlength="10" maxlength="1000" aria-describedby="q-body-err">@Model.Message?.Message</textarea>
+        <span class="text-danger small" id="q-body-err" asp-validation-for="Message.Message"></span>
+    </div>
+    <div class="col-12 d-flex flex-wrap gap-2"><button class="btn btn-primary" type="submit">ثبت تیکت</button></div>
+</form>

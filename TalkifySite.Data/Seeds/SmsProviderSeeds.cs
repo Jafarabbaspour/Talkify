@@ -17,6 +17,23 @@ public static class SmsProviderSeeds
             IsDefault = true,
             CreatedDate = SeedStaticDateTime.Date
          
+        },
+        // keys are entered in the admin panel, never here
+        new()
+        {
+            Id = 2,
+            Title = "کاوه نگار",
+            ApiKey = "",
+            SmsProviderType = SmsProviderType.Kavenegar,
+            CreatedDate = SeedStaticDateTime.Date
+        },
+        new()
+        {
+            Id = 3,
+            Title = "ملی پیامک",
+            ApiKey = "",
+            SmsProviderType = SmsProviderType.MeliPayamak,
+            CreatedDate = SeedStaticDateTime.Date
         }
     ];
 }

@@ -1,0 +1,88 @@
+﻿@using TalkifySite.Domain.ViewModels.Finance
+@using TalkifySite.Web.Areas.Admin.Controllers
+@model FinanceTable
+
+@{
+    // set by the report page; the detail page has no exports
+    var export = ViewData["Export"] as string;
+
+    string Href(FinanceLink link)
+    {
+        var isQuery = link.Id.StartsWith('?');
+        var url = Url.Action(link.Action, link.Controller, new { area = "Admin", id = isQuery ? null : link.Id });
+        return isQuery ? url + link.Id : url!;
+    }
+}
+
+<div class="card finance-table">
+    <div class="card-body p-3">
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
+            <h5 class="card-title mb-0">@Model.Title</h5>
+            @if (export is not null && Model.Rows.Count > 0)
+            {
+                <div class="d-flex gap-2 d-print-none">
+                    <a class="btn btn-sm btn-outline-success" href="@export">
+                        <i class="fa-solid fa-file-excel me-1" aria-hidden="true"></i>CSV
+                    </a>
+                    <a class="btn btn-sm btn-outline-danger" href="@(export)&pdf=true">
+                        <i class="fa-solid fa-file-pdf me-1" aria-hidden="true"></i>PDF
+                    </a>
+                </div>
+            }
+        </div>
+
+        @if (Model.Rows.Count == 0)
+        {
+            <p class="text-muted text-center my-3">موردی یافت نشد.</p>
+        }
+        else
+        {
+            <div class="table-responsive">
+                <table class="table table-sm table-striped table-hover align-middle text-nowrap mb-0">
+                    <thead>
+                    <tr>
+                        @foreach (var column in Model.Columns)
+                        {
+                            <th scope="col">@column</th>
+                        }
+                        @if (Model.Rows.Any(x => x.Link != null))
+                        {
+                            <th scope="col" class="d-print-none">جزئیات</th>
+                        }
+                    </tr>
+                    </thead>
+                    <tbody>
+                    @foreach (var row in Model.Rows)
+                    {
+                        <tr>
+                            @foreach (var cell in row.Cells)
+                            {
+                                var text = FinanceController.Text(cell);
+                                if (text.Length > 60)
+                                {
+                                    <td class="text-wrap" style="min-width: 16rem">@text</td>
+                                }
+                                else
+                                {
+                                    <td>@text</td>
+                                }
+                            }
+                            @if (Model.Rows.Any(x => x.Link != null))
+                            {
+                                <td class="d-print-none">
+                                    @if (row.Link is { } link)
+                                    {
+                                        <a class="btn btn-sm btn-light" href="@Href(link)" aria-label="جزئیات">
+                                            <i class="fa-regular fa-eye" aria-hidden="true"></i>
+                                        </a>
+                                    }
+                                </td>
+                            }
+                        </tr>
+                    }
+                    </tbody>
+                </table>
+            </div>
+        }
+    </div>
+</div>

@@ -195,6 +195,14 @@
                                         <span class="icon-small"></span> چرا ما
                                     </a>
                                 </li>
+                                <li class="sidebar-item">
+                                    <a class="sidebar-link"
+                                       asp-area="Admin"
+                                       asp-controller="Feature"
+                                       asp-action="List">
+                                        <span class="icon-small"></span> امکانات
+                                    </a>
+                                </li>
                             </ul>
 
                         </li>
@@ -428,6 +436,42 @@
                                asp-action="List">
                                 <i class="fa-regular fa-credit-card" style="width: 22px; height: 22px;"></i>
                                 <span class="hide-menu"> درگاه پرداخت</span>
+                            </a>
+                        </li>
+                        <li class="sidebar-item" invoke-permission="@PermissionName.OrderList">
+                            <a class="sidebar-link" aria-expanded="false"
+                               asp-area="Admin"
+                               asp-controller="Order"
+                               asp-action="List">
+                                <i class="fa-solid fa-receipt" style="width: 22px; height: 22px;"></i>
+                                <span class="hide-menu">سفارش‌ها</span>
+                            </a>
+                        </li>
+                        <li class="sidebar-item" invoke-permission="@PermissionName.FinancialReports">
+                            <a class="sidebar-link" aria-expanded="false"
+                               asp-area="Admin"
+                               asp-controller="Finance"
+                               asp-action="Index">
+                                <i class="fa-solid fa-chart-line" style="width: 22px; height: 22px;"></i>
+                                <span class="hide-menu">گزارش مالی</span>
+                            </a>
+                        </li>
+                        <li class="sidebar-item" invoke-permission="@PermissionName.FinancialReports">
+                            <a class="sidebar-link" aria-expanded="false"
+                               asp-area="Admin"
+                               asp-controller="Finance"
+                               asp-action="Payments">
+                                <i class="fa-solid fa-money-bill-transfer" style="width: 22px; height: 22px;"></i>
+                                <span class="hide-menu">پرداخت‌ها</span>
+                            </a>
+                        </li>
+                        <li class="sidebar-item" invoke-permission="@PermissionName.FinancialReports">
+                            <a class="sidebar-link" aria-expanded="false"
+                               asp-area="Admin"
+                               asp-controller="Finance"
+                               asp-action="WalletTransactions">
+                                <i class="fa-solid fa-wallet" style="width: 22px; height: 22px;"></i>
+                                <span class="hide-menu">تراکنش‌های کیف پول</span>
                             </a>
                         </li>
                         <li class="sidebar-item">

@@ -1,0 +1,10 @@
+@model TalkifySite.Domain.ViewModels.Client.Ticket.ClientCreateTicketViewModel
+@{
+    ViewData["Title"] = "تیکت تازه";
+}
+<div class="page-head"><div>
+    <nav aria-label="مسیر صفحه"><ol class="breadcrumb mb-1"><li class="breadcrumb-item"><a asp-action="Index">پشتیبانی</a></li><li class="breadcrumb-item active" aria-current="page">تیکت تازه</li></ol></nav>
+    <h1>تیکت تازه</h1><p>مشکل یا پرسش خود را بنویسید؛ پاسخ پشتیبانی در همین پنل نمایش داده می‌شود.</p></div></div>
+<div class="row g-3"><div class="col-xl-8"><section class="tk-card">
+    <partial name="_NewTicketForm" model="Model" view-data="ViewData"/>
+</section></div></div>

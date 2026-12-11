@@ -1,0 +1,39 @@
+@model TalkifySite.Domain.ViewModels.Order.CheckoutQuoteViewModel
+@{
+    ViewData["Title"] = "پرداخت";
+    var gateways = (List<TalkifySite.Domain.ViewModels.PaymentGateway.PaymentGatewayInfoViewModel>)ViewBag.Gateways;
+    var canWallet = Model.WalletBalance >= Model.FinalAmount;
+}
+<div class="page-head"><div><h1>پرداخت</h1><p>@Model.PlanTitle · @Model.LengthTitle@(Model.IsExtension ? " (تمدید)" : "")</p></div></div>
+<div class="row g-3">
+    <div class="col-lg-7"><section class="tk-card">
+        <form method="get" asp-action="Checkout" class="d-flex gap-2 mb-2">
+            <input type="hidden" name="id" value="@Model.PlanItemId">
+            <label class="visually-hidden" for="code">کد تخفیف</label>
+            <input class="form-control" id="code" name="code" value="@Model.DiscountCode" dir="ltr" placeholder="کد تخفیف" maxlength="50">
+            <button class="btn btn-outline-secondary" type="submit">اعمال</button>
+        </form>
+        @if (Model.DiscountMessage is not null) { <p class="small @(Model.DiscountAmount > 0 ? "text-success" : "text-danger")">@Model.DiscountMessage</p> }
+        <form method="post" asp-action="Pay" class="mt-3">
+            <input type="hidden" name="id" value="@Model.PlanItemId"><input type="hidden" name="code" value="@Model.DiscountCode">
+            <fieldset class="mb-3"><legend class="h6">روش پرداخت</legend>
+                <div class="form-check"><input class="form-check-input" type="radio" name="method" id="m-w" value="wallet" disabled="@(!canWallet)" checked="@canWallet"><label class="form-check-label" for="m-w">کیف پول (موجودی @Model.WalletBalance.ToString("N0") تومان)@(canWallet ? "" : " — موجودی کافی نیست")</label></div>
+                @for (var i = 0; i < gateways.Count; i++)
+                {
+                    <div class="form-check"><input class="form-check-input" type="radio" name="method" id="m-g@(gateways[i].Id)" value="@gateways[i].Id" checked="@(!canWallet && i == 0)"><label class="form-check-label" for="m-g@(gateways[i].Id)">پرداخت آنلاین با @gateways[i].Title</label></div>
+                }
+                @if (gateways.Count == 0 && !canWallet) { <p class="text-danger small mb-0">در حال حاضر درگاه پرداخت فعالی وجود ندارد؛ کیف پول را شارژ کنید.</p> }
+            </fieldset>
+            <button class="btn btn-primary" type="submit" disabled="@(gateways.Count == 0 && !canWallet)">پرداخت</button>
+            @if (!canWallet) { <a class="btn btn-outline-secondary" asp-controller="Wallet" asp-action="Index">شارژ کیف پول</a> }
+        </form></section></div>
+    <div class="col-lg-5"><section class="tk-card"><div class="card-head"><h2>خلاصه سفارش</h2></div>
+        <dl class="row mb-0">
+            <dt class="col-6">قیمت طرح</dt><dd class="col-6">@Model.PlanPrice.ToString("N0")</dd>
+            @if (Model.DiscountAmount > 0) { <dt class="col-6">تخفیف@(Model.DiscountTitle is null ? "" : $" ({Model.DiscountTitle})")</dt><dd class="col-6 text-success">−@Model.DiscountAmount.ToString("N0")</dd> }
+            <dt class="col-6">قابل پرداخت</dt><dd class="col-6 fw-bold">@Model.FinalAmount.ToString("N0") تومان</dd>
+            <dt class="col-6">ظرفیت</dt><dd class="col-6">@Model.CountOfUsers نفر</dd>
+            <dt class="col-6">مدت جلسه</dt><dd class="col-6">@(Model.MaxMeetingMinutes > 0 ? $"{Model.MaxMeetingMinutes} دقیقه" : "نامحدود")</dd>
+            @if (Model.IsExtension && Model.CurrentEndDate is { } end) { <dt class="col-6">تمدید از</dt><dd class="col-6"><bdi>@end.ToString("yyyy/MM/dd")</bdi></dd> }
+        </dl></section></div>
+</div>

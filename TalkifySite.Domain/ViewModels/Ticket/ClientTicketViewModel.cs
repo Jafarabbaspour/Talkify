@@ -13,6 +13,8 @@ public class ClientTicketViewModel
     public bool ReadBySupporter { get; set; }
     public bool ReadByUser { get; set; }
     public DateTime CreatedDate { get; set; }
+    /// <summary>Date of the newest message, or of the ticket when it has none.</summary>
+    public DateTime LastActivityDate { get; set; }
     public bool IsDeleted { get; set; }
     public ClientTicketPriorityViewModel Priority { get; set; }
     public ClientUserViewModel User { get; set; }

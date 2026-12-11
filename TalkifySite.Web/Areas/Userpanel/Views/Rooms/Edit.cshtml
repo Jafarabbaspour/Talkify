@@ -1,0 +1,33 @@
+@using TalkifySite.Application.Extensions
+@using TalkifySite.Domain.Enums.Meeting
+@using TalkifySite.Domain.ViewModels.Meeting
+@model RoomFormViewModel
+@{
+    var limits = (MeetingLimits)ViewBag.Limits;
+    ViewData["Title"] = Model.Id == 0 ? "اتاق تازه" : "ویرایش اتاق";
+}
+<div class="page-head"><div><h1>@ViewData["Title"]</h1><p>لینک اتاق پس از ساخت ثابت می‌ماند.</p></div></div>
+<form class="tk-card" method="post" asp-action="Edit" novalidate>
+    <input type="hidden" asp-for="Id">
+    <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+    <div class="row g-3">
+        <div class="col-12"><label class="form-label" asp-for="Name">نام اتاق</label><input class="form-control" asp-for="Name" maxlength="100" required><span class="text-danger" asp-validation-for="Name"></span></div>
+        <div class="col-12"><label class="form-label" asp-for="Description">توضیحات</label><textarea class="form-control" asp-for="Description" rows="2" maxlength="500"></textarea></div>
+        <div class="col-md-6"><label class="form-label" asp-for="Capacity">ظرفیت</label><input class="form-control" asp-for="Capacity" type="number" min="2" max="@limits.Capacity" dir="ltr" required>
+            <div class="form-text">سقف طرح «@limits.PlanName»: @limits.Capacity نفر.</div><span class="text-danger" asp-validation-for="Capacity"></span></div>
+        <div class="col-md-6"><label class="form-label" asp-for="Access">چه کسی وارد شود؟</label>
+            <select class="form-select" asp-for="Access" id="access">
+                @foreach (var a in Enum.GetValues<RoomAccess>()) { <option value="@a" selected="@(a == Model.Access)">@(a.GetEnumName())</option> }
+            </select></div>
+        <div class="col-12" id="pw-box" hidden><label class="form-label" asp-for="Password">رمز اتاق</label><input class="form-control" asp-for="Password" type="password" dir="ltr" autocomplete="new-password">
+            <div class="form-text">@(Model.Id == 0 ? "" : "برای نگه‌داشتن رمز فعلی، خالی بگذارید.")</div><span class="text-danger" asp-validation-for="Password"></span></div>
+        <div class="col-12 d-flex flex-wrap gap-2"><button class="btn btn-primary" type="submit">ذخیره اتاق</button><a class="btn btn-outline-secondary" asp-action="Index">انصراف</a></div>
+    </div>
+</form>
+@section Scripts {
+    <script>
+        const access = document.getElementById('access'), box = document.getElementById('pw-box');
+        const sync = () => box.hidden = access.value !== 'Password';
+        access.addEventListener('change', sync); sync();
+    </script>
+}

@@ -424,3 +424,6 @@ FodyWeavers.xsd
 /TalkifySite.Data/Migrations
 /TalkifySite.Web/wwwroot/content/
 /TalkifySite.Web/wwwroot/Content/SiteSettings
+
+# meeting recordings (user data)
+**/App_Data/

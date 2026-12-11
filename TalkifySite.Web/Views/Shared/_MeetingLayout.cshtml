@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="robots" content="noindex">
+    <title>@ViewData["Title"] | تاکیفای</title>
+    @await Component.InvokeAsync("SiteFavIcon")
+    <link rel="stylesheet" href="~/talkify/css/bootstrap.rtl.min.css" asp-append-version="true">
+    <link rel="stylesheet" href="~/talkify/css/theme.css" asp-append-version="true">
+    <link rel="stylesheet" href="~/talkify/css/app-palette.css" asp-append-version="true">
+    <link rel="stylesheet" href="~/talkify/css/meeting.css" asp-append-version="true">
+    <link rel="stylesheet" href="~/talkify/css/meeting-live.css" asp-append-version="true">
+    <script src="~/talkify/js/theme.js" asp-append-version="true"></script>
+</head>
+<body class="l-meeting">
+<partial name="_Sprite"/>
+<a class="visually-hidden-focusable btn btn-primary" href="#main">رفتن به محتوای اصلی</a>
+@RenderBody()
+<script src="~/talkify/js/bootstrap.bundle.min.js" asp-append-version="true"></script>
+@await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

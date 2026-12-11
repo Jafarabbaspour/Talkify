@@ -8,5 +8,8 @@ public enum SmsProviderType
     Kavenegar,
 
     [Display(Name = "پارس گرین")]
-    ParsGreen
+    ParsGreen,
+
+    [Display(Name = "ملی پیامک")]
+    MeliPayamak
 }

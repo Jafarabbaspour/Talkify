@@ -1,9 +1,11 @@
-﻿using TalkifySite.Application.Services.Interfaces;
+﻿using TalkifySite.Web.ActionFilters;
+using TalkifySite.Application.Services.Interfaces;
 using TalkifySite.Web.Extensions;
 using Microsoft.AspNetCore.Mvc;
 using TalkifySite.Data.Statics;
 using TalkifySite.Domain.ViewModels.Admin.SocialNetwork;
 using TalkifySite.Domain.ViewModels.PaymentGateway;
+using TalkifySite.Domain.Enums.PaymentGateway;
 
 namespace TalkifySite.Web.Areas.Admin.Controllers;
 
@@ -27,7 +29,8 @@ public class PaymentGatewayController(IPaymentGatewayService paymentGatewayServi
     [HttpGet]
     [InvokePermission(PermissionName.CreatePaymentGateway)]
     public IActionResult Create() =>
-        PartialView("_Create");
+        PartialView("_Create",
+            new AdminSideCreatePaymentGatewayViewModel { GatewayStatus = GatewayStatus.Other });
 
     [HttpPost]
     [ValidateAntiForgeryToken]
@@ -79,6 +82,28 @@ public class PaymentGatewayController(IPaymentGatewayService paymentGatewayServi
 
         var result = await paymentGatewayService.UpdateGatewayAsync(model);
         return result.IsFailure ? BadRequest(result.Message) : Ok(result.Message);
+    }
+
+    #endregion
+
+    #region Default / backup
+
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    [InvokePermission(PermissionName.UpdatePaymentGateway)]
+    public async Task<IActionResult> MarkAsDefault(short id)
+    {
+        var result = await paymentGatewayService.MarkGatewayAsDefault(id);
+        return result.IsSuccess ? Ok(result.Message) : BadRequest(result.Message);
+    }
+
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    [InvokePermission(PermissionName.UpdatePaymentGateway)]
+    public async Task<IActionResult> MarkAsBackup(short id)
+    {
+        var result = await paymentGatewayService.MarkGatewayAsBackup(id);
+        return result.IsSuccess ? Ok(result.Message) : BadRequest(result.Message);
     }
 
     #endregion

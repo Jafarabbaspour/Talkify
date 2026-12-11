@@ -1,0 +1,39 @@
+﻿@using System.Text.RegularExpressions
+@model List<TalkifySite.Domain.ViewModels.License.TargetAudienceViewModel>
+@{
+    ViewData["Title"] = "کاربردها";
+    var icons = new[] { "users", "door", "play", "lock", "link", "megaphone", "chat" };
+}
+<div class="page-hero"><h1>برای چه کسانی؟</h1><p>از تیم دو نفره تا رویداد چندصد نفره.</p></div>
+@if (Model.Count > 0)
+{
+    @for (var i = 0; i < Model.Count; i++)
+    {
+        var item = Model[i];
+        // the admin stores the bullets as <ul><li>…</li></ul>
+        var bullets = Regex.Matches(item.Description ?? "", "<li[^>]*>(.*?)</li>", RegexOptions.Singleline).Select(m => m.Groups[1].Value).ToList();
+        <article class="case reveal">
+            <div class="case-art" aria-hidden="true"><svg class="ico" aria-hidden="true"><use href="#i-@icons[i % icons.Length]"/></svg></div>
+            <div>
+                <h2 class="h4">@item.Title</h2>
+                <div class="rich">@Html.Raw(item.ShortDescription)</div>
+                @if (bullets.Count > 0)
+                {
+                    <ul class="checks">
+                        @foreach (var b in bullets)
+                        {
+                            <li><svg class="ico" aria-hidden="true"><use href="#i-check"/></svg>@Html.Raw(b)</li>
+                        }
+                    </ul>
+                }
+            </div>
+        </article>
+    }
+}
+else
+{
+    <p class="empty">هنوز کاربردی ثبت نشده است.</p>
+}
+<section>
+    <div class="cta-box reveal"><div><h2>همین امروز جلسه بسازید</h2><p>ثبت‌نام رایگان است و به کارت بانکی نیاز ندارد.</p></div><div class="d-flex flex-wrap gap-2"><a class="btn btn-primary btn-lg" asp-area="" asp-controller="Account" asp-action="Register">شروع رایگان</a><a class="btn btn-outline-secondary btn-lg" asp-area="" asp-controller="Home" asp-action="ContactUs">تماس با ما</a></div></div>
+</section>

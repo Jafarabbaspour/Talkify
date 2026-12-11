@@ -1,4 +1,4 @@
-using System.ComponentModel.DataAnnotations;
+﻿using System.ComponentModel.DataAnnotations;
 using Microsoft.AspNetCore.Http;
 using TalkifySite.Domain.Enums.Plan;
 
@@ -16,6 +16,12 @@ public class CreatePlanItemViewModel
     [Display(Name="میزان حجم اختصاص یافته")]
     public string? AllocatedSpace { get; set; }
     
+    [Display(Name="فضای ضبط (مگابایت)")]
+    public int StorageMb { get; set; }
+
+    [Display(Name="حداکثر مدت جلسه (دقیقه، ۰ = نامحدود)")]
+    public int MaxMeetingMinutes { get; set; }
+
     [Display(Name="عنوان آیتم")]
     public int PlanId { get; set; }
     

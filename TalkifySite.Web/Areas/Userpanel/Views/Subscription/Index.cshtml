@@ -1,0 +1,27 @@
+@using TalkifySite.Application.Extensions
+@model TalkifySite.Domain.ViewModels.Order.SubscriptionOverviewViewModel
+@{
+    ViewData["Title"] = "اشتراک";
+    string Mb(int mb) => mb <= 0 ? "ندارد" : mb >= 1024 ? $"{mb / 1024.0:0.#} گیگابایت" : $"{mb} مگابایت";
+}
+<div class="page-head"><div><h1>اشتراک</h1><p>طرح فعلی، سقف‌ها و سفارش‌های شما.</p></div>
+    <div class="d-flex flex-wrap gap-2"><a class="btn btn-primary" asp-action="Plans">@(Model.IsFree ? "ارتقای طرح" : "تمدید یا تغییر طرح")</a></div></div>
+<div class="row g-3">
+    <div class="col-lg-7"><section class="tk-card h-100">
+        <div class="card-head"><h2>طرح فعلی: @Model.PlanName</h2></div>
+        <dl class="row mb-0">
+            <dt class="col-sm-4">بازه</dt><dd class="col-sm-8">@(Model.LengthText ?? "رایگان")</dd>
+            @if (Model.EndDate is { } e) { <dt class="col-sm-4">پایان اعتبار</dt><dd class="col-sm-8">@e.ToShamsi()</dd> }
+            <dt class="col-sm-4">ظرفیت جلسه</dt><dd class="col-sm-8">@Model.Capacity نفر</dd>
+            <dt class="col-sm-4">مدت هر جلسه</dt><dd class="col-sm-8">@(Model.MaxMinutes > 0 ? $"{Model.MaxMinutes} دقیقه" : "نامحدود")</dd>
+            <dt class="col-sm-4">فضای ضبط</dt><dd class="col-sm-8">@Mb(Model.StorageMb) <small class="text-secondary">(@(Model.UsedStorageBytes >> 20) مگابایت مصرف‌شده)</small></dd>
+            <dt class="col-sm-4">وبینار این ماه</dt><dd class="col-sm-8">@Model.WebinarsThisMonth</dd>
+        </dl></section></div>
+    <div class="col-lg-5"><section class="tk-card h-100"><div class="card-head"><h2>کیف پول</h2><a asp-controller="Wallet" asp-action="Index">مدیریت</a></div>
+        <strong class="fs-3">@Model.WalletBalance.ToString("N0")</strong> <span class="text-secondary">تومان</span></section></div>
+    <div class="col-12"><section class="tk-card"><div class="card-head"><h2>آخرین سفارش‌ها</h2><a asp-action="Orders">همه</a></div>
+        <ul class="rows">
+        @foreach (var o in Model.Orders) { <li><div class="grow"><strong>@o.TrackingCode</strong><small>@o.PlanTitle · @o.LengthTitle · <bdi>@o.CreatedDate.ToShamsi()</bdi></small></div><span>@o.FinalAmount.ToString("N0") تومان</span><a class="btn btn-outline-secondary" asp-action="Order" asp-route-id="@o.Id">مشاهده</a></li> }
+        @if (Model.Orders.Count == 0) { <li class="text-secondary">هنوز سفارشی ندارید.</li> }
+        </ul></section></div>
+</div>

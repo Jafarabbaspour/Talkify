@@ -120,6 +120,13 @@ public class FilePaths
 
 
     #endregion
+
+    #region Feature
+
+    public static string FeatureImage { get; set; }
+    public static string FeatureThumbImage { get; set; }
+
+    #endregion
     
     #region PaymentGateway
 

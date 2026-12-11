@@ -1,0 +1,60 @@
+@using TalkifySite.Application.Extensions
+@model List<TalkifySite.Domain.ViewModels.Client.Ticket.ClientTicketViewModel>
+@{
+    ViewData["Title"] = "پشتیبانی";
+}
+<div class="page-head"><div><h1>پشتیبانی</h1><p>تیکت‌های شما و وضعیت پاسخ.</p></div>
+    <div class="d-flex flex-wrap gap-2">
+        <button class="btn btn-primary" type="button" data-bs-toggle="modal" data-bs-target="#ticket-new"><svg class="ico" aria-hidden="true"><use href="#i-plus"/></svg>تیکت تازه</button>
+    </div></div>
+<div class="tk-card" data-filter data-per="6">
+    <div class="toolbar">
+        <div class="chips" role="group" aria-label="وضعیت تیکت">
+            <button type="button" data-cat-set="" aria-pressed="true">همه</button><button type="button" data-cat-set="open" aria-pressed="false">باز</button>
+            <button type="button" data-cat-set="wait" aria-pressed="false">در انتظار</button><button type="button" data-cat-set="done" aria-pressed="false">بسته</button>
+        </div>
+        <label class="find"><svg class="ico" aria-hidden="true"><use href="#i-search"/></svg><span class="visually-hidden">جستجوی موضوع یا شماره</span><input type="search" placeholder="جستجوی موضوع یا شماره"></label>
+    </div>
+    <div class="table-responsive"><table class="table align-middle mb-0" aria-label="فهرست تیکت‌ها">
+        <thead><tr>
+            <th scope="col" aria-sort="none"><button type="button" class="sort">شماره</button></th>
+            <th scope="col" aria-sort="none"><button type="button" class="sort">موضوع</button></th>
+            <th scope="col" aria-sort="none"><button type="button" class="sort">ایجاد</button></th>
+            <th scope="col" aria-sort="none"><button type="button" class="sort">آخرین به‌روزرسانی</button></th>
+            <th scope="col">وضعیت</th>
+            <th scope="col" aria-sort="none"><button type="button" class="sort">اولویت</button></th>
+        </tr></thead>
+        <tbody>
+        @foreach (var t in Model)
+        {
+            var (label, kind, group) = TicketLabels.StatusOf(t.TicketStatus);
+            var title = TicketLabels.PlainText(t.Title);
+            var priorityKind = TicketLabels.PriorityKind(t.Priority.Id);
+            <tr data-item data-cat="@group">
+                <td dir="ltr" class="text-end" data-v="@t.Id">@TicketLabels.Number(t.Id)</td>
+                <th scope="row" class="fw-medium" data-v="@title">
+                    <a asp-action="Details" asp-route-id="@t.Id">@title</a>
+                    @if (!t.ReadByUser)
+                    {
+                        <span class="tk-badge is-warning ms-1">پاسخ تازه</span>
+                    }
+                </th>
+                <td data-v="@t.CreatedDate.ToString("yyyyMMddHHmm")"><bdi>@t.CreatedDate.ToShamsi()</bdi></td>
+                <td data-v="@t.LastActivityDate.ToString("yyyyMMddHHmm")"><bdi>@t.LastActivityDate.ToShamsiDateTime()</bdi></td>
+                <td><span class="tk-badge @(kind == "" ? "" : "is-" + kind)">@label</span></td>
+                <td data-v="@TicketLabels.PriorityWeight(t.Priority.Id)"><span class="tk-badge @(priorityKind == "" ? "" : "is-" + priorityKind)">@t.Priority.Title</span></td>
+            </tr>
+        }
+        </tbody></table></div>
+    <p class="empty" data-empty @(Model.Any() ? "hidden" : "")>@(Model.Any() ? "موردی پیدا نشد. عبارت یا فیلتر را تغییر دهید." : "هنوز تیکتی ندارید. اگر سؤالی دارید یک تیکت تازه بفرستید.")</p>
+    <nav aria-label="صفحه‌بندی"><ul class="pagination mt-3 mb-0" data-pages></ul></nav>
+</div>
+
+<div class="modal fade" id="ticket-new" tabindex="-1" aria-labelledby="ticket-new-t" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable"><div class="modal-content">
+        <div class="modal-header"><h2 class="modal-title h5" id="ticket-new-t">تیکت تازه</h2><button class="btn btn-icon ms-auto" type="button" data-bs-dismiss="modal" aria-label="بستن"><svg class="ico" aria-hidden="true"><use href="#i-x"/></svg></button></div>
+        <div class="modal-body">
+            <partial name="_NewTicketForm" model="new TalkifySite.Domain.ViewModels.Client.Ticket.ClientCreateTicketViewModel()" view-data="ViewData"/>
+        </div>
+    </div></div>
+</div>

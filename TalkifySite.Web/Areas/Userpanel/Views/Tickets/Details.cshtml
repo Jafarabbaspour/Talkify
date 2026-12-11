@@ -1,0 +1,60 @@
+@using System.Security.Claims
+@using TalkifySite.Application.Extensions
+@using TalkifySite.Domain.Enums.Ticket
+@model TalkifySite.Domain.ViewModels.Client.Ticket.ClientTicketViewModel
+@{
+    var title = TicketLabels.PlainText(Model.Title);
+    ViewData["Title"] = title;
+    var me = int.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!);
+    var (label, kind, _) = TicketLabels.StatusOf(Model.TicketStatus);
+    var priorityKind = TicketLabels.PriorityKind(Model.Priority.Id);
+    var closed = Model.TicketStatus == TicketStatus.Closed;
+}
+<div class="page-head"><div>
+    <nav aria-label="مسیر صفحه"><ol class="breadcrumb mb-1"><li class="breadcrumb-item"><a asp-action="Index">پشتیبانی</a></li><li class="breadcrumb-item active" aria-current="page">@title</li></ol></nav>
+    <h1>@title</h1><p>گفتگو با تیم پشتیبانی.</p></div><div class="d-flex flex-wrap gap-2"></div></div>
+<div class="row g-3">
+    <div class="col-xl-8"><section class="tk-card h-100">
+        <div class="card-head"><h2>گفتگو</h2></div>
+        <ul class="bubbles" aria-live="polite">
+            @foreach (var m in Model.Messages)
+            {
+                var mine = m.SenderId == me;
+                var who = mine ? (m.Sender?.FullName ?? "شما") : "پشتیبانی تاکیفای";
+                <li class="@(mine ? "mine" : "")">
+                    <small>@who · <bdi>@m.CreatedDate.ToShamsiDateTime()</bdi></small>
+                    <p style="white-space: pre-line">@TicketLabels.PlainText(m.Message)</p>
+                    @if (!string.IsNullOrEmpty(m.AttachmentUrl))
+                    {
+                        <p class="attach mb-0"><svg class="ico" aria-hidden="true"><use href="#i-link"/></svg><a href="@m.AttachmentUrl" target="_blank" rel="noopener noreferrer" download>پیوست</a></p>
+                    }
+                </li>
+            }
+        </ul>
+        @if (closed)
+        {
+            <p class="text-secondary m-0 p-3">این تیکت بسته شده است. برای فرستادن پاسخ، آن را دوباره باز کنید.</p>
+        }
+        else
+        {
+            <form method="post" asp-action="Reply" asp-route-id="@Model.Id" style="display:flex;gap:.5rem;padding:.75rem;border-block-start:1px solid var(--tk-border)">
+                <label class="visually-hidden" for="reply">پاسخ</label>
+                <textarea class="form-control" id="reply" name="Message" rows="2" placeholder="پاسخ خود را بنویسید" required maxlength="1000" style="min-width:0"></textarea>
+                <button class="btn btn-primary align-self-end" type="submit">فرستادن</button>
+            </form>
+        }
+    </section></div>
+    <div class="col-xl-4"><section class="tk-card h-100">
+        <div class="card-head"><h2>مشخصات</h2></div>
+        <dl class="facts">
+            <div><dt>شماره</dt><dd dir="ltr">@TicketLabels.Number(Model.Id)</dd></div>
+            <div><dt>وضعیت</dt><dd><span class="tk-badge @(kind == "" ? "" : "is-" + kind)">@label</span></dd></div>
+            <div><dt>اولویت</dt><dd><span class="tk-badge @(priorityKind == "" ? "" : "is-" + priorityKind)">@Model.Priority.Title</span></dd></div>
+            <div><dt>ایجاد</dt><dd><bdi>@Model.CreatedDate.ToShamsi()</bdi></dd></div>
+            <div><dt>آخرین به‌روزرسانی</dt><dd><bdi>@Model.LastActivityDate.ToShamsiDateTime()</bdi></dd></div>
+        </dl>
+        <form method="post" asp-action="ToggleClose" asp-route-id="@Model.Id" onsubmit="return confirm('@(closed ? "تیکت دوباره باز شود؟" : "تیکت بسته شود؟")')">
+            <button class="btn btn-outline-secondary w-100" type="submit">@(closed ? "باز کردن دوباره" : "بستن تیکت")</button>
+        </form>
+    </section></div>
+</div>

@@ -29,6 +29,8 @@ public static class PlanItemMapper
             PlanId = model.PlanId,
             CountOfUsers = model.CountOfUsers,
             CountOfGiftUsers = model.CountOfGiftUsers,
+            StorageMb = model.StorageMb,
+            MaxMeetingMinutes = model.MaxMeetingMinutes,
             PlanLength = model.PlanLength
             
         };
@@ -43,6 +45,8 @@ public static class PlanItemMapper
             PlanId = model.PlanId,
             CountOfUsers = model.CountOfUsers,
             CountOfGiftUsers = model.CountOfGiftUsers,
+            StorageMb = model.StorageMb,
+            MaxMeetingMinutes = model.MaxMeetingMinutes,
             PlanLength = model.PlanLength
             
         };
@@ -54,6 +58,8 @@ public static class PlanItemMapper
         model.AllocatedSpace = viewModel.AllocatedSpace;
         model.CountOfUsers = viewModel.CountOfUsers;
         model.CountOfGiftUsers = viewModel.CountOfGiftUsers;
+        model.StorageMb = viewModel.StorageMb;
+        model.MaxMeetingMinutes = viewModel.MaxMeetingMinutes;
         model.PlanLength = viewModel.PlanLength;
     }
 

@@ -1,0 +1,373 @@
+﻿@using System.Text.Json
+@using TalkifySite.Application.Extensions
+@using TalkifySite.Domain.Enums.Payment
+@using TalkifySite.Domain.ViewModels.Finance
+@model FinanceReportViewModel
+
+@{
+    var type = Model.Type;
+    var filter = Model.Filter;
+    ViewData["Title"] = $"گزارش مالی - {type.GetEnumName()}";
+
+    string ActionOf(FinanceReportType report) => report == FinanceReportType.Overview ? "Index" : report.ToString();
+
+    bool Is(params FinanceReportType[] types) => types.Contains(type);
+
+    // the filters of this page, without paging
+    var query = QueryString.Create(Context.Request.Query
+        .Where(x => x.Key is not ("Page" or "table" or "pdf" or "report") && !string.IsNullOrEmpty(x.Value))
+        .Select(x => KeyValuePair.Create(x.Key, (string?)x.Value.ToString())));
+
+    string ExportUrl(int table) =>
+        $"{Url.Action("Export", "Finance", new { area = "Admin" })}" +
+        $"{query.Add("report", type.ToString()).Add("table", table.ToString())}";
+
+    var dates = QueryString.Create(new Dictionary<string, string?> { ["From"] = filter.From, ["To"] = filter.To });
+
+    // System.Text.Json escapes < > &, so the data cannot close the script tag
+    var charts = JsonSerializer.Serialize(Model.Charts, new JsonSerializerOptions(JsonSerializerDefaults.Web));
+}
+
+@section Breadcrumb{
+    <breadcrumb page-title="@ViewData["Title"]"></breadcrumb>
+}
+
+<ul class="nav nav-pills flex-wrap gap-1 mb-2 d-print-none">
+    @foreach (var report in Enum.GetValues<FinanceReportType>())
+    {
+        <li class="nav-item">
+            <a class="nav-link py-1 @(report == type ? "active" : null)"
+               aria-current="@(report == type ? "page" : null)"
+               href="@(Url.Action(ActionOf(report), "Finance", new { area = "Admin" }) + dates)">@report.GetEnumName()</a>
+        </li>
+    }
+</ul>
+
+<form id="filter-search" method="get" class="card d-print-none"
+      action="@Url.Action(ActionOf(type), "Finance", new { area = "Admin" })">
+    <input type="hidden" id="Page" name="Page" value="1"/>
+    @if (filter.UserId is not null)
+    {
+        <input type="hidden" name="UserId" value="@filter.UserId"/>
+    }
+    <div class="card-body p-3">
+        <div class="row g-2 align-items-end">
+            <div class="col-sm-6 col-lg-2">
+                <label for="From" class="form-label">از تاریخ</label>
+                <input id="From" name="From" value="@filter.From" class="form-control" datepicker autocomplete="off">
+            </div>
+            <div class="col-sm-6 col-lg-2">
+                <label for="To" class="form-label">تا تاریخ</label>
+                <input id="To" name="To" value="@filter.To" class="form-control" datepicker autocomplete="off">
+            </div>
+
+            @if (type == FinanceReportType.Revenue)
+            {
+                <div class="col-sm-6 col-lg-2">
+                    <label for="GroupBy" class="form-label">گروه‌بندی</label>
+                    <select id="GroupBy" name="GroupBy" class="form-select">
+                        @foreach (var group in Enum.GetValues<FinanceGroupBy>())
+                        {
+                            <option value="@group" selected="@(filter.GroupBy == group)">@group.GetEnumName()</option>
+                        }
+                    </select>
+                </div>
+                <div class="col-sm-6 col-lg-2">
+                    <label for="CompareFrom" class="form-label">مقایسه از</label>
+                    <input id="CompareFrom" name="CompareFrom" value="@filter.CompareFrom" class="form-control"
+                           datepicker autocomplete="off">
+                </div>
+                <div class="col-sm-6 col-lg-2">
+                    <label for="CompareTo" class="form-label">مقایسه تا</label>
+                    <input id="CompareTo" name="CompareTo" value="@filter.CompareTo" class="form-control"
+                           datepicker autocomplete="off">
+                </div>
+            }
+
+            @if (Is(FinanceReportType.Payments, FinanceReportType.Orders, FinanceReportType.Wallets,
+                    FinanceReportType.WalletTransactions, FinanceReportType.Adjustments,
+                    FinanceReportType.Discounts))
+            {
+                <div class="col-sm-6 col-lg-3">
+                    <label for="Search" class="form-label">جستجو (کد، نام، موبایل)</label>
+                    <input id="Search" name="Search" value="@filter.Search" class="form-control" maxlength="100">
+                </div>
+            }
+
+            @if (type == FinanceReportType.Payments)
+            {
+                <div class="col-sm-6 col-lg-2">
+                    <label for="Status" class="form-label">وضعیت</label>
+                    <select id="Status" name="Status" class="form-select">
+                        <option value="">همه</option>
+                        @foreach (var status in Enum.GetValues<FinancePaymentStatus>())
+                        {
+                            <option value="@status" selected="@(filter.Status == status)">@status.GetEnumName()</option>
+                        }
+                    </select>
+                </div>
+                <div class="col-sm-6 col-lg-2">
+                    <label for="GatewayId" class="form-label">درگاه</label>
+                    <select id="GatewayId" name="GatewayId" class="form-select">
+                        <option value="">همه</option>
+                        @foreach (var gateway in Model.Gateways)
+                        {
+                            <option value="@gateway.Key" selected="@(filter.GatewayId == gateway.Key)">@gateway.Value</option>
+                        }
+                    </select>
+                </div>
+                <div class="col-sm-6 col-lg-2">
+                    <label for="PaymentType" class="form-label">نوع تراکنش</label>
+                    <select id="PaymentType" name="PaymentType" class="form-select">
+                        <option value="">همه</option>
+                        @foreach (var paymentType in Enum.GetValues<PaymentRequestType>())
+                        {
+                            <option value="@((int)paymentType)" selected="@(filter.PaymentType == (int)paymentType)">@paymentType.GetEnumName()</option>
+                        }
+                    </select>
+                </div>
+            }
+
+            @if (Is(FinanceReportType.Orders, FinanceReportType.Discounts))
+            {
+                <div class="col-sm-6 col-lg-2">
+                    <label for="DiscountType" class="form-label">نوع تخفیف</label>
+                    <select id="DiscountType" name="DiscountType" class="form-select">
+                        <option value="">همه</option>
+                        <option value="1" selected="@(filter.DiscountType == 1)">تخفیف خودکار طرح</option>
+                        <option value="2" selected="@(filter.DiscountType == 2)">کد تخفیف</option>
+                        <option value="3" selected="@(filter.DiscountType == 3)">تخفیف مدیر</option>
+                                            </select>
+                </div>
+            }
+
+            @if (Is(FinanceReportType.WalletTransactions, FinanceReportType.Adjustments))
+            {
+                <div class="col-sm-6 col-lg-2">
+                    <label for="Category" class="form-label">دسته</label>
+                    <select id="Category" name="Category" class="form-select">
+                        <option value="">همه</option>
+                        @foreach (var category in Enum.GetValues<FinanceWalletCategory>())
+                        {
+                            <option value="@category" selected="@(filter.Category == category)">@category.GetEnumName()</option>
+                        }
+                    </select>
+                </div>
+                <div class="col-sm-6 col-lg-2">
+                    <label for="TransactionStatus" class="form-label">وضعیت</label>
+                    <select id="TransactionStatus" name="TransactionStatus" class="form-select">
+                        <option value="">همه</option>
+                        <option value="1" selected="@(filter.TransactionStatus == 1)">در انتظار</option>
+                        <option value="2" selected="@(filter.TransactionStatus == 2)">موفق</option>
+                        <option value="3" selected="@(filter.TransactionStatus == 3)">ناموفق</option>
+                    </select>
+                </div>
+            }
+
+            @if (type == FinanceReportType.Audit)
+            {
+                <div class="col-sm-6 col-lg-4">
+                    <label for="Check" class="form-label">کنترل</label>
+                    <select id="Check" name="Check" class="form-select">
+                        <option value="">فقط خلاصه</option>
+                        @foreach (var check in Enum.GetValues<FinanceCheck>())
+                        {
+                            <option value="@check" selected="@(filter.Check == check)">@check.GetEnumName()</option>
+                        }
+                    </select>
+                </div>
+            }
+
+            @if (!Is(FinanceReportType.Overview, FinanceReportType.Revenue))
+            {
+                if (type != FinanceReportType.Audit)
+                {
+                    <div class="col-sm-6 col-lg-2">
+                        <label for="Sort" class="form-label">مرتب‌سازی</label>
+                        <select id="Sort" name="Sort" class="form-select">
+                            @foreach (var sort in Enum.GetValues<FinanceSort>())
+                            {
+                                <option value="@sort" selected="@(filter.Sort == sort)">@sort.GetEnumName()</option>
+                            }
+                        </select>
+                    </div>
+                }
+                <div class="col-sm-6 col-lg-1">
+                    <label for="PageSize" class="form-label">تعداد</label>
+                    <select id="PageSize" name="PageSize" class="form-select">
+                        @foreach (var size in new[] { 25, 50, 100, 500 })
+                        {
+                            <option value="@size" selected="@(filter.PageSize == size)">@size</option>
+                        }
+                    </select>
+                </div>
+            }
+
+            <div class="col-12 col-lg-auto d-flex gap-2 ms-lg-auto">
+                <button type="submit" class="btn btn-primary">
+                    <i class="fa-solid fa-filter me-1" aria-hidden="true"></i>اعمال
+                </button>
+                <a class="btn btn-light" href="@Url.Action(ActionOf(type), "Finance", new { area = "Admin" })">پاک کردن</a>
+                <button type="button" class="btn btn-outline-secondary" id="finance-print">
+                    <i class="fa-solid fa-print me-1" aria-hidden="true"></i>چاپ
+                </button>
+            </div>
+        </div>
+        @if (filter.UserId is not null)
+        {
+            <div class="small text-info mt-2">
+                فقط رکوردهای کاربر @filter.UserId نمایش داده می‌شود.
+            </div>
+        }
+    </div>
+</form>
+
+@if (Model.Error is not null)
+{
+    <div class="alert alert-danger" role="alert">@Model.Error</div>
+}
+else
+{
+    <p class="text-muted small mb-2">بازه: @Model.PeriodTitle · مبالغ به تومان</p>
+
+    if (Model.Cards.Count > 0)
+    {
+        <div class="row g-2 mb-2 finance-cards">
+            @foreach (var card in Model.Cards)
+            {
+                <div class="col-6 col-md-4 col-xl-3">
+                    <div class="card h-100 mb-0 border-start border-3 border-@card.Color">
+                        <div class="card-body p-3">
+                            <div class="text-muted small">@card.Title</div>
+                            <div class="fs-5 fw-semibold text-@card.Color">@card.Value</div>
+                            @if (card.Hint is not null)
+                            {
+                                <div class="small text-muted">@card.Hint</div>
+                            }
+                            @if (card.Url is not null)
+                            {
+                                <a class="stretched-link small d-print-none" href="@card.Url">مشاهده</a>
+                            }
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+    }
+
+    if (Model.Charts.Count > 0)
+    {
+        <div class="row d-print-none">
+            @foreach (var chart in Model.Charts)
+            {
+                <div class="@(Model.Charts.Count == 1 ? "col-12" : chart.Type == "donut" ? "col-xl-4" : "col-xl-8")">
+                    <div class="card">
+                        <div class="card-body p-3">
+                            <h5 class="card-title">@chart.Title</h5>
+                            <div id="@chart.Id"></div>
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+    }
+
+    for (var index = 0; index < Model.Sections.Count; index++)
+    {
+        var data = new ViewDataDictionary(ViewData) { ["Export"] = ExportUrl(index) };
+        <partial name="_Table" model="Model.Sections[index]" view-data="data"/>
+    }
+
+    if (Model.List is not null)
+    {
+        var data = new ViewDataDictionary(ViewData) { ["Export"] = ExportUrl(-1) };
+        <p class="small text-muted mb-1">@Model.TotalRows.ToString("#,0") ردیف · صفحه @filter.Page</p>
+        <partial name="_Table" model="Model.List" view-data="data"/>
+        if (Model.Paging is { } paging)
+        {
+            <div class="d-print-none">
+                <partial name="_PagingPartial" model="paging"/>
+            </div>
+        }
+    }
+
+    if (Model.Notes.Count > 0)
+    {
+        <div class="alert alert-info small" role="note">
+            <ul class="mb-0">
+                @foreach (var note in Model.Notes)
+                {
+                    <li>@note</li>
+                }
+            </ul>
+        </div>
+    }
+
+    if (Model.Missing.Count > 0)
+    {
+        <div class="alert alert-warning small" role="note">
+            <strong>داده‌هایی که ثبت نمی‌شوند و گزارش آن‌ها ممکن نیست:</strong>
+            <ul class="mb-0">
+                @foreach (var missing in Model.Missing)
+                {
+                    <li>@missing</li>
+                }
+            </ul>
+        </div>
+    }
+}
+
+@section Styles{
+    <style>
+        @@media print {
+            .side-mini-panel, .topbar, header, .preloader, .customizer-btn, .offcanvas, .btn { display: none !important; }
+            .page-wrapper, .body-wrapper, .container-fluid { margin: 0 !important; padding: 0 !important; max-width: 100% !important; }
+            .card { box-shadow: none !important; border: 0 !important; break-inside: auto; }
+            .table-responsive { overflow: visible !important; }
+            .finance-table table { font-size: 9px; white-space: normal !important; }
+            .finance-cards > div { width: 25% !important; }
+        }
+    </style>
+}
+
+@section Scripts{
+    <script type="application/json" id="finance-charts">@Html.Raw(charts)</script>
+    <script>
+        (function () {
+            document.getElementById("finance-print").addEventListener("click", () => window.print());
+
+            const format = value => Number(value).toLocaleString("en-US");
+
+            JSON.parse(document.getElementById("finance-charts").textContent).forEach(chart => {
+                const element = document.getElementById(chart.id);
+                if (!element) return;
+
+                if (!chart.data.labels.length) {
+                    element.innerHTML = '<p class="text-muted text-center my-4">داده‌ای برای نمایش نیست.</p>';
+                    return;
+                }
+
+                const donut = chart.type === "donut";
+                const options = {
+                    chart: {type: chart.type, height: 300, fontFamily: "inherit", foreColor: "#7c8fac",
+                        toolbar: {show: false}, zoom: {enabled: false}},
+                    dataLabels: {enabled: false},
+                    legend: {position: "bottom"},
+                    tooltip: {y: {formatter: value => format(value) + " تومان"}}
+                };
+
+                if (donut) {
+                    options.series = chart.data.series[0].data;
+                    options.labels = chart.data.labels;
+                } else {
+                    options.series = chart.data.series;
+                    options.xaxis = {categories: chart.data.labels, tickAmount: chart.data.labels.length > 31 ? 15 : undefined};
+                    options.yaxis = {labels: {formatter: format}};
+                    if (chart.type === "area") options.stroke = {curve: "straight", width: 2};
+                }
+
+                new ApexCharts(element, options).render();
+            });
+        })();
+    </script>
+}

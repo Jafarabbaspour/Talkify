@@ -1,0 +1,3 @@
+@model string
+@* class is left out when null; the url is either a fixed path or a server-generated file name *@
+<img class="@(ViewData["CssClass"] as string)" src="@Model" width="@ViewData["Size"]" height="@ViewData["Size"]" alt="">

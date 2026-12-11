@@ -1,5 +1,18 @@
 ﻿@using System.Security.Claims
+@inject TalkifySite.Application.Services.Interfaces.IRecordingService Recordings
+@inject TalkifySite.Application.Services.Interfaces.INotificationService Notes
 @{
+    var userId = int.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!);
+    var usage = await Recordings.GetUsageAsync(userId);
+    var (unread, latest) = await Notes.GetBellAsync(userId);
+    (string, string, string)[] NavItems =
+    [
+        ("Home", "داشبورد", "i-home"), ("Meetings", "جلسه‌ها", "i-cam"), ("Rooms", "اتاق‌ها", "i-door"), ("Webinars", "وبینارها", "i-megaphone"),
+        ("Recordings", "ضبط‌ها", "i-record"), ("Contacts", "مخاطبان", "i-users"), ("Messages", "پیام‌ها", "i-chat"), ("Notifications", "اعلان‌ها", "i-bell"),
+        ("Subscription", "اشتراک و سفارش‌ها", "i-card"), ("Wallet", "کیف پول", "i-wallet"),
+        ("Tickets", "پشتیبانی", "i-life"), ("Profile", "پروفایل", "i-user"),
+        ("Password", "رمز عبور", "i-lock"), ("Settings", "تنظیمات", "i-gear")
+    ];
     var name = string.IsNullOrWhiteSpace(User.Identity?.Name) ? User.FindFirstValue(ClaimTypes.MobilePhone) : User.Identity!.Name;
 }
 <!doctype html>
@@ -12,8 +25,11 @@
     @await Component.InvokeAsync("SiteFavIcon")
     <link rel="stylesheet" href="~/talkify/css/bootstrap.rtl.min.css" asp-append-version="true">
     <link rel="stylesheet" href="~/talkify/css/theme.css" asp-append-version="true">
+    <link rel="stylesheet" href="~/talkify/css/app-palette.css" asp-append-version="true">
     <link rel="stylesheet" href="~/talkify/panel/css/panel.css" asp-append-version="true">
     <link rel="stylesheet" href="~/Common/lib/toster/Toastr.min.css">
+    <link rel="stylesheet" href="~/Common/lib/sweetalert2/dist/sweetalert2.min.css">
+    <link rel="stylesheet" href="~/talkify/css/notify.css" asp-append-version="true">
     <script src="~/talkify/js/theme.js" asp-append-version="true"></script>
 </head>
 <body class="l-panel">
@@ -22,32 +38,46 @@
 <div class="app-shell">
     <aside class="side offcanvas-lg offcanvas-start" id="side" tabindex="-1" aria-label="منوی پنل">
         <div class="side-top"><a class="brand" asp-area="" asp-controller="Home" asp-action="Index"><svg aria-hidden="true"><use href="#logo"/></svg><span dir="ltr">Talkify</span></a><button class="btn btn-icon d-lg-none" type="button" data-bs-dismiss="offcanvas" data-bs-target="#side" aria-label="بستن منو"><svg class="ico" aria-hidden="true"><use href="#i-x"/></svg></button></div>
-        <ul class="side-nav"><li><a class="side-link active" asp-area="Userpanel" asp-controller="Home" asp-action="Index" aria-current="page" title="داشبورد"><svg class="ico" aria-hidden="true"><use href="#i-home"/></svg><span>داشبورد</span></a></li><li><a class="side-link" aria-disabled="true" title="جلسه‌ها (به‌زودی)"><svg class="ico" aria-hidden="true"><use href="#i-cam"/></svg><span>جلسه‌ها</span></a></li><li><a class="side-link" aria-disabled="true" title="اتاق‌ها (به‌زودی)"><svg class="ico" aria-hidden="true"><use href="#i-door"/></svg><span>اتاق‌ها</span></a></li><li><a class="side-link" aria-disabled="true" title="وبینارها (به‌زودی)"><svg class="ico" aria-hidden="true"><use href="#i-megaphone"/></svg><span>وبینارها</span></a></li><li><a class="side-link" aria-disabled="true" title="ضبط‌ها (به‌زودی)"><svg class="ico" aria-hidden="true"><use href="#i-record"/></svg><span>ضبط‌ها</span></a></li><li><a class="side-link" aria-disabled="true" title="مخاطبان (به‌زودی)"><svg class="ico" aria-hidden="true"><use href="#i-users"/></svg><span>مخاطبان</span></a></li><li><a class="side-link" aria-disabled="true" title="پیام‌ها (به‌زودی)"><svg class="ico" aria-hidden="true"><use href="#i-chat"/></svg><span>پیام‌ها</span></a></li><li><a class="side-link" aria-disabled="true" title="اعلان‌ها (به‌زودی)"><svg class="ico" aria-hidden="true"><use href="#i-bell"/></svg><span>اعلان‌ها</span></a></li><li><a class="side-link" aria-disabled="true" title="اشتراک (به‌زودی)"><svg class="ico" aria-hidden="true"><use href="#i-card"/></svg><span>اشتراک</span></a></li><li><a class="side-link" aria-disabled="true" title="کیف پول (به‌زودی)"><svg class="ico" aria-hidden="true"><use href="#i-wallet"/></svg><span>کیف پول</span></a></li><li><a class="side-link" aria-disabled="true" title="پشتیبانی (به‌زودی)"><svg class="ico" aria-hidden="true"><use href="#i-life"/></svg><span>پشتیبانی</span></a></li><li><a class="side-link" aria-disabled="true" title="پروفایل (به‌زودی)"><svg class="ico" aria-hidden="true"><use href="#i-user"/></svg><span>پروفایل</span></a></li><li><a class="side-link" aria-disabled="true" title="رمز عبور (به‌زودی)"><svg class="ico" aria-hidden="true"><use href="#i-lock"/></svg><span>رمز عبور</span></a></li><li><a class="side-link" aria-disabled="true" title="تنظیمات (به‌زودی)"><svg class="ico" aria-hidden="true"><use href="#i-gear"/></svg><span>تنظیمات</span></a></li></ul>
-        <div class="side-plan"><strong>طرح حرفه‌ای</strong><span><bdi>۶</bdi> از <bdi>۲۰</bdi> گیگابایت ضبط</span><div class="progress" role="progressbar" aria-label="فضای ضبط" aria-valuenow="30" aria-valuemin="0" aria-valuemax="100"><div class="progress-bar" style="width:30%"></div></div></div>
+        <ul class="side-nav">
+            @foreach (var (ctl, text, icon) in NavItems)
+            {
+                var on = ViewContext.RouteData.Values["controller"]?.ToString() == ctl;
+                <li><a class="side-link @(on ? "active" : "")" asp-area="Userpanel" asp-controller="@ctl" asp-action="Index" title="@text" aria-current="@(on ? "page" : null)"><svg class="ico" aria-hidden="true"><use href="#@icon"/></svg><span>@text</span></a></li>
+            }
+        </ul>
+        <div class="side-plan"><strong>طرح @usage.PlanName</strong>
+            @if (usage.QuotaMb > 0)
+            {
+                <span><bdi>@(usage.UsedBytes / (1 << 20))</bdi> از <bdi>@usage.QuotaMb</bdi> مگابایت ضبط</span>
+                <div class="progress" role="progressbar" aria-label="فضای ضبط" aria-valuenow="@usage.Percent" aria-valuemin="0" aria-valuemax="100"><div class="progress-bar" style="width:@usage.Percent%"></div></div>
+            }
+            else { <span>ضبط جلسه در این طرح نیست.</span><a class="btn btn-primary btn-sm mt-2" asp-area="Userpanel" asp-controller="Subscription" asp-action="Plans">مشاهده طرح‌ها</a> }
+        </div>
     </aside>
     <div class="app-main">
         <header class="topbar">
       <button class="btn btn-icon d-lg-none" type="button" data-bs-toggle="offcanvas" data-bs-target="#side" aria-controls="side" aria-label="باز کردن منو"><svg class="ico" aria-hidden="true"><use href="#i-menu"/></svg></button>
       <button class="btn btn-icon d-none d-lg-inline-flex" type="button" data-side-toggle aria-label="جمع یا باز کردن منو"><svg class="ico" aria-hidden="true"><use href="#i-menu"/></svg></button>
-      <span class="demo-note">نسخه نمایشی</span>
       <div class="ms-auto d-flex align-items-center gap-2">
         <button class="btn btn-outline-secondary btn-icon" type="button" data-theme-toggle aria-label="تغییر حالت روشن و تیره"><svg class="ico" aria-hidden="true"><use href="#i-moon"/></svg></button>
         <div class="dropdown">
-          <button class="btn btn-outline-secondary btn-icon has-dot" type="button" data-bs-toggle="dropdown" aria-expanded="false" aria-label="اعلان‌ها (۲ خوانده‌نشده)"><svg class="ico" aria-hidden="true"><use href="#i-bell"/></svg></button>
+          <button class="btn btn-outline-secondary btn-icon@(unread > 0 ? " has-dot" : "")" type="button" data-bs-toggle="dropdown" aria-expanded="false" aria-label="اعلان‌ها (@unread خوانده‌نشده)"><svg class="ico" aria-hidden="true"><use href="#i-bell"/></svg></button>
           <div class="dropdown-menu dropdown-menu-end notes">
             <h2 class="dropdown-header">اعلان‌ها</h2>
-            <a class="dropdown-item" aria-disabled="true" title="به‌زودی"><strong>علی شما را دعوت کرد</strong><small>بازبینی طراحی · <bdi>۱۰</bdi> دقیقه پیش</small></a>
-            <a class="dropdown-item" aria-disabled="true" title="به‌زودی"><strong>یادآوری جلسه</strong><small>جلسه هفتگی تیم تا <bdi>۱</bdi> ساعت دیگر</small></a>
-            <a class="dropdown-item text-center" aria-disabled="true" title="به‌زودی">دیدن همه</a>
+            @foreach (var n in latest)
+            {
+              <a class="dropdown-item" asp-area="Userpanel" asp-controller="Notifications" asp-action="Go" asp-route-id="@n.Id" asp-route-to="@n.Link"><strong>@n.Title</strong>@if (!string.IsNullOrWhiteSpace(n.Body)) { <small>@n.Body</small> }</a>
+            }
+            @if (latest.Count == 0) { <span class="dropdown-item-text text-secondary">اعلانی نیست.</span> }
+            <a class="dropdown-item text-center" asp-area="Userpanel" asp-controller="Notifications" asp-action="Index">دیدن همه</a>
           </div>
         </div>
         <div class="dropdown">
-          <button class="user-btn" type="button" data-bs-toggle="dropdown" aria-expanded="false"><img src="/talkify/images/person-1.svg#face" width="40" height="40" alt=""><span class="d-none d-sm-inline">@name</span></button>
+          <button class="user-btn" type="button" data-bs-toggle="dropdown" aria-expanded="false">@await Component.InvokeAsync("UserpanelAvatar", new { size = 40 })<span class="d-none d-sm-inline">@name</span></button>
           <ul class="dropdown-menu dropdown-menu-end">
-            <li><a class="dropdown-item" aria-disabled="true" title="به‌زودی">ویرایش پروفایل</a></li>
-            <li><a class="dropdown-item" aria-disabled="true" title="به‌زودی">رمز عبور</a></li>
-            <li><a class="dropdown-item" aria-disabled="true" title="به‌زودی">تنظیمات</a></li>
-            <li><a class="dropdown-item" aria-disabled="true" title="به‌زودی">اشتراک و صورتحساب</a></li>
+            <li><a class="dropdown-item" asp-area="Userpanel" asp-controller="Profile" asp-action="Index">ویرایش پروفایل</a></li>
+            <li><a class="dropdown-item" asp-area="Userpanel" asp-controller="Password" asp-action="Index">رمز عبور</a></li>
+            <li><a class="dropdown-item" asp-area="Userpanel" asp-controller="Settings" asp-action="Index">تنظیمات</a></li>
             <li><hr class="dropdown-divider"></li>
             <li><a class="dropdown-item" asp-area="" asp-controller="Account" asp-action="Logout">خروج</a></li>
           </ul>
@@ -60,6 +90,7 @@
     </div>
 </div>
 <partial name="_Scripts"/>
+@await RenderSectionAsync("Scripts", required: false)
 <script src="~/talkify/panel/js/panel.js" asp-append-version="true"></script>
 </body>
 </html>

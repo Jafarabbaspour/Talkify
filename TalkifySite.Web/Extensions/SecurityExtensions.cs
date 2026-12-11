@@ -11,6 +11,8 @@ internal static class SecurityExtensions
     internal const string OtpVerify = "otp-verify";
     internal const string OtpSend = "otp-send";
     internal const string Subscribe = "subscribe";
+    internal const string MeetingJoin = "meeting-join";
+    internal const string Payment = "payment";
 
     private static readonly Dictionary<string, (int Permits, int Seconds)> Policies = new()
     {
@@ -19,7 +21,11 @@ internal static class SecurityExtensions
         [OtpVerify] = (15, 600),
         // every request here sends a paid SMS
         [OtpSend] = (5, 600),
-        [Subscribe] = (5, 600)
+        [Subscribe] = (5, 600),
+        // the meeting password can be tried here
+        [MeetingJoin] = (20, 600),
+        // opening a bank page: a few a minute is plenty for a person
+        [Payment] = (20, 600)
     };
 
     internal static IServiceCollection AddApplicationRateLimiting(this IServiceCollection services) =>

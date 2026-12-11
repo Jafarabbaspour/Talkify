@@ -69,6 +69,10 @@ public class TicketMessageService(ITicketMessageRepository ticketMessageReposito
         if (model.SenderId < 1 || model.TicketId < 1)
             return Result.Failure(ErrorMessages.BadRequestError);
 
+        // a user answers only their own ticket
+        if (!await ticketRepository.AnyAsync(x => x.Id == model.TicketId && x.UserId == model.SenderId && !x.IsDeleted))
+            return Result.Failure(ErrorMessages.NotFoundError);
+
         if (await ticketRepository.AnyAsync(x => x.Id == model.TicketId && x.TicketStatus == TicketStatus.Closed))
             return Result.Failure(ErrorMessages.TicketIsClosed);
 
@@ -94,7 +98,9 @@ public class TicketMessageService(ITicketMessageRepository ticketMessageReposito
 
         await ticketRepository.ExecuteUpdateAsync(
             x => x.Id == model.TicketId,
-            x => x.SetProperty(c => c.TicketStatus, TicketStatus.InProgress));
+            x => x
+                .SetProperty(c => c.TicketStatus, TicketStatus.InProgress)
+                .SetProperty(c => c.ReadBySupporter, false));
 
         #endregion
 

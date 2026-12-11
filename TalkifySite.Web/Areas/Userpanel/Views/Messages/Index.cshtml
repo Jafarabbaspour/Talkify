@@ -1,0 +1,60 @@
+@using TalkifySite.Application.Extensions
+@model TalkifySite.Domain.ViewModels.Meeting.ChatThreadViewModel?
+@{
+    ViewData["Title"] = "پیام‌ها";
+    var list = (List<TalkifySite.Domain.ViewModels.Meeting.ConversationItemViewModel>)ViewBag.Conversations;
+}
+<div class="page-head"><div><h1>پیام‌ها</h1><p>گفتگو با مخاطبانی که در تاکیفای عضو هستند. برای شروع، از صفحه «مخاطبان» روی دکمه پیام بزنید.</p></div></div>
+<div class="row g-3">
+    <div class="col-lg-4"><section class="tk-card h-100"><div class="card-head"><h2>گفتگوها</h2></div>
+        <ul class="rows">
+        @foreach (var c in list)
+        {
+            <li><div class="grow"><a asp-action="Index" asp-route-with="@c.OtherUserId"><strong>@c.Name</strong></a><small>@c.LastText</small></div>
+                @if (c.Unread > 0) { <span class="tk-badge is-success">@c.Unread</span> }</li>
+        }
+        @if (list.Count == 0) { <li class="text-secondary">هنوز گفتگویی ندارید.</li> }
+        </ul></section></div>
+    <div class="col-lg-8"><section class="tk-card h-100">
+    @if (Model is null) { <p class="text-secondary m-0">یک گفتگو را انتخاب کنید.</p> }
+    else
+    {
+        <div class="card-head"><h2>@Model.OtherName</h2></div>
+        <div id="chat" class="chat-log" role="log" aria-live="polite" data-with="@Model.OtherUserId" data-last="@(Model.Messages.Count == 0 ? 0 : Model.Messages.Max(m => m.Id))" style="max-height:50vh;overflow:auto">
+            @foreach (var m in Model.Messages) { <div class="msg @(m.Mine ? "mine" : "")" data-id="@m.Id"><p class="mb-0">@m.Text</p><small class="text-secondary"><bdi>@m.At.ToShamsiDateTime()</bdi></small></div> }
+        </div>
+        <form id="chat-form" class="d-flex gap-2 mt-3" autocomplete="off">@Html.AntiForgeryToken()
+            <label class="visually-hidden" for="chat-text">پیام</label>
+            <input class="form-control" id="chat-text" maxlength="1000" placeholder="پیام خود را بنویسید" required>
+            <button class="btn btn-primary" type="submit">ارسال</button>
+        </form>
+    }
+    </section></div>
+</div>
+@section Scripts {
+<script>
+(() => {
+  const box = document.getElementById('chat'); if (!box) return;
+  const other = box.dataset.with, token = document.querySelector('input[name="__RequestVerificationToken"]')?.value
+      ?? document.querySelector('meta[name="csrf"]')?.content;
+  let last = +box.dataset.last;
+  const add = m => {
+    if (box.querySelector(`[data-id="${m.id}"]`)) return;
+    const d = document.createElement('div'); d.className = 'msg' + (m.mine ? ' mine' : ''); d.dataset.id = m.id;
+    const p = document.createElement('p'); p.className = 'mb-0'; p.textContent = m.text; d.append(p);   // textContent: never HTML
+    box.append(d); box.scrollTop = box.scrollHeight; last = Math.max(last, m.id);
+  };
+  box.scrollTop = box.scrollHeight;
+  setInterval(async () => {
+    if (document.hidden) return;
+    const r = await fetch(`/Userpanel/Messages/Poll?with=${other}&after=${last}`); if (r.ok) (await r.json()).forEach(add);
+  }, 5000);
+  document.getElementById('chat-form').addEventListener('submit', async e => {
+    e.preventDefault(); const i = document.getElementById('chat-text'); const text = i.value.trim(); if (!text) return;
+    const body = new URLSearchParams({ with: other, text });
+    const r = await fetch('/Userpanel/Messages/Send', { method: 'POST', headers: { 'RequestVerificationToken': token ?? '' }, body });
+    if (r.ok) { add(await r.json()); i.value = ''; }
+  });
+})();
+</script>
+}

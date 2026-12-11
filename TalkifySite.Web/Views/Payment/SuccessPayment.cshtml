@@ -1,0 +1,21 @@
+﻿@using TalkifySite.Application.Extensions
+@model TalkifySite.Domain.ViewModels.PaymentRequest.SuccessPaymentViewModel
+@{
+    ViewData["Title"] = "پرداخت موفق";
+    // the bank sends the payer back with a cross-site request that may carry no login cookie, so this page must render for a guest too
+    Layout = User.Identity?.IsAuthenticated == true
+        ? "~/Areas/Userpanel/Views/Shared/_UserpanelLayout.cshtml"
+        : "~/Views/Shared/_Layout.cshtml";
+}
+<div class="page-head"><div><h1>پرداخت موفق</h1><p>پرداخت شما انجام شد.</p></div></div>
+<div class="tk-card text-center py-5">
+    <span class="tk-icon mb-3"><svg class="ico" aria-hidden="true"><use href="#i-check"/></svg></span>
+    <h2 class="h4 text-success">پرداخت با موفقیت انجام شد</h2>
+    <dl class="row justify-content-center mt-4 mb-4 text-start" style="max-width:26rem;margin-inline:auto">
+        <dt class="col-6">مبلغ</dt><dd class="col-6">@Model.Price تومان</dd>
+        @if (!string.IsNullOrEmpty(Model.GatewayRefId)) { <dt class="col-6">شماره مرجع بانک</dt><dd class="col-6"><bdi>@Model.GatewayRefId</bdi></dd> }
+        @if (!string.IsNullOrEmpty(Model.CardPan)) { <dt class="col-6">کارت پرداخت‌کننده</dt><dd class="col-6"><bdi>@Model.CardPan</bdi></dd> }
+        @if (!string.IsNullOrEmpty(Model.PaymentRefId)) { <dt class="col-6">کد پیگیری</dt><dd class="col-6"><bdi>@Model.PaymentRefId</bdi></dd> }
+    </dl>
+    <a class="btn btn-primary" href="/Userpanel/Subscription">بازگشت به اشتراک من</a>
+</div>

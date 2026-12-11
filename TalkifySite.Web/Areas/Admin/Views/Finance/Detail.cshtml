@@ -1,0 +1,58 @@
+﻿@using TalkifySite.Domain.ViewModels.Finance
+@using TalkifySite.Web.Areas.Admin.Controllers
+@model FinanceDetailViewModel
+
+@{
+    ViewData["Title"] = Model.Title;
+}
+
+@section Breadcrumb{
+    <breadcrumb page-title="@ViewData["Title"]"></breadcrumb>
+}
+
+<div class="card">
+    <div class="card-body p-3">
+        <dl class="row mb-0">
+            @foreach (var (label, value) in Model.Fields)
+            {
+                <dt class="col-sm-3 col-lg-2">@label</dt>
+                <dd class="col-sm-9 col-lg-4 text-break">@FinanceController.Text(value)</dd>
+            }
+        </dl>
+        <div class="d-flex flex-wrap gap-2 mt-3 d-print-none">
+            @foreach (var link in Model.Links)
+            {
+                <a class="btn btn-outline-primary" asp-area="Admin" asp-controller="@link.Controller"
+                   asp-action="@link.Action" asp-route-id="@link.Id">
+                    @(link.Controller == "Order" ? "مشاهده سفارش" : link.Action == "Payment" ? "مشاهده پرداخت" : "مشاهده تراکنش کیف پول")
+                </a>
+            }
+            <button type="button" class="btn btn-outline-secondary" onclick="window.print()">
+                <i class="fa-solid fa-print me-1" aria-hidden="true"></i>چاپ
+            </button>
+            <a class="btn btn-light" asp-area="Admin" asp-controller="Finance" asp-action="Index">بازگشت به گزارش‌ها</a>
+        </div>
+    </div>
+</div>
+
+@foreach (var section in Model.Sections)
+{
+    <partial name="_Table" model="section"/>
+}
+
+@foreach (var (title, text) in Model.RawData)
+{
+    <details class="card card-body p-3">
+        <summary>@title</summary>
+        <pre class="mt-2 mb-0 text-wrap text-break" dir="ltr">@text</pre>
+    </details>
+}
+
+@section Styles{
+    <style>
+        @@media print {
+            .side-mini-panel, .topbar, header, .preloader, .offcanvas { display: none !important; }
+            .page-wrapper, .body-wrapper { margin: 0 !important; padding: 0 !important; }
+        }
+    </style>
+}

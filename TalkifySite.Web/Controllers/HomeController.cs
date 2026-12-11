@@ -1,4 +1,4 @@
-using Microsoft.AspNetCore.Mvc;
+﻿using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.RateLimiting;
 using TalkifySite.Application.Services.Interfaces;
 using TalkifySite.Domain.ViewModels.Client.ContactUs;
@@ -14,13 +14,25 @@ public class HomeController(
     IContactFormService contactFormService,
     ISettingService siteSettingService,
     IContactInformationService contactInformationService,
-    ISubscribeService subscribeService
+    ISubscribeService subscribeService,
+    IFeatureService featureService,
+    ITargetAudienceService targetAudienceService
 ) : BaseController
 {
     public IActionResult Index()
     {
         return View();
     }
+
+    #region Features and use cases
+
+    [Route("features")]
+    public async Task<IActionResult> Features() => View(await featureService.GetAllForSiteAsync());
+
+    [Route("use-cases")]
+    public async Task<IActionResult> UseCases() => View(await targetAudienceService.GetAllForSiteAsync());
+
+    #endregion
 
     #region About
 

@@ -293,13 +293,15 @@ public class UserService(
         return user.MapToAuthenticateUserViewModel();
     }
 
-    public async Task<Result> SendOtpCodeSmsAsync(string message, string mobile)
+    public async Task<Result> SendOtpCodeSmsAsync(string message, string mobile, string? code = null)
     {
         Result smsSendResult;
         byte retryCount = 0;
         do
         {
-            smsSendResult = await smsService.SendSmsAsync(mobile, message);
+            smsSendResult = code is null
+                ? await smsService.SendSmsAsync(mobile, message)
+                : await smsService.SendOtpAsync(mobile, code, message);
             retryCount++;
         } while (smsSendResult.IsFailure && retryCount <= 5);
 
@@ -394,7 +396,7 @@ public class UserService(
             await userRepository.SaveChangesAsync();
 
             var sendResult = await SendOtpCodeSmsAsync(
-                string.Format(SmsMessages.ConfirmationCode, user.ActiveCode), user.Mobile);
+                string.Format(SmsMessages.ConfirmationCode, user.ActiveCode), user.Mobile, user.ActiveCode);
             if (sendResult.IsFailure)
             {
                 user.ActiveCodeExpireTime = DateTime.Now;
@@ -480,18 +482,104 @@ public class UserService(
 
     public async Task<Result> ChangePasswordAsync(ClientChangePasswordViewModel model)
     {
-        if (model.UserId < 1)
+        // the code is checked: without it this would set anyone's password
+        var result = await SetPasswordWithCodeAsync(model.UserId, new ClientSetPasswordWithCodeViewModel
+        {
+            Code = model.Code,
+            NewPassword = model.NewPassword,
+            ConfirmNewPassword = model.ConfirmNewPassword
+        });
+
+        return result.IsSuccess
+            ? Result.Success(SuccessMessages.ChangePasswordSuccess)
+            : Result.Failure(result.Message ?? ErrorMessages.SomethingWentWrong);
+    }
+
+    public async Task<bool> HasPasswordAsync(int userId) =>
+        userId > 0 && await userRepository.AnyAsync(x => x.Id == userId && !x.IsDeleted && x.Password != null && x.Password != "");
+
+    public async Task<Result<AuthenticateUserViewModel>> ChangePasswordAsync(int userId, ClientChangeCurrentPasswordViewModel model)
+    {
+        if (userId < 1 || model is null)
+            return Result.Failure<AuthenticateUserViewModel>(ErrorMessages.BadRequestError);
+
+        var user = await userRepository.FirstOrDefaultAsync(x => x.Id == userId && !x.IsDeleted);
+        if (user is null)
+            return Result.Failure<AuthenticateUserViewModel>(ErrorMessages.UserNotFoundError);
+
+        // no password yet: only the SMS code path may set one
+        if (string.IsNullOrEmpty(user.Password))
+            return Result.Failure<AuthenticateUserViewModel>("هنوز رمزی ندارید؛ از بخش «تعیین رمز» با کد پیامکی رمز بسازید.");
+
+        // the current password can be guessed here too, so it counts against a limit of its own
+        using (var permit = PasswordTries.AttemptAcquire($"change:{user.Id}"))
+        {
+            if (!permit.IsAcquired)
+                return Result.Failure<AuthenticateUserViewModel>(ErrorMessages.TooManyPasswordTriesError);
+        }
+
+        if (string.IsNullOrEmpty(model.CurrentPassword) || !model.CurrentPassword.VerifyPassword(user.Password))
+            return Result.Failure<AuthenticateUserViewModel>("رمز فعلی درست نیست.");
+
+        return await StoreNewPasswordAsync(user, model.NewPassword, model.ConfirmNewPassword);
+    }
+
+    public async Task<Result<AuthenticateUserViewModel>> SetPasswordWithCodeAsync(int userId, ClientSetPasswordWithCodeViewModel model)
+    {
+        if (userId < 1 || model is null || string.IsNullOrWhiteSpace(model.Code))
+            return Result.Failure<AuthenticateUserViewModel>(ErrorMessages.BadRequestError);
+
+        // check the new password before the code, so a weak password does not use up the code
+        var strength = CheckNewPassword(model.NewPassword, model.ConfirmNewPassword);
+        if (strength.IsFailure)
+            return Result.Failure<AuthenticateUserViewModel>(strength.Message!);
+
+        var normalizedCode = NormalizeDigits(model.Code.Trim());
+        if (!Regex.IsMatch(normalizedCode, @"^[0-9]{6}$"))
+            return Result.Failure<AuthenticateUserViewModel>(ErrorMessages.InvalidConfirmationCode);
+
+        var user = await userRepository.FirstOrDefaultAsync(x => x.Id == userId && !x.IsDeleted);
+        if (user is null)
+            return Result.Failure<AuthenticateUserViewModel>(ErrorMessages.UserNotFoundError);
+
+        var used = await UseCodeAsync(user, normalizedCode);
+        if (used.IsFailure)
+            return Result.Failure<AuthenticateUserViewModel>(used.Message!);
+
+        return await StoreNewPasswordAsync(user, model.NewPassword, model.ConfirmNewPassword);
+    }
+
+    public async Task<Result<AuthenticateUserViewModel>> GetAuthenticateUserAsync(int userId)
+    {
+        var user = await userRepository.FirstOrDefaultAsync(x => x.Id == userId && !x.IsDeleted && x.IsActive);
+        return user is null
+            ? Result.Failure<AuthenticateUserViewModel>(ErrorMessages.UserNotFoundError)
+            : user.MapToAuthenticateUserViewModel();
+    }
+
+    /// <summary>The project's strength rule: at least 8 characters with upper- and lower-case letters.</summary>
+    private static Result CheckNewPassword(string? newPassword, string? confirmNewPassword)
+    {
+        if (string.IsNullOrEmpty(newPassword) || newPassword.Length > 128)
             return Result.Failure(ErrorMessages.BadRequestError);
 
-        var user = await userRepository.FirstOrDefaultAsync(x => x.Id == model.UserId && !x.IsDeleted);
+        if (newPassword != confirmNewPassword)
+            return Result.Failure(ErrorMessages.PasswordCompareError);
 
-        if (user is null)
-            return Result.Failure(ErrorMessages.NotFoundError);
+        return newPassword.PasswordIsValid();
+    }
 
-        user.Password = model.NewPassword.HashPassword();
+    private async Task<Result<AuthenticateUserViewModel>> StoreNewPasswordAsync(User user, string newPassword, string confirmNewPassword)
+    {
+        var strength = CheckNewPassword(newPassword, confirmNewPassword);
+        if (strength.IsFailure)
+            return Result.Failure<AuthenticateUserViewModel>(strength.Message!);
+
+        user.Password = newPassword.HashPassword();
         await UpdateUserPasswordAsync(user);
 
-        return Result.Success(SuccessMessages.ChangePasswordSuccess);
+        // the session stamp includes the hash: other devices are signed out, this one gets a new sign-in
+        return Result.Success(user.MapToAuthenticateUserViewModel(), SuccessMessages.ChangePasswordSuccess);
     }
 
     public async Task<Result<string>> UpdateAvatar(ClientUpdateUserAvatarViewModel model)
@@ -559,10 +647,12 @@ public class UserService(
 
         user.ActiveCode = randomCode;
         user.ActiveCodeExpireTime = DateTime.Now.AddMinutes(1.5);
+        // a new code gets its own tries
+        user.ActiveCodeAttempts = 0;
         userRepository.Update(user);
         await userRepository.SaveChangesAsync();
 
-        return (await SendOtpCodeSmsAsync(string.Format(SmsMessages.ConfirmationCodeForPassword,user.ActiveCode), user.Mobile)).IsSuccess
+        return (await SendOtpCodeSmsAsync(string.Format(SmsMessages.ConfirmationCodeForPassword,user.ActiveCode), user.Mobile, user.ActiveCode)).IsSuccess
             ? Result.Success(user.MapToClientOtpCodeForPasswordViewModel(), SuccessMessages.OtpSentSuccessfullyDone)
             : Result.Failure<ClientOtpCodeForPasswordViewModel>(ErrorMessages.SmsDidNotSendError);
     }

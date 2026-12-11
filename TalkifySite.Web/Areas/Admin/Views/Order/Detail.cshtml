@@ -1,0 +1,63 @@
+@using TalkifySite.Application.Extensions
+@model TalkifySite.Domain.ViewModels.Order.OrderDetailViewModel
+
+@{
+    ViewData["Title"] = $"سفارش {Model.TrackingCode}";
+}
+
+@section Breadcrumb{
+    <breadcrumb page-title="@ViewData["Title"]">
+        <breadcrumb-item last-active-item="true">@ViewData["Title"]</breadcrumb-item>
+    </breadcrumb>
+}
+
+<div class="card">
+    <div class="card-body">
+        <dl class="row mb-0">
+            <dt class="col-sm-3 col-lg-2">کد پیگیری</dt><dd class="col-sm-9 col-lg-4">@Model.TrackingCode</dd>
+            <dt class="col-sm-3 col-lg-2">تاریخ ثبت</dt><dd class="col-sm-9 col-lg-4">@Model.CreatedDate.ToShamsiDateTime()</dd>
+            <dt class="col-sm-3 col-lg-2">خریدار</dt>
+            <dd class="col-sm-9 col-lg-4">@Model.UserName <span dir="ltr">(@Model.UserMobile)</span></dd>
+            <dt class="col-sm-3 col-lg-2">طرح</dt><dd class="col-sm-9 col-lg-4">@Model.PlanTitle، @Model.LengthTitle</dd>
+            <dt class="col-sm-3 col-lg-2">شروع اشتراک</dt><dd class="col-sm-9 col-lg-4">@Model.StartDate.ToShamsiDateTime()</dd>
+            <dt class="col-sm-3 col-lg-2">پایان اشتراک</dt>
+            <dd class="col-sm-9 col-lg-4">@(Model.ExpireDate?.ToShamsiDateTime() ?? "بدون محدودیت زمانی")</dd>
+            <dt class="col-sm-3 col-lg-2">قیمت طرح</dt><dd class="col-sm-9 col-lg-4">@Model.PlanPrice.ToToman()</dd>
+            <dt class="col-sm-3 col-lg-2">تخفیف</dt>
+            <dd class="col-sm-9 col-lg-4">@Model.DiscountAmount.ToToman()@(Model.DiscountCodeTitle is null ? "" : $" ({Model.DiscountCodeTitle})")</dd>
+            <dt class="col-sm-3 col-lg-2">مبلغ پرداختی</dt><dd class="col-sm-9 col-lg-4 fw-semibold">@Model.FinalAmount.ToToman()</dd>
+        </dl>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-body">
+        <h2 class="card-title mb-3">تراکنش‌های این سفارش</h2>
+        @if (Model.Payments.Count == 0)
+        {
+            <p class="text-muted mb-0">این سفارش رایگان بوده و تراکنشی ندارد.</p>
+        }
+        else
+        {
+            <div class="table-responsive border rounded-1">
+                <table class="table text-nowrap mb-0 align-middle">
+                    <thead><tr><th>تاریخ</th><th>کد پیگیری</th><th>نوع</th><th>وضعیت</th><th>مبلغ</th><th>توضیح</th></tr></thead>
+                    <tbody>
+                    @foreach (var p in Model.Payments)
+                    {
+                        <tr>
+                            <td>@p.Date.ToShamsiDateTime()</td>
+                            <td>@p.TrackingCode</td>
+                            <td>@p.Type.GetEnumName()</td>
+                            <td>@p.Status.GetEnumName()</td>
+                            <td>@p.Price.ToToman()</td>
+                            <td>@p.Description</td>
+                        </tr>
+                    }
+                    </tbody>
+                </table>
+            </div>
+        }
+        <a class="btn btn-light mt-3" asp-action="List">بازگشت به لیست</a>
+    </div>
+</div>

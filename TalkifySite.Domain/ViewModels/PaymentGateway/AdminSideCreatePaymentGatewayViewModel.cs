@@ -38,3 +38,15 @@ public class AdminSideCreatePaymentGatewayViewModel
     [Display(Name = "وضعیت")]
     public GatewayStatus GatewayStatus { get; set; }
 }
+
+public class PaymentGatewayInfoViewModel
+{
+    public string Title { get; set; }
+    public short Id { get; set; }
+
+    [Display(Name = "نوع")]
+    public PaymentGatewayType GatewayType { get; set; }
+    
+    [Display(Name = "وضعیت")]
+    public GatewayStatus GatewayStatus { get; set; }
+}

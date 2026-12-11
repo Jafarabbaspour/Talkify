@@ -55,7 +55,15 @@
                         <li><svg class="ico" aria-hidden="true"><use href="#i-check"/></svg>@line</li>
                     }
                 </ul>
-                <a class="btn @(plan.IsRecommended ? "btn-primary" : "btn-outline-secondary") w-100 mt-auto" asp-area="" asp-controller="Account" asp-action="Register">انتخاب طرح</a>
+                @{ var buy = plan.IsFree ? null : Item(plan, PlanLength.OneMonth) ?? plan.PlanItems.FirstOrDefault(); }
+                @if (buy is not null)
+                {
+                    <a class="btn @(plan.IsRecommended ? "btn-primary" : "btn-outline-secondary") w-100 mt-auto" asp-area="Userpanel" asp-controller="Subscription" asp-action="Checkout" asp-route-id="@buy.Id">انتخاب طرح</a>
+                }
+                else
+                {
+                    <a class="btn @(plan.IsRecommended ? "btn-primary" : "btn-outline-secondary") w-100 mt-auto" asp-area="" asp-controller="Account" asp-action="Register">انتخاب طرح</a>
+                }
             </article>
         </div>
     }

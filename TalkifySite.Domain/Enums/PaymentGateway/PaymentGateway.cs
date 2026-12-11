@@ -22,7 +22,11 @@ public enum PaymentGatewayType : byte
     [Display(Name = "اسنپ پی")]
     SnappPay,
     [Display(Name = "دیجی پی")]
-    DigiPay
+    DigiPay,
+
+    // new values go at the end: the number is stored in the database
+    [Display(Name = "زیبال")]
+    Zibal
 }
 
 public enum GatewayStatus
@@ -30,5 +34,7 @@ public enum GatewayStatus
     [Display(Name = "پیش فرض")]
     Default,
     [Display(Name = "سایر")]
-    Other
+    Other,
+    [Display(Name = "پشتیبان")]
+    Backup
 }

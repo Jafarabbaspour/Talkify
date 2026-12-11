@@ -1,0 +1,40 @@
+@{
+    Layout = "_MeetingLayout";
+    ViewData["Title"] = "اتاق انتظار";
+    string code = ViewBag.Code;
+}
+<partial name="_StageBar"/>
+<main id="main" class="ended">
+    <img class="wait-face" src="/talkify/images/person-1.svg#face" width="120" height="120" alt="">
+    <h1 id="wait-title">میزبان به‌زودی شما را می‌پذیرد</h1>
+    <p id="wait-note">در اتاق انتظار هستید. این صفحه خودکار ادامه می‌یابد.</p>
+    <span class="spinner-border text-primary mb-3" role="status" id="wait-spin"><span class="visually-hidden">در حال انتظار</span></span>
+    <div class="d-flex flex-wrap justify-content-center gap-2"><a class="btn btn-outline-secondary" asp-action="Lobby" asp-route-code="@code">انصراف</a></div>
+</main>
+@section Scripts {
+    <script>
+        (() => {
+            const base = '/m/@code';
+            const say = (title, note) => {
+                document.getElementById('wait-title').textContent = title;
+                document.getElementById('wait-note').textContent = note;
+                document.getElementById('wait-spin').remove();
+            };
+            const tick = async () => {
+                try {
+                    const r = await fetch(base + '/state', { headers: { Accept: 'application/json' } });
+                    if (r.status === 401) return location.href = base;
+                    const s = await r.json();
+                    if (s.state === 'admitted') return location.href = base + '/room';
+                    if (s.state === 'ended') return location.href = base + '/ended';
+                    if (s.state === 'denied') return say('ورود شما پذیرفته نشد', 'میزبان درخواست شما را رد کرد.');
+                    document.getElementById('wait-note').textContent = s.live
+                        ? 'در اتاق انتظار هستید. میزبان به‌زودی شما را می‌پذیرد.'
+                        : 'میزبان هنوز جلسه را شروع نکرده است. این صفحه خودکار ادامه می‌یابد.';
+                } catch { /* offline for a moment: try again */ }
+                setTimeout(tick, 2500);
+            };
+            tick();
+        })();
+    </script>
+}

@@ -18,5 +18,15 @@ public static class ShortLinkGenerators
 
             return first + new string(rest);
         }
-    
+
+        /// <summary>Tracking code of an order or wallet transaction: a letter, then 7 letters or digits.</summary>
+        public static string GenerateBuyPlanTrackingCode()
+        {
+            return string.Create(8, 0, (span, _) =>
+            {
+                span[0] = Letters[Random.Shared.Next(Letters.Length)];
+                for (var i = 1; i < span.Length; i++)
+                    span[i] = AlphaNumeric[Random.Shared.Next(AlphaNumeric.Length)];
+            });
+        }
 }

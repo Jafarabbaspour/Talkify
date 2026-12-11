@@ -11,6 +11,9 @@ public record ApiResponse<TResult>
 
     public string Message { get; set; } = "";
 
+    public static ApiResponse<TResult> FailResponse(TResult result, string message = ErrorMessages.OperationFailedError) => new()
+        { IsSuccess = false, Result = result, StatusCode = HttpStatusCode.InternalServerError, Message = message };
+
     public static ApiResponse<TResult> FailResponse(string message) => new()
         { IsSuccess = false, StatusCode = HttpStatusCode.InternalServerError, Message = message };
 

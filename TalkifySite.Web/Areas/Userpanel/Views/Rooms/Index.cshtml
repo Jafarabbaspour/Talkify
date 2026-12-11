@@ -1,0 +1,39 @@
+@using TalkifySite.Application.Extensions
+@using TalkifySite.Domain.ViewModels.Meeting
+@model List<RoomListItemViewModel>
+@{
+    ViewData["Title"] = "اتاق‌ها";
+    var host = $"{Context.Request.Scheme}://{Context.Request.Host}";
+}
+<div class="page-head"><div><h1>اتاق‌ها</h1><p>اتاق‌های همیشگی با لینک ثابت.</p></div>
+    <div class="d-flex flex-wrap gap-2"><a class="btn btn-primary" asp-action="Edit"><svg class="ico" aria-hidden="true"><use href="#i-plus"/></svg>اتاق تازه</a></div></div>
+<div data-filter>
+    <div class="toolbar">
+        <div class="chips" role="group" aria-label="وضعیت اتاق"><button type="button" data-cat-set="" aria-pressed="true">همه</button><button type="button" data-cat-set="open" aria-pressed="false">باز</button><button type="button" data-cat-set="closed" aria-pressed="false">بسته</button></div>
+        <label class="find"><svg class="ico" aria-hidden="true"><use href="#i-search"/></svg><span class="visually-hidden">جستجوی اتاق</span><input type="search" placeholder="جستجوی اتاق"></label>
+    </div>
+    <div class="row g-3">
+    @foreach (var r in Model)
+    {
+        <div class="col-md-6" data-item data-cat="@(r.IsOpen ? "open" : "closed")">
+            <article class="tk-card h-100">
+                <div class="card-head"><h2>@r.Name</h2><span class="tk-badge @(r.IsOpen ? "is-success" : "")">@(r.IsOpen ? "باز" : "بسته")</span></div>
+                @if (!string.IsNullOrWhiteSpace(r.Description)) { <p class="text-secondary">@r.Description</p> }
+                <p class="mono" dir="ltr">@host/r/@r.Slug</p>
+                <dl class="facts">
+                    <div><dt>دسترسی</dt><dd>@r.Access.GetEnumName()</dd></div>
+                    <div><dt>ظرفیت</dt><dd>@r.Capacity نفر</dd></div>
+                    <div><dt>آخرین فعالیت</dt><dd>@(r.LastActivity is { } d ? d.ToShamsiDateTime() : "—")</dd></div>
+                </dl>
+                <div class="d-flex flex-wrap gap-2">
+                    <a class="btn btn-primary" href="/r/@r.Slug">ورود به اتاق</a>
+                    <button type="button" class="btn btn-outline-secondary btn-icon" title="کپی لینک" aria-label="کپی لینک @r.Name" data-copy="@host/r/@r.Slug"><svg class="ico" aria-hidden="true"><use href="#i-copy"/></svg></button>
+                    <a class="btn btn-outline-secondary btn-icon" title="ویرایش" aria-label="ویرایش @r.Name" asp-action="Edit" asp-route-id="@r.Id"><svg class="ico" aria-hidden="true"><use href="#i-gear"/></svg></a>
+                    <form method="post" asp-action="Delete" asp-route-id="@r.Id" onsubmit="return confirm('«@r.Name» حذف شود؟')"><button class="btn btn-outline-secondary btn-icon" type="submit" title="حذف" aria-label="حذف @r.Name"><svg class="ico" aria-hidden="true"><use href="#i-trash"/></svg></button></form>
+                </div>
+            </article>
+        </div>
+    }
+    </div>
+    @if (Model.Count == 0) { <p class="text-center text-secondary py-5">هنوز اتاقی نساخته‌اید.</p> }
+</div>

@@ -1,0 +1,64 @@
+@using TalkifySite.Domain.Enums.User
+@using TalkifySite.Domain.ViewModels.Client.UserPreference
+@model ClientSettingsViewModel
+@{
+    ViewData["Title"] = "تنظیمات";
+    var tab = (string)ViewBag.ActiveTab;
+    var timeZones = UserPreferenceOptions.TimeZones
+        .Select(x => new SelectListItem(x.Title, x.Id, x.Id == Model.General.TimeZone)).ToList();
+}
+<div class="page-head"><div><h1>تنظیمات</h1><p>اعلان‌ها و پیش‌فرض‌های جلسه.</p></div>
+    <div class="d-flex flex-wrap gap-2">
+        <a class="btn btn-outline-secondary" asp-controller="Profile" asp-action="Index"><svg class="ico" aria-hidden="true"><use href="#i-user"/></svg>پروفایل</a>
+        <a class="btn btn-outline-secondary" asp-controller="Password" asp-action="Index"><svg class="ico" aria-hidden="true"><use href="#i-lock"/></svg>رمز و امنیت</a>
+    </div></div>
+<div class="tk-card">
+    <ul class="nav nav-pills gap-1 mb-4" role="tablist">
+        <li role="presentation"><button class="nav-link @(tab == "prefs" ? "active" : "")" id="tab-prefs" type="button" role="tab" data-bs-toggle="pill" data-bs-target="#pane-prefs" aria-controls="pane-prefs" aria-selected="@(tab == "prefs" ? "true" : "false")">ترجیحات</button></li>
+        <li role="presentation"><button class="nav-link @(tab == "meeting" ? "active" : "")" id="tab-meeting" type="button" role="tab" data-bs-toggle="pill" data-bs-target="#pane-meeting" aria-controls="pane-meeting" aria-selected="@(tab == "meeting" ? "true" : "false")">تنظیمات جلسه</button></li>
+    </ul>
+    <div class="tab-content">
+        <div class="tab-pane fade @(tab == "prefs" ? "show active" : "")" id="pane-prefs" role="tabpanel" aria-labelledby="tab-prefs" tabindex="0">
+            <form method="post" asp-action="General" class="row g-3">
+                <div class="col-md-6">
+                    <label class="form-label" for="g-lang">زبان</label>
+                    <select class="form-select" id="g-lang" disabled aria-describedby="g-lang-help"><option>فارسی</option></select>
+                    <div class="form-text" id="g-lang-help">فعلاً فقط فارسی.</div>
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label" for="g-theme">پوسته</label>
+                    <select class="form-select" id="g-theme" data-theme-select aria-describedby="g-theme-help"><option value="">مطابق دستگاه</option><option value="light">روشن</option><option value="dark">تیره</option></select>
+                    <div class="form-text" id="g-theme-help">همان لحظه اعمال و روی همین دستگاه نگه داشته می‌شود.</div>
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label" for="g-tz">منطقه زمانی</label>
+                    <select class="form-select" id="g-tz" name="General.TimeZone" asp-items="timeZones" required></select>
+                </div>
+                <fieldset class="col-12"><legend class="h6">اعلان‌ها</legend><div class="row g-2">
+                    <div class="col-md-6"><div class="form-check form-switch"><input class="form-check-input" type="checkbox" role="switch" asp-for="General.NotifyInviteEmail" id="n-mail"><label class="form-check-label" for="n-mail">ایمیل دعوت</label></div></div>
+                    <div class="col-md-6"><div class="form-check form-switch"><input class="form-check-input" type="checkbox" role="switch" asp-for="General.NotifyMeetingReminder" id="n-remind"><label class="form-check-label" for="n-remind">یادآوری پیش از جلسه</label></div></div>
+                    <div class="col-md-6"><div class="form-check form-switch"><input class="form-check-input" type="checkbox" role="switch" asp-for="General.NotifyNewMessage" id="n-msg"><label class="form-check-label" for="n-msg">پیام تازه</label></div></div>
+                    <div class="col-md-6"><div class="form-check form-switch"><input class="form-check-input" type="checkbox" role="switch" asp-for="General.NotifyProductNews" id="n-news"><label class="form-check-label" for="n-news">خبرهای محصول</label></div></div>
+                </div></fieldset>
+                <div class="col-12 d-flex flex-wrap gap-2"><button class="btn btn-primary" type="submit">ذخیره ترجیحات</button></div>
+            </form>
+        </div>
+        <div class="tab-pane fade @(tab == "meeting" ? "show active" : "")" id="pane-meeting" role="tabpanel" aria-labelledby="tab-meeting" tabindex="0">
+            <form method="post" asp-action="Meeting" class="row g-3">
+                <div class="col-md-6"><div class="form-check form-switch"><input class="form-check-input" type="checkbox" role="switch" asp-for="Meeting.JoinWithMicOn" id="d-mic-on"><label class="form-check-label" for="d-mic-on">ورود با میکروفون روشن</label></div></div>
+                <div class="col-md-6"><div class="form-check form-switch"><input class="form-check-input" type="checkbox" role="switch" asp-for="Meeting.JoinWithCameraOn" id="d-cam-on"><label class="form-check-label" for="d-cam-on">ورود با دوربین روشن</label></div></div>
+                <div class="col-md-6">
+                    <label class="form-label" for="d-perm">اشتراک صفحه</label>
+                    <select class="form-select" id="d-perm" asp-for="Meeting.ScreenShare" asp-items="Html.GetEnumSelectList<ScreenSharePolicy>()"></select>
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label" for="d-rec">ضبط</label>
+                    <select class="form-select" id="d-rec" asp-for="Meeting.Recording" asp-items="Html.GetEnumSelectList<RecordingMode>()"></select>
+                </div>
+                <div class="col-md-6"><div class="form-check form-switch"><input class="form-check-input" type="checkbox" role="switch" asp-for="Meeting.WaitingRoom" id="d-wait"><label class="form-check-label" for="d-wait">اتاق انتظار</label></div></div>
+                <div class="col-md-6"><div class="form-check form-switch"><input class="form-check-input" type="checkbox" role="switch" asp-for="Meeting.AllowChat" id="d-chat"><label class="form-check-label" for="d-chat">اجازه پیام در جلسه</label></div></div>
+                <div class="col-12 d-flex flex-wrap gap-2"><button class="btn btn-primary" type="submit">ذخیره</button></div>
+            </form>
+        </div>
+    </div>
+</div>

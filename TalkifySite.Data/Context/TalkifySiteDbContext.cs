@@ -22,7 +22,9 @@ using TalkifySite.Domain.Models.Subscribe;
 using TalkifySite.Domain.Models.TargetAudience;
 using TalkifySite.Domain.Models.Ticket;
 using TalkifySite.Domain.Models.User;
-using TalkifySite.Domain.Models.Wallets;
+using TalkifySite.Domain.Models.Wallet;
+using TalkifySite.Domain.Models.Order;
+using TalkifySite.Domain.Models.PaymentRequest;
 
 namespace TalkifySite.Data.Context
 {
@@ -34,6 +36,14 @@ namespace TalkifySite.Data.Context
         public DbSet<About> About { get; set; }
         public DbSet<AboutSummary> AboutSummaries { get; set; }
         public DbSet<WhyUs> WhyUs { get; set; }
+        public DbSet<Feature> Features { get; set; }
+        public DbSet<TalkifySite.Domain.Models.Meeting.Meeting> Meetings { get; set; }
+        public DbSet<TalkifySite.Domain.Models.Meeting.MeetingParticipant> MeetingParticipants { get; set; }
+        public DbSet<TalkifySite.Domain.Models.Plan.UserPlan> UserPlans { get; set; }
+        public DbSet<TalkifySite.Domain.Models.Meeting.MeetingRecording> MeetingRecordings { get; set; }
+        public DbSet<TalkifySite.Domain.Models.Meeting.Room> Rooms { get; set; }
+        public DbSet<TalkifySite.Domain.Models.Meeting.Webinar> Webinars { get; set; }
+        public DbSet<TalkifySite.Domain.Models.Meeting.WebinarRegistration> WebinarRegistrations { get; set; }
         public DbSet<Blog> Blogs { get; set; }
         public DbSet<BlogComment> BlogComments { get; set; }
         public DbSet<BlogLike> BlogLikes { get; set; }
@@ -63,11 +73,20 @@ namespace TalkifySite.Data.Context
         public DbSet<TicketMessage> TicketMessages { get; set; }
         public DbSet<TicketPriority> TicketPriorities { get; set; }
         public DbSet<User> Users { get; set; }
+        public DbSet<UserPreference> UserPreferences { get; set; }
         public DbSet<DiscountUserMapping> DiscountUserMappings { get; set; }
         public DbSet<DiscountPlanMapping> DiscountPlanMappings { get; set; }
         public DbSet<DiscountPlanItemMapping> DiscountPlanItemMappings { get; set; }
         public DbSet<PaymentGateway> PaymentGateway { get; set; }
         public DbSet<Wallet> Wallets { get; set; }
+        public DbSet<WalletTransaction> WalletTransactions { get; set; }
+        public DbSet<WalletTransactionAudit> WalletTransactionAudits { get; set; }
+        public DbSet<PaymentRequest> PaymentRequests { get; set; }
+        public DbSet<Order> Orders { get; set; }
+        public DbSet<TalkifySite.Domain.Models.Meeting.Contact> Contacts { get; set; }
+        public DbSet<TalkifySite.Domain.Models.Meeting.Notification> Notifications { get; set; }
+        public DbSet<TalkifySite.Domain.Models.Meeting.Conversation> Conversations { get; set; }
+        public DbSet<TalkifySite.Domain.Models.Meeting.ConversationMessage> ConversationMessages { get; set; }
         public DbSet<ElectronicSymbol> ElectronicSymbols { get; set; }
         public DbSet<Reportage> Reportage { get; set; }
        

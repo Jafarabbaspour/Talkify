@@ -1,0 +1,17 @@
+@{
+    Layout = "_MeetingLayout";
+    ViewData["Title"] = "پایان جلسه";
+    string code = ViewBag.Code;
+    bool loggedIn = ViewBag.LoggedIn;
+}
+<partial name="_StageBar"/>
+<main id="main" class="ended">
+    <span class="big-icon"><svg class="ico" aria-hidden="true"><use href="#i-check"/></svg></span>
+    <h1>جلسه به پایان رسید</h1>
+    <p class="text-secondary">از اینکه در تاکیفای گفتگو کردید سپاسگزاریم.</p>
+    <div class="d-flex flex-wrap justify-content-center gap-2">
+        @if (loggedIn) { <a class="btn btn-primary" asp-area="Userpanel" asp-controller="Home" asp-action="Index">بازگشت به داشبورد</a> }
+        else { <a class="btn btn-primary" asp-area="" asp-controller="Home" asp-action="Index">صفحه اصلی تاکیفای</a> }
+        <a class="btn btn-outline-secondary" asp-action="Lobby" asp-route-code="@code">ورود دوباره</a>
+    </div>
+</main>

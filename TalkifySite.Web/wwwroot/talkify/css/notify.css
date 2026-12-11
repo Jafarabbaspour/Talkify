@@ -1,0 +1,66 @@
+/* Toastr and SweetAlert2 in the page's own palette: they read the same --tk-* tokens as the page,
+   so the site shows Emerald and the user panel shows Navy (app-palette.css), light and dark. */
+
+/* ---------- Toastr ---------- */
+#toast-container { font-family: inherit; }
+#toast-container > div {
+  opacity: 1;
+  border-radius: var(--tk-radius-sm, 10px);
+  box-shadow: var(--tk-shadow, 0 12px 32px rgb(0 0 0 / .15));
+  color: var(--tk-on-primary, #fff);
+  padding-block: 14px;
+  font-size: var(--tk-text-sm, .875rem);
+  line-height: 1.8;
+}
+#toast-container > div:hover { box-shadow: var(--tk-shadow, 0 12px 32px rgb(0 0 0 / .2)); opacity: .97; }
+#toast-container > .toast-success { background-color: var(--tk-primary); }
+#toast-container > .toast-error   { background-color: var(--tk-danger); }
+#toast-container > .toast-warning { background-color: var(--tk-warning); color: #fff; }
+#toast-container > .toast-info    { background-color: var(--tk-primary-hover, var(--tk-primary)); }
+[data-bs-theme="dark"] #toast-container > .toast-warning { color: #1a1300; }
+.toast-title { font-weight: 700; font-size: 1rem; }
+.toast-message { color: inherit; }
+.toast-message a, .toast-message label { color: inherit; text-decoration: underline; }
+.toast-progress { background-color: rgb(255 255 255 / .55); height: 3px; }
+.toast-close-button { color: inherit; opacity: .8; text-shadow: none; }
+.toast-close-button:hover, .toast-close-button:focus { color: inherit; opacity: 1; }
+#toast-container > div:focus-visible, .toast-close-button:focus-visible { outline: 3px solid #fff; outline-offset: -4px; }
+
+/* ---------- SweetAlert2 ---------- */
+.swal2-container { font-family: inherit; }
+.swal2-popup {
+  font-family: inherit;
+  background: var(--tk-surface, #fff);
+  color: var(--tk-text);
+  border: 1px solid var(--tk-border);
+  border-radius: var(--tk-radius-lg, 24px);
+  box-shadow: var(--tk-shadow);
+}
+.swal2-title { color: var(--tk-text); font-family: inherit; font-weight: 700; font-size: 1.35rem; }
+.swal2-html-container { color: var(--tk-muted); font-size: var(--tk-text-sm, .95rem); line-height: 1.9; }
+.swal2-styled { font-family: inherit; border-radius: var(--tk-radius-sm, 10px) !important; min-height: 44px; padding-inline: 1.4rem; font-weight: 600; box-shadow: none !important; }
+.swal2-styled.swal2-confirm { background: var(--tk-primary) !important; color: var(--tk-on-primary, #fff) !important; }
+.swal2-styled.swal2-confirm:hover { background: var(--tk-primary-hover) !important; }
+.swal2-styled.swal2-deny { background: var(--tk-danger) !important; color: #fff !important; }
+.swal2-styled.swal2-cancel { background: transparent !important; color: var(--tk-text) !important; border: 1px solid var(--tk-border) !important; }
+.swal2-styled.swal2-cancel:hover { background: var(--tk-tint, rgb(0 0 0 / .05)) !important; }
+.swal2-styled:focus-visible { outline: 3px solid var(--tk-primary); outline-offset: 2px; }
+.swal2-input, .swal2-textarea, .swal2-select {
+  background: var(--tk-surface, #fff); color: var(--tk-text); border: 1px solid var(--tk-border); border-radius: var(--tk-radius-sm, 10px); box-shadow: none; font-family: inherit;
+}
+.swal2-input:focus, .swal2-textarea:focus, .swal2-select:focus { border-color: var(--tk-primary); box-shadow: 0 0 0 3px var(--tk-tint, rgb(0 0 0 / .1)); }
+.swal2-validation-message { background: var(--tk-tint, rgb(0 0 0 / .05)); color: var(--tk-danger); }
+.swal2-timer-progress-bar { background: var(--tk-primary); }
+
+.swal2-icon.swal2-success { color: var(--tk-success); border-color: var(--tk-success); }
+.swal2-icon.swal2-success [class^="swal2-success-line"] { background-color: var(--tk-success); }
+.swal2-icon.swal2-success .swal2-success-ring { border-color: color-mix(in srgb, var(--tk-success) 30%, transparent); }
+.swal2-icon.swal2-error { color: var(--tk-danger); border-color: var(--tk-danger); }
+.swal2-icon.swal2-error [class^="swal2-x-mark-line"] { background-color: var(--tk-danger); }
+.swal2-icon.swal2-warning { color: var(--tk-warning); border-color: color-mix(in srgb, var(--tk-warning) 55%, transparent); }
+.swal2-icon.swal2-info, .swal2-icon.swal2-question { color: var(--tk-primary); border-color: color-mix(in srgb, var(--tk-primary) 55%, transparent); }
+.swal2-toast { background: var(--tk-surface, #fff); color: var(--tk-text); border: 1px solid var(--tk-border); }
+
+@media (prefers-reduced-motion: reduce) {
+  .swal2-popup, .swal2-icon, .swal2-icon * { animation-duration: .01ms !important; transition-duration: .01ms !important; }
+}

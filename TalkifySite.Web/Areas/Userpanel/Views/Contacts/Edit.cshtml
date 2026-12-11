@@ -1,0 +1,17 @@
+@using TalkifySite.Application.Extensions
+@using TalkifySite.Domain.Enums.Meeting
+@model TalkifySite.Domain.ViewModels.Meeting.ContactFormViewModel
+@{ ViewData["Title"] = Model.Id == 0 ? "مخاطب تازه" : "ویرایش مخاطب"; }
+<div class="page-head"><div><h1>@ViewData["Title"]</h1><p>اگر موبایل مخاطب در تاکیفای ثبت‌نام کرده باشد، می‌توانید به او پیام بدهید و دعوت درون‌برنامه‌ای بفرستید.</p></div></div>
+<form class="tk-card" method="post" asp-action="Edit" novalidate>
+    <input type="hidden" asp-for="Id">
+    <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+    <div class="row g-3">
+        <div class="col-md-6"><label class="form-label" asp-for="Name">نام</label><input class="form-control" asp-for="Name" maxlength="100" required><span class="text-danger" asp-validation-for="Name"></span></div>
+        <div class="col-md-6"><label class="form-label" asp-for="Group">گروه</label>
+            <select class="form-select" asp-for="Group">@foreach (var g in Enum.GetValues<ContactGroup>()) { <option value="@g" selected="@(g == Model.Group)">@g.GetEnumName()</option> }</select></div>
+        <div class="col-md-6"><label class="form-label" asp-for="Email">ایمیل</label><input class="form-control" asp-for="Email" type="email" dir="ltr" maxlength="200"><span class="text-danger" asp-validation-for="Email"></span></div>
+        <div class="col-md-6"><label class="form-label" asp-for="Mobile">موبایل</label><input class="form-control" asp-for="Mobile" inputmode="numeric" dir="ltr" placeholder="09123456789"><span class="text-danger" asp-validation-for="Mobile"></span></div>
+        <div class="col-12 d-flex flex-wrap gap-2"><button class="btn btn-primary" type="submit">ذخیره</button><a class="btn btn-outline-secondary" asp-action="Index">انصراف</a></div>
+    </div>
+</form>

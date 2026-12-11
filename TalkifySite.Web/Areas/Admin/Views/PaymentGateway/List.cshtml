@@ -16,6 +16,8 @@
     </breadcrumb>
 }
 
+@Html.AntiForgeryToken()
+
 <div class="row">
     <div class="col-12">
         <div class="card">
@@ -101,7 +103,7 @@
                                     <h6 class="fs-4 fw-semibold mb-0">درگاه</h6>
                                 </th>
                                 <th>
-                                    <h6 class="fs-4 fw-semibold mb-0">درگاه پیش فرض می باشد </h6>
+                                    <h6 class="fs-4 fw-semibold mb-0">وضعیت</h6>
                                 </th>
                                 <th>
                                     <h6 class="fs-4 fw-semibold mb-0">عملیات</h6>
@@ -129,13 +131,41 @@
                                     <td>
                                         <p class="mb-0 fw-normal fs-4">@item.GatewayType.GetEnumName()</p>
                                     </td>
-                                    <td class="@(item.IsDefault ? "text-success" : "text-danger")">
-                                        <p class="mb-0 fw-normal fs-4">
-                                            <i class="fa-regular @(item.IsDefault ? "fa-check" : "fa-x")" style="width: 22px; height: 22px;"></i>
-                                        </p>
+                                    <td>
+                                        @if (item.IsDefault)
+                                        {
+                                            <span class="badge bg-success">پیش فرض</span>
+                                        }
+                                        else if (item.IsBackup)
+                                        {
+                                            <span class="badge bg-info">پشتیبان</span>
+                                        }
                                     </td>
                                    
                                     <td>
+                                        @if (!item.IsDeleted)
+                                        {
+                                            <button type="button"
+                                                    invoke-permission="@PermissionName.UpdatePaymentGateway"
+                                                    class="btn btn-link p-0 @(item.IsDefault ? "text-success" : "text-muted")"
+                                                    onclick="SetGatewayStatus(this, '@Url.Action("MarkAsDefault", "PaymentGateway", new { area = "Admin", id = item.Id })')"
+                                                    title="انتخاب به عنوان درگاه پیش فرض"
+                                                    aria-label="انتخاب به عنوان درگاه پیش فرض"
+                                                    aria-pressed="@(item.IsDefault ? "true" : "false")"
+                                                    disabled="@item.IsDefault">
+                                                <i class="@(item.IsDefault ? "fa-solid" : "fa-regular") fa-star" style="width: 22px; height: 22px;"></i>
+                                            </button>
+                                            <button type="button"
+                                                    invoke-permission="@PermissionName.UpdatePaymentGateway"
+                                                    class="btn btn-link p-0 mx-2 @(item.IsBackup ? "text-info" : "text-muted")"
+                                                    onclick="SetGatewayStatus(this, '@Url.Action("MarkAsBackup", "PaymentGateway", new { area = "Admin", id = item.Id })')"
+                                                    title="انتخاب به عنوان درگاه پشتیبان"
+                                                    aria-label="انتخاب به عنوان درگاه پشتیبان"
+                                                    aria-pressed="@(item.IsBackup ? "true" : "false")"
+                                                    disabled="@(item.IsDefault || item.IsBackup)">
+                                                <i class="@(item.IsBackup ? "fa-solid" : "fa-regular") fa-life-ring" style="width: 22px; height: 22px;"></i>
+                                            </button>
+                                        }
                                         <a invoke-permission="@PermissionName.UpdatePaymentGateway"
                                            asp-area="Admin"
                                            class="text-warning removeAfterDelete"
@@ -150,7 +180,7 @@
                                             <i class="fa-regular fa-pen-to-square" style="width: 22px; height: 22px;"></i>
                                         </a>
 
-                                        <a invoke-permission="@PermissionName.DeleteOrRecoverRole"
+                                        <a invoke-permission="@PermissionName.DeleteOrRecoverPaymentGateway"
                                            class="text-danger"
                                            onclick="ConfirmDelete(this, '@Url.Action("DeleteOrRecover", "PaymentGateway", new { area = "Admin", id = item.Id })')"
                                            title="حذف">

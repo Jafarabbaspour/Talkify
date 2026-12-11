@@ -219,6 +219,16 @@ public static class PermissionName
 
     #endregion
     
+    #region Feature
+
+    public const string FeatureManagement = "FeatureManagement";
+    public const string FeatureList = "FeatureList";
+    public const string CreateFeature = "CreateFeature";
+    public const string UpdateFeature = "UpdateFeature";
+    public const string DeleteOrRecoverFeature = "DeleteOrRecoverFeature";
+
+    #endregion
+
     #region Discount
 
     public const string DiscountManagement = "DiscountManagement";    
@@ -249,6 +259,18 @@ public static class PermissionName
 
     #endregion
     
+    #region Finance and orders
+
+    public const string FinancialReports = "FinancialReports";
+    public const string OrderManagement = "OrderManagement";
+    public const string OrderList = "OrderList";
+    public const string WalletManagement = "WalletManagement";
+    public const string WalletTransactionList = "WalletTransactionList";
+    public const string CreateWalletTransaction = "CreateWalletTransaction";
+    public const string ChangeWalletTransactionStatus = "ChangeWalletTransactionStatus";
+
+    #endregion
+
     #region Payment gateway
 
     public const string PaymentGatewayManagement = "PaymentGatewayManagement";    

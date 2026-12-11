@@ -4,6 +4,7 @@ using TalkifySite.Application.Services.Interfaces;
 using TalkifySite.Application.Statics;
 using TalkifySite.Domain.Contracts;
 using TalkifySite.Domain.Enums.Common;
+using TalkifySite.Domain.Enums.Wallet;
 using TalkifySite.Domain.Models.Discount;
 using TalkifySite.Domain.Shared;
 using TalkifySite.Domain.ViewModels.Discount;
@@ -15,7 +16,8 @@ public class DiscountService(
     IDiscountRepository discountRepository,
     IDiscountUserMappingsRepository discountUserMappingsRepository,
     IDiscountPlanMappingsRepository discountPlanMappingsRepository,
-    IDiscountPlanItemMappingsRepository discountPlanItemMappingsRepository) : IDiscountService
+    IDiscountPlanItemMappingsRepository discountPlanItemMappingsRepository,
+    IPlanItemRepository planItemRepository) : IDiscountService
 {
     public async Task<Result<AdminFilterDiscountViewModel>> FilterAsync(AdminFilterDiscountViewModel filter)
     {
@@ -175,7 +177,68 @@ public class DiscountService(
 
     public async Task<Result<List<DiscountViewModel>>> GetByCodeAndUserIdAsync(string code, int userId)
     {
-        throw new NotImplementedException();
+        var valid = await discountRepository.GetValidAsync(DateTime.Now);
+        var found = valid.Where(d => string.Equals(d.Code, code?.Trim(), StringComparison.OrdinalIgnoreCase)
+                                     && (d.DiscountUserMappings.Count == 0 || d.DiscountUserMappings.Any(m => m.UserId == userId)))
+            .Select(d => new DiscountViewModel { Id = d.Id, Title = d.Title, Code = d.Code, Percent = d.Percent, Amount = d.Amount })
+            .ToList();
+        return found.Count == 0 ? Result.Failure<List<DiscountViewModel>>(ErrorMessages.NotFoundError) : found;
+    }
+
+    public async Task<bool> TryConsumeUsageAsync(int discountId) => await discountRepository.TryConsumeUsageAsync(discountId);
+
+    public async Task<Result<DiscountCalculationViewModel>> CalculateAsync(int planItemId, int userId, string? discountCode)
+    {
+        var item = await planItemRepository.FirstOrDefaultAsync(x => x.Id == planItemId && !x.IsDeleted, null, default, "Plan");
+        if (item is null || item.Plan.IsFree || item.Price <= 0)
+            return Result.Failure<DiscountCalculationViewModel>(ErrorMessages.NotFoundError);
+
+        var price = (decimal)item.Price;
+        var result = new DiscountCalculationViewModel { PlanPrice = price };
+        var now = DateTime.Now;
+        var valid = await discountRepository.GetValidAsync(now);
+
+        // code-less discounts apply on their own; the best one wins
+        foreach (var d in valid.Where(d => string.IsNullOrWhiteSpace(d.Code) && AppliesTo(d, item, userId)))
+        {
+            var amount = ComputeAmount(d, price);
+            if (amount > result.DiscountAmount)
+                Apply(result, d, amount, DiscountType.PlanDiscount);
+        }
+
+        if (!string.IsNullOrWhiteSpace(discountCode))
+        {
+            var code = valid.FirstOrDefault(d => string.Equals(d.Code, discountCode.Trim(), StringComparison.OrdinalIgnoreCase));
+            if (code is null || !AppliesTo(code, item, userId))
+                return Result.Failure<DiscountCalculationViewModel>("کد تخفیف معتبر نیست یا برای این طرح و حساب قابل استفاده نیست.");
+
+            var amount = ComputeAmount(code, price);
+            if (amount > result.DiscountAmount)
+                Apply(result, code, amount, DiscountType.DiscountCode);
+        }
+
+        return result;
+    }
+
+    // empty mapping list = the discount is open to everyone / every plan
+    private static bool AppliesTo(Discount d, TalkifySite.Domain.Models.Plan.PlanItem item, int userId) =>
+        (d.DiscountUserMappings.Count == 0 || d.DiscountUserMappings.Any(m => m.UserId == userId)) &&
+        (d.DiscountPlanMappings.Count == 0 || d.DiscountPlanMappings.Any(m => m.PlanId == item.PlanId)) &&
+        (d.DiscountPlanItemMappings.Count == 0 || d.DiscountPlanItemMappings.Any(m => m.PlanItemId == item.Id));
+
+    // a fixed amount beats a percentage when both are set, and a discount never exceeds the price
+    private static decimal ComputeAmount(Discount d, decimal price)
+    {
+        var amount = d.Amount is > 0 ? (decimal)d.Amount.Value : d.Percent is > 0 ? Math.Round(price * d.Percent.Value / 100m, 0) : 0;
+        return Math.Min(amount, price);
+    }
+
+    private static void Apply(DiscountCalculationViewModel model, Discount d, decimal amount, DiscountType type)
+    {
+        model.DiscountAmount = amount;
+        model.DiscountId = d.Id;
+        model.DiscountTitle = d.Title;
+        model.DiscountType = type;
     }
 
     public async Task<string> GetUserIdsJoinByCommaAsync(int itemId)

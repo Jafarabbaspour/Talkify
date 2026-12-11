@@ -1,45 +1,30 @@
-﻿using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
-using TalkifySite.Domain.Models.Wallets;
-
+using TalkifySite.Domain.Models.Wallet;
 
 namespace TalkifySite.Data.Configurations.WalletConfigs;
 
-public class WalletConfig:IEntityTypeConfiguration<Wallet>
+public class WalletConfig : IEntityTypeConfiguration<Wallet>
 {
     public void Configure(EntityTypeBuilder<Wallet> builder)
     {
-        #region Key
-
         builder.HasKey(s => s.Id);
 
-        #endregion
+        builder.Property(s => s.Balance).HasPrecision(18, 2).IsRequired();
 
-        #region Validation
+        // one wallet per user
+        builder.HasIndex(s => s.UserId).IsUnique();
 
-        builder.Property(s => s.Description)
-            .IsRequired()
-            .HasMaxLength(600);
-        
-        builder.Property(s => s.RefId)
-            .HasMaxLength(400);
-        
-        builder.Property(s => s.IP)
-            .IsRequired()
-            .HasMaxLength(20);
-        builder.Property(s => s.OS)
-            .IsRequired()
-            .HasMaxLength(300);
+        builder.ToTable(t => t.HasCheckConstraint("CK_Wallet_Balance_NotNegative", "Balance >= 0"));
 
-        #endregion
+        builder.HasOne(s => s.User)
+            .WithOne()
+            .HasForeignKey<Wallet>(s => s.UserId)
+            .OnDelete(DeleteBehavior.Restrict);
 
-        #region Relations
-        
-        builder.HasOne(s => s.Gateway)  
-            .WithMany(s => s.WalletTransactions)
-            .HasForeignKey(s => s.GatewayId);
-
-        #endregion
-
+        builder.HasMany(s => s.Transactions)
+            .WithOne(s => s.Wallet)
+            .HasForeignKey(s => s.WalletId)
+            .OnDelete(DeleteBehavior.Restrict);
     }
 }

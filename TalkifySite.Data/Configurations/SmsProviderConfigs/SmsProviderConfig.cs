@@ -18,6 +18,9 @@ public class SmsProviderConfig : IEntityTypeConfiguration<SmsProvider>
 
         builder.Property(s => s.Title).HasMaxLength(200);
         builder.Property(s => s.ApiKey).HasMaxLength(500);
+        builder.Property(s => s.UserName).HasMaxLength(100);
+        builder.Property(s => s.SenderNumber).HasMaxLength(20);
+        builder.Property(s => s.OtpTemplate).HasMaxLength(100);
 
         #endregion
 

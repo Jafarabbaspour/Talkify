@@ -11,12 +11,14 @@ using TalkifySite.Domain.Models.Ticket;
 using TalkifySite.Domain.ViewModels.Client.Ticket;
 using TalkifySite.Domain.Shared;
 using TalkifySite.Domain.ViewModels.Admin.Ticket;
+using TalkifySite.Domain.ViewModels.Client.TicketPriority;
 
 namespace TalkifySite.Application.Services.Implementations;
 
 public class TicketService(
     ITicketRepository ticketRepository,
-    ITicketMessageRepository ticketMessageRepository) : ITicketService
+    ITicketMessageRepository ticketMessageRepository,
+    ITicketPriorityRepository ticketPriorityRepository) : ITicketService
 {
     #region Admin
 
@@ -257,7 +259,10 @@ public class TicketService(
     {
         #region Validations
 
-        if (model.Message.SenderId < 1)
+        if (model.Message is null || model.Message.SenderId < 1 || model.UserId < 1)
+            return Result.Failure<int>(ErrorMessages.BadRequestError);
+
+        if (!await ticketPriorityRepository.AnyAsync(x => x.Id == model.PriorityId && !x.IsDeleted))
             return Result.Failure<int>(ErrorMessages.BadRequestError);
 
         #endregion
@@ -344,6 +349,95 @@ public class TicketService(
         #endregion
         
         return ticket.MapToClientTicketViewModel();
+    }
+
+    public async Task<List<ClientTicketViewModel>> GetUserTicketsAsync(int userId)
+    {
+        if (userId < 1)
+            return [];
+
+        var tickets = await ticketRepository.GetAllAsync(x => new ClientTicketViewModel
+            {
+                Id = x.Id,
+                Title = x.Title,
+                TicketStatus = x.TicketStatus,
+                ReadByUser = x.ReadByUser,
+                ReadBySupporter = x.ReadBySupporter,
+                CreatedDate = x.CreatedDate,
+                LastActivityDate = x.TicketMessages.Max(m => (DateTime?)m.CreatedDate) ?? x.CreatedDate,
+                Priority = new ClientTicketPriorityViewModel { Id = x.PriorityId, Title = x.Priority.Title }
+            },
+            x => x.UserId == userId && !x.IsDeleted);
+
+        return tickets.OrderByDescending(x => x.CreatedDate).ToList();
+    }
+
+    public async Task<Result<ClientTicketViewModel>> GetByIdForUserPanelAsync(int id, int userId)
+    {
+        if (id < 1 || userId < 1)
+            return Result.Failure<ClientTicketViewModel>(ErrorMessages.BadRequestError);
+
+        // the owner is part of the lookup: someone else's ticket is simply not found
+        var ticket = await ticketRepository.FirstOrDefaultAsync(x => x.Id == id && x.UserId == userId && !x.IsDeleted, includes:
+        [
+            nameof(Ticket.TicketMessages),
+            $"{nameof(Ticket.TicketMessages)}.{nameof(TicketMessage.Sender)}",
+            nameof(Ticket.Priority),
+            nameof(Ticket.User)
+        ]);
+
+        if (ticket is null)
+            return Result.Failure<ClientTicketViewModel>(ErrorMessages.NotFoundError);
+
+        if (!ticket.ReadByUser)
+        {
+            ticket.ReadByUser = true;
+            ticketRepository.Update(ticket);
+            await ticketRepository.SaveChangesAsync();
+        }
+
+        await ticketMessageRepository.ExecuteUpdateAsync(
+            x => x.TicketId == ticket.Id && !x.ReadByUser,
+            x => x.SetProperty(c => c.ReadByUser, true));
+
+        var model = ticket.MapToClientTicketViewModel();
+        model.Messages = model.Messages?.OrderBy(x => x.CreatedDate).ThenBy(x => x.Id).ToList() ?? [];
+        model.LastActivityDate = model.Messages.Count > 0 ? model.Messages[^1].CreatedDate : model.CreatedDate;
+        return model;
+    }
+
+    public async Task<Result> ToggleCloseTicketForUserAsync(int id, int userId)
+    {
+        if (id < 1 || userId < 1)
+            return Result.Failure(ErrorMessages.BadRequestError);
+
+        var ticket = await ticketRepository.FirstOrDefaultAsync(x => x.Id == id && x.UserId == userId && !x.IsDeleted,
+            includes: nameof(Ticket.TicketMessages));
+
+        if (ticket is null)
+            return Result.Failure(ErrorMessages.NotFoundError);
+
+        string message;
+        if (ticket.TicketStatus is not TicketStatus.Closed)
+        {
+            ticket.TicketStatus = TicketStatus.Closed;
+            message = "تیکت بسته شد.";
+        }
+        else
+        {
+            // reopened: whoever wrote last decides who has to answer now
+            var lastMessage = ticket.TicketMessages.OrderBy(x => x.CreatedDate).ThenBy(x => x.Id).LastOrDefault();
+            ticket.TicketStatus = lastMessage is null || lastMessage.SenderId == userId
+                ? TicketStatus.InProgress
+                : TicketStatus.SupporterAnswered;
+            ticket.ReadBySupporter = false;
+            message = "تیکت دوباره باز شد.";
+        }
+
+        ticketRepository.Update(ticket);
+        await ticketRepository.SaveChangesAsync();
+
+        return Result.Success(message);
     }
 
     #endregion

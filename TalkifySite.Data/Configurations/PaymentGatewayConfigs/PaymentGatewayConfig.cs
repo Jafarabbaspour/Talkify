@@ -1,10 +1,10 @@
-﻿using Microsoft.EntityFrameworkCore;
+﻿using TalkifySite.Domain.Models.PaymentGateway;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
-using TalkifySite.Domain.Models.PaymentGateway;
 
 namespace TalkifySite.Data.Configurations.PaymentGatewayConfigs;
 
-public class PaymentGatewayConfig:IEntityTypeConfiguration<PaymentGateway>
+public class PaymentGatewayConfig : IEntityTypeConfiguration<PaymentGateway>
 {
     public void Configure(EntityTypeBuilder<PaymentGateway> builder)
     {
@@ -16,13 +16,33 @@ public class PaymentGatewayConfig:IEntityTypeConfiguration<PaymentGateway>
 
         #region Validation
 
-        builder.Property(s => s.Title).HasMaxLength(200);
-        builder.Property(s => s.MerchantId).HasMaxLength(100);
-        builder.Property(s => s.TerminalId).HasMaxLength(100);
-        builder.Property(s => s.AdditionalData).HasMaxLength(700);
-        builder.Property(s => s.Image).HasMaxLength(50);
+        builder.Property(s => s.Title)
+            .IsRequired()
+            .HasMaxLength(100);
+
+        builder.Property(s => s.MerchantId)
+            .IsRequired()
+            .HasMaxLength(300);
+
+        builder.Property(s => s.TerminalId)
+            .IsRequired()
+            .HasMaxLength(100);
+
+        builder.Property(s => s.AdditionalData)
+            .HasColumnType("nvarchar(max)");
+
+        builder.Property(s => s.Image)
+            .HasMaxLength(500);
 
         #endregion
 
+        #region Relations
+
+        builder.HasMany(s => s.PaymentRequests)
+            .WithOne(s => s.Gateway)
+            .HasForeignKey(s => s.GatewayId)
+            .OnDelete(DeleteBehavior.Restrict);
+
+        #endregion
     }
 }

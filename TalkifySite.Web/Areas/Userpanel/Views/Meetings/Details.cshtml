@@ -1,0 +1,32 @@
+@using TalkifySite.Application.Extensions
+@using TalkifySite.Domain.Enums.Meeting
+@model TalkifySite.Domain.ViewModels.Meeting.MeetingDetailsViewModel
+@{
+    ViewData["Title"] = Model.Title;
+    var (label, kind) = MeetingLabels.StatusOf(Model.Status);
+    var link = $"{Context.Request.Scheme}://{Context.Request.Host}/m/{Model.Code}";
+}
+<div class="page-head"><div>
+    <nav aria-label="مسیر صفحه"><ol class="breadcrumb mb-1"><li class="breadcrumb-item"><a asp-action="Index">جلسه‌ها</a></li><li class="breadcrumb-item active" aria-current="page">@Model.Title</li></ol></nav>
+    <h1>@Model.Title</h1><p>@Model.Description</p></div>
+    <div class="d-flex flex-wrap gap-2">
+        @if (Model.Status == MeetingStatus.Scheduled && Model.Type == MeetingType.Scheduled) { <a class="btn btn-outline-secondary" asp-action="Edit" asp-route-id="@Model.Id">ویرایش</a> }
+        @if (Model.Status is MeetingStatus.Scheduled or MeetingStatus.Live) { <a class="btn btn-primary" href="/m/@Model.Code"><svg class="ico" aria-hidden="true"><use href="#i-cam"/></svg>@(Model.Status == MeetingStatus.Live ? "ورود به جلسه" : "شروع جلسه")</a> }
+    </div></div>
+<div class="row g-3">
+    <div class="col-xl-7"><section class="tk-card h-100"><div class="card-head"><h2>مشخصات</h2></div>
+        <dl class="facts"><div><dt>زمان</dt><dd><bdi>@Model.StartAt.ToShamsiDateTime()</bdi></dd></div><div><dt>مدت</dt><dd>@Model.DurationMinutes دقیقه</dd></div>
+            <div><dt>ظرفیت</dt><dd>@Model.MaxParticipants نفر</dd></div><div><dt>وضعیت</dt><dd><span class="tk-badge @(kind == "" ? "" : "is-" + kind)">@label</span></dd></div>
+            <div><dt>رمز</dt><dd>@(Model.HasPassword ? "دارد" : "ندارد")</dd></div><div><dt>اتاق انتظار</dt><dd>@(Model.WaitingRoom ? "روشن" : "خاموش")</dd></div></dl>
+        <label class="form-label" for="url">لینک جلسه</label>
+        <div class="d-flex gap-2"><input class="form-control" id="url" dir="ltr" readonly value="@link"><button class="btn btn-outline-secondary btn-icon" type="button" data-copy="@link" aria-label="کپی لینک"><svg class="ico" aria-hidden="true"><use href="#i-copy"/></svg></button></div>
+    </section></div>
+    <div class="col-xl-5"><section class="tk-card h-100"><div class="card-head"><h2>حاضران</h2></div>
+        @if (Model.Participants.Count == 0) { <p class="text-secondary mb-0">هنوز کسی وارد نشده است.</p> }
+        else
+        {
+            <ul class="rows">@foreach (var p in Model.Participants)
+            { <li><span class="face blank" style="width:36px;height:36px" aria-hidden="true"><svg class="ico" aria-hidden="true"><use href="#i-users"/></svg></span><div class="grow"><strong>@p.Name</strong><small>@(p.IsHost ? "میزبان" : "مهمان")</small></div></li> }</ul>
+        }
+    </section></div>
+</div>

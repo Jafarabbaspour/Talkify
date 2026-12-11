@@ -1,4 +1,5 @@
 ﻿using System.Text.Encodings.Web;
+using TalkifySite.Ioc;
 using System.Text.Unicode;
 using TalkifySite.Application.Cache;
 using TalkifySite.Application.Statics;
@@ -146,6 +147,12 @@ internal static class HostingExtensions
         builder.Services.AddResumingFileResult();
 
         builder.Services.AddHttpClient();
+        builder.Services.Configure<TalkifySite.Application.Options.LiveKitOptions>(builder.Configuration.GetSection(TalkifySite.Application.Options.LiveKitOptions.Section));
+        builder.Services.AddPaymentResilience().AddPaymentStrategies();
+        builder.Services.Configure<TalkifySite.Application.Options.MeetingOptions>(builder.Configuration.GetSection(TalkifySite.Application.Options.MeetingOptions.Section));
+
+        builder.Services.Configure<TalkifySite.Application.Options.RecordingOptions>(o =>
+            o.Root = Path.Combine(builder.Environment.ContentRootPath, "App_Data", "recordings"));
 
         return builder.Build();
     }

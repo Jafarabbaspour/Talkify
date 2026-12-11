@@ -42,6 +42,22 @@
             </div>
             <div class="floating-labels col-6 mb-4">
                 <div class="form-group">
+                    <input type="number" min="0" asp-for="StorageMb" class="form-control">
+                    <span class="bar"></span>
+                    <label asp-for="StorageMb"></label>
+                    <span asp-validation-for="StorageMb"></span>
+                </div>
+            </div>
+            <div class="floating-labels col-6 mb-4">
+                <div class="form-group">
+                    <input type="number" min="0" asp-for="MaxMeetingMinutes" class="form-control">
+                    <span class="bar"></span>
+                    <label asp-for="MaxMeetingMinutes"></label>
+                    <span asp-validation-for="MaxMeetingMinutes"></span>
+                </div>
+            </div>
+            <div class="floating-labels col-6 mb-4">
+                <div class="form-group">
                     <input type="number" asp-for="Price" class="form-control">
                     <span class="bar"></span>
                     <label asp-for="Price"></label>

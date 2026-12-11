@@ -24,4 +24,14 @@ public interface IDiscountService
     Task<string> GetPlanItemsIdsJoinByCommaAsync(int itemId);
     Task<Result> SetPlanItemToDiscountAsync(SetPlanItemToDiscountViewModel model);
     Task<bool> CheckIfDiscountHasCode(int itemId);
+
+    /// <summary>
+    /// The one place that prices a plan item: the price comes from the database, the best code-less discount applies by itself,
+    /// and an entered code is checked against date, uses left, plan, plan item and user. The code and the automatic discount never
+    /// add up: the bigger one wins.
+    /// </summary>
+    Task<Result<DiscountCalculationViewModel>> CalculateAsync(int planItemId, int userId, string? discountCode);
+
+    /// <summary>Takes one use of a discount; false when none is left.</summary>
+    Task<bool> TryConsumeUsageAsync(int discountId);
 }

@@ -1,0 +1,55 @@
+@using TalkifySite.Application.Extensions
+@using TalkifySite.Domain.Enums.Meeting
+@model List<TalkifySite.Domain.ViewModels.Meeting.MeetingListItemViewModel>
+@{
+    ViewData["Title"] = "جلسه‌ها";
+    var host = $"{Context.Request.Scheme}://{Context.Request.Host}";
+    string Cat(MeetingStatus s) => s switch { MeetingStatus.Canceled => "cancel", MeetingStatus.Ended => "past", _ => "up" };
+}
+<div class="page-head"><div><h1>جلسه‌ها</h1><p>همه جلسه‌های شما در یک فهرست.</p></div>
+    <div class="d-flex flex-wrap gap-2">
+        <form method="post" asp-action="Instant"><button class="btn btn-outline-secondary" type="submit"><svg class="ico" aria-hidden="true"><use href="#i-cam"/></svg>جلسه فوری</button></form>
+        <a class="btn btn-primary" asp-action="New"><svg class="ico" aria-hidden="true"><use href="#i-plus"/></svg>زمان‌بندی جلسه</a>
+    </div></div>
+<div class="tk-card" data-filter data-per="8">
+    <div class="toolbar">
+        <div class="chips" role="group" aria-label="وضعیت جلسه">
+            <button type="button" data-cat-set="" aria-pressed="true">همه</button><button type="button" data-cat-set="up" aria-pressed="false">پیش رو</button>
+            <button type="button" data-cat-set="past" aria-pressed="false">گذشته</button><button type="button" data-cat-set="cancel" aria-pressed="false">لغوشده</button>
+        </div>
+        <label class="find"><svg class="ico" aria-hidden="true"><use href="#i-search"/></svg><span class="visually-hidden">جستجوی جلسه</span><input type="search" placeholder="جستجوی جلسه"></label>
+    </div>
+    <div class="table-responsive"><table class="table align-middle mb-0" aria-label="فهرست جلسه‌ها">
+        <thead><tr><th scope="col">عنوان و نوع</th><th scope="col">تاریخ و ساعت</th><th scope="col">مدت</th><th scope="col">نفرات</th><th scope="col">وضعیت</th><th scope="col">عملیات</th></tr></thead>
+        <tbody>
+        @foreach (var m in Model.OrderByDescending(x => x.StartAt))
+        {
+            var (label, kind) = MeetingLabels.StatusOf(m.Status);
+            <tr data-item data-cat="@Cat(m.Status)">
+                <th scope="row" class="fw-medium">@m.Title<small class="sub">@MeetingLabels.TypeOf(m.Type)</small></th>
+                <td><bdi>@m.StartAt.ToShamsiDateTime()</bdi></td>
+                <td>@m.DurationMinutes دقیقه</td>
+                <td>@m.ParticipantCount نفر</td>
+                <td><span class="tk-badge @(kind == "" ? "" : "is-" + kind)">@label</span></td>
+                <td><div class="d-flex flex-wrap gap-1 row-actions">
+                    <a class="btn btn-outline-secondary btn-icon" asp-action="Details" asp-route-id="@m.Id" title="جزئیات" aria-label="جزئیات @m.Title"><svg class="ico" aria-hidden="true"><use href="#i-eye"/></svg></a>
+                    @if (m.Status is MeetingStatus.Scheduled or MeetingStatus.Live)
+                    {
+                        <a class="btn btn-outline-secondary btn-icon" href="/m/@m.Code" title="ورود" aria-label="ورود به @m.Title"><svg class="ico" aria-hidden="true"><use href="#i-cam"/></svg></a>
+                        <button class="btn btn-outline-secondary btn-icon" type="button" data-copy="@host/m/@m.Code" title="کپی لینک دعوت" aria-label="کپی لینک دعوت @m.Title"><svg class="ico" aria-hidden="true"><use href="#i-copy"/></svg></button>
+                    }
+                    @if (m.Status == MeetingStatus.Scheduled)
+                    {
+                        <form method="post" asp-action="Cancel" asp-route-id="@m.Id" onsubmit="return confirm('این جلسه لغو شود؟')"><button class="btn btn-outline-secondary btn-icon" type="submit" title="لغو" aria-label="لغو @m.Title"><svg class="ico" aria-hidden="true"><use href="#i-x"/></svg></button></form>
+                    }
+                    @if (m.Status != MeetingStatus.Live)
+                    {
+                        <form method="post" asp-action="Delete" asp-route-id="@m.Id" onsubmit="return confirm('این جلسه حذف شود؟')"><button class="btn btn-outline-secondary btn-icon" type="submit" title="حذف" aria-label="حذف @m.Title"><svg class="ico" aria-hidden="true"><use href="#i-trash"/></svg></button></form>
+                    }
+                </div></td>
+            </tr>
+        }
+        </tbody></table></div>
+    <p class="empty" data-empty @(Model.Any() ? "hidden" : "")>جلسه‌ای نیست. یک جلسه فوری بسازید یا زمان‌بندی کنید.</p>
+    <nav aria-label="صفحه‌بندی"><ul class="pagination mt-3 mb-0" data-pages></ul></nav>
+</div>

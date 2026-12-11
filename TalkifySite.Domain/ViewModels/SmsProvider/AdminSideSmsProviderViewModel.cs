@@ -12,4 +12,6 @@ public class AdminSideSmsProviderViewModel
     public SmsProviderType SmsProviderType { get; set; }
 
     public string ApiKey { get; set; }
+
+    public bool IsDefault { get; set; }
 }

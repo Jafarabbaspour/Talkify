@@ -62,7 +62,9 @@ public static class TicketMapper
             Title = ticket.Title,
             UserId = ticket.UserId,
             PriorityId = ticket.PriorityId,
-            ReadBySupporter = true,
+            // written by the user: support has not read it yet
+            ReadBySupporter = false,
+            ReadByUser = true,
             TicketStatus = TicketStatus.InProgress
         };
     

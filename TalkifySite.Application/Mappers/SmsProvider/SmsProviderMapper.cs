@@ -12,7 +12,8 @@ public static class SmsProviderMapper
             Id = model.Id,
             ApiKey = model.ApiKey,
             SmsProviderType = model.SmsProviderType,
-            Title = model.Title
+            Title = model.Title,
+            IsDefault = model.IsDefault
         };
 
     public static AdminSideUpdateSmsProviderViewModel ToAdminSideUpdateSmsProviderViewModel(
@@ -23,14 +24,22 @@ public static class SmsProviderMapper
             ApiKey = model.ApiKey,
             SmsProviderType = model.SmsProviderType.GetEnumName(),
             Title = model.Title,
-            
+            Type = model.SmsProviderType,
+            UserName = model.UserName,
+            SenderNumber = model.SenderNumber,
+            OtpTemplate = model.OtpTemplate,
+            IsDefault = model.IsDefault
         };
 
     public static void ToSmsProvider(this AdminSideUpdateSmsProviderViewModel model,
         Domain.Models.SmsProvider.SmsProvider smsProvider)
     {
-        smsProvider.ApiKey=model.ApiKey;
-        smsProvider.Title=model.Title;
+        smsProvider.ApiKey = model.ApiKey.Trim();
+        smsProvider.Title = model.Title;
+        smsProvider.UserName = model.UserName?.Trim();
+        smsProvider.SenderNumber = model.SenderNumber?.Trim();
+        smsProvider.OtpTemplate = model.OtpTemplate?.Trim();
+        smsProvider.IsDefault = model.IsDefault;
     }
 
 }

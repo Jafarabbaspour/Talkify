@@ -1,0 +1,63 @@
+@using TalkifySite.Application.Extensions
+@using TalkifySite.Domain.Enums.Meeting
+@using TalkifySite.Domain.Shared
+@model TalkifySite.Domain.ViewModels.Meeting.WebinarPublicViewModel
+@{
+    Layout = "_MeetingLayout";
+    ViewData["Title"] = Model.Title;
+    var live = Model.Status == MeetingStatus.Live;
+    var closed = Model.Status is MeetingStatus.Ended or MeetingStatus.Canceled;
+    var error = TempData[MessageKey.ToasterErrorMessage] as string;
+    var ok = TempData[MessageKey.ToasterSuccessMessage] as string;
+}
+<partial name="~/Views/Meeting/_StageBar.cshtml"/>
+<main id="main" class="prejoin" style="grid-template-columns:minmax(0,34rem);justify-content:center">
+    <section class="tk-card">
+        <h1>@Model.Title</h1>
+        <p class="text-secondary mb-2">سخنران: @Model.Speaker · <bdi>@Model.StartAt.ToShamsiDateTime()</bdi></p>
+        @if (!string.IsNullOrWhiteSpace(Model.Description)) { <p>@Model.Description</p> }
+        @if (!string.IsNullOrWhiteSpace(Model.Topics)) { <p class="text-secondary">موضوع‌ها: @Model.Topics</p> }
+        @if (!string.IsNullOrEmpty(error)) { <div class="alert alert-danger" role="alert">@error</div> }
+        @if (!string.IsNullOrEmpty(ok)) { <div class="alert alert-success" role="status">@ok</div> }
+
+        @if (closed)
+        {
+            <div class="alert alert-secondary mb-0" role="status">این وبینار @(Model.Status == MeetingStatus.Canceled ? "لغو شده" : "به پایان رسیده") است.</div>
+        }
+        else if (Model.IsRegistered)
+        {
+            <p class="fw-medium">@Model.RegisteredName، ثبت‌نام شما انجام شده است.</p>
+            @if (live)
+            {
+                <form method="post" asp-action="Enter" asp-route-code="@Model.Code"><button class="btn btn-primary w-100" type="submit">ورود به وبینار</button></form>
+            }
+            else
+            {
+                <div class="alert alert-info" role="status" id="wait">وبینار هنوز شروع نشده است. این صفحه را باز نگه دارید؛ با شروع، دکمه ورود نمایش داده می‌شود.</div>
+            }
+        }
+        else if (Model.Remaining == 0)
+        {
+            <div class="alert alert-warning mb-0" role="status">ظرفیت ثبت‌نام این وبینار تکمیل شده است.</div>
+        }
+        else
+        {
+            <form method="post" asp-action="Register" asp-route-code="@Model.Code">
+                <p class="text-secondary small">@Model.Remaining جای خالی مانده است.</p>
+                <div class="mb-3"><label class="form-label" for="reg-name">نام و نام خانوادگی</label><input class="form-control" id="reg-name" name="Name" maxlength="100" autocomplete="name" required></div>
+                <div class="mb-3"><label class="form-label" for="reg-mobile">شماره موبایل</label><input class="form-control" id="reg-mobile" name="Mobile" inputmode="numeric" dir="ltr" placeholder="09123456789" pattern="09[0-9]{9}" autocomplete="tel" required></div>
+                <div class="mb-3"><label class="form-label" for="reg-mail">ایمیل (اختیاری)</label><input class="form-control" id="reg-mail" name="Email" type="email" dir="ltr" maxlength="200" autocomplete="email"></div>
+                <button class="btn btn-primary w-100" type="submit">ثبت‌نام در وبینار</button>
+            </form>
+        }
+    </section>
+</main>
+@section Scripts {
+    @if (Model.IsRegistered && !live && !closed)
+    {
+        <script>
+            // Show the enter button as soon as the host starts the webinar.
+            setInterval(async () => { try { const s = await (await fetch(location.pathname + '/state')).json(); if (s.live || s.ended) location.reload(); } catch { } }, 10000);
+        </script>
+    }
+}

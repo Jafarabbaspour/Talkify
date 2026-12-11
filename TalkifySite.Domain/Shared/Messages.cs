@@ -43,6 +43,24 @@ public static class SuccessMessages
 
 public static class ErrorMessages
 {
+    #region Added for payments
+    public const string AmountTooLargeForGatewayError = "مبلغ از سقف این درگاه بیشتر است. درگاه دیگری انتخاب کنید.";
+
+    public const string OrderFailedMoneyInWallet = "پرداخت شما موفق بود و مبلغ به کیف پول شما اضافه شد، اما ثبت سفارش انجام نشد. می‌توانید از صفحه پلن‌ها با موجودی کیف پول دوباره خرید کنید.";
+
+    public const string OrderFailedPlaceTakenMoneyInWallet = "پرداخت شما موفق بود و مبلغ به کیف پول شما اضافه شد، اما مهلت نگه‌داشتن جای شما تمام شد و این جا پر شده است. از صفحه خرید پلن، اولین زمان شروع آزاد را رزرو کنید و با موجودی کیف پول پرداخت کنید.";
+   
+    public const string PaymentCallbackError =
+        "در فرآیند بازگشت از درگاه پرداخت خطایی رخ داده است. در صورت کسر وجه از حساب شما، مبلغ پرداختی حداکثر ظرف 72 ساعت آینده به حساب شما بازگردانده خواهد شد.";
+    public const string PaymentDiscrepancyOfInformationError =
+        "پرداخت شما بدلیل مغایرت در اطلاعات پرداختی با شکست مواجه شد.";
+    
+    public const string PaymentGatewayNotFound = "درگاه پرداخت پیدا نشد.";
+    public const string RealEstateNotFoundError = "دفتر املاک یافت نشد";
+    
+    public const string RequestPaymentNotFoundError = "درخواست پرداخت شما معتبر نمی باشد.";
+    #endregion
+
     public const string NotValid = "{0} وارد شده معتبر نمی باشد";
     
     public const string UserNotActiveError = "حساب کاربری شما غیرفعال می باشد";

@@ -48,7 +48,56 @@
                                         <span asp-validation-for="ApiKey"></span>
                                     </div>
                                 </div>
-                                
+
+                                @if (Model.Type == SmsProviderType.MeliPayamak)
+                                {
+                                    <div class="floating-labels col-md-6 col-12 mt-5 mt-md-0 mb-md-5">
+                                        <div class="form-group">
+                                            <input asp-for="UserName" class="form-control">
+                                            <span class="bar"></span>
+                                            <label asp-for="UserName"></label>
+                                            <span asp-validation-for="UserName"></span>
+                                        </div>
+                                    </div>
+                                }
+
+                                @if (Model.Type != SmsProviderType.ParsGreen)
+                                {
+                                    <div class="floating-labels col-md-6 col-12 mt-5 mt-md-0 mb-md-5">
+                                        <div class="form-group">
+                                            <input asp-for="SenderNumber" class="form-control" dir="ltr">
+                                            <span class="bar"></span>
+                                            <label asp-for="SenderNumber"></label>
+                                            <span asp-validation-for="SenderNumber"></span>
+                                        </div>
+                                    </div>
+                                    <div class="floating-labels col-12 mt-5 mt-md-0 mb-md-5">
+                                        <div class="form-group">
+                                            <input asp-for="OtpTemplate" class="form-control" dir="ltr" aria-describedby="otpTemplateHelp">
+                                            <span class="bar"></span>
+                                            <label asp-for="OtpTemplate"></label>
+                                            <span asp-validation-for="OtpTemplate"></span>
+                                        </div>
+                                        <small id="otpTemplateHelp" class="text-muted d-block">
+                                            @if (Model.Type == SmsProviderType.Kavenegar)
+                                            {
+                                                <text>نام الگوی تأییدشده در کاوه‌نگار که کد را با <span dir="ltr">%token</span> می‌گیرد. خالی: کد با پیامک معمولی می‌رود. شماره خط هم می‌تواند خالی بماند.</text>
+                                            }
+                                            else
+                                            {
+                                                <text>کد الگوی تأییدشده (bodyId) با یک متغیر برای کد تأیید. خالی: کد با پیامک معمولی می‌رود. در «کلید API» کلید API یا رمز عبور پنل را بنویسید.</text>
+                                            }
+                                        </small>
+                                    </div>
+                                }
+
+                                <div class="col-12 mb-3">
+                                    <div class="form-check form-switch">
+                                        <input asp-for="IsDefault" class="form-check-input" role="switch"/>
+                                        <label asp-for="IsDefault" class="form-check-label"></label>
+                                    </div>
+                                </div>
+
                             </div>
                             
                            

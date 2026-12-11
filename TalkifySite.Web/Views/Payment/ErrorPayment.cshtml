@@ -1,0 +1,15 @@
+﻿@model TalkifySite.Domain.ViewModels.PaymentRequest.ErrorPaymentViewModel
+@{
+    ViewData["Title"] = "پرداخت ناموفق";
+    // the bank sends the payer back with a cross-site request that may carry no login cookie, so this page must render for a guest too
+    Layout = User.Identity?.IsAuthenticated == true
+        ? "~/Areas/Userpanel/Views/Shared/_UserpanelLayout.cshtml"
+        : "~/Views/Shared/_Layout.cshtml";
+}
+<div class="page-head"><div><h1>پرداخت ناموفق</h1></div></div>
+<div class="tk-card text-center py-5">
+    <h2 class="h4 text-danger">پرداخت انجام نشد</h2>
+    <p class="text-secondary">@Model.Message</p>
+    <p class="small text-secondary">اگر مبلغی از حساب شما کسر شده، تا ۷۲ ساعت به حساب شما برمی‌گردد یا در کیف پول ثبت می‌شود.</p>
+    <a class="btn btn-primary" href="/Userpanel/Subscription">بازگشت به اشتراک من</a>
+</div>

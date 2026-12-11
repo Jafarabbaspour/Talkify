@@ -24,7 +24,16 @@ public interface ITicketService
 
     Task<Result<int>> CreateAsync(ClientCreateTicketViewModel model);   
     Task<Result<ClientFilterTicketsViewModel>> FilterAsync(ClientFilterTicketsViewModel filter);
-    Task<Result<ClientTicketViewModel>> GetByIdForUserPanelAsync(int id);   
+    Task<Result<ClientTicketViewModel>> GetByIdForUserPanelAsync(int id);
+
+    /// <summary>All of one user's tickets, newest first, with the date of their latest message.</summary>
+    Task<List<ClientTicketViewModel>> GetUserTicketsAsync(int userId);
+
+    /// <summary>A ticket with its conversation, only when <paramref name="userId"/> owns it; marks it read.</summary>
+    Task<Result<ClientTicketViewModel>> GetByIdForUserPanelAsync(int id, int userId);
+
+    /// <summary>The owner closes or reopens their ticket.</summary>
+    Task<Result> ToggleCloseTicketForUserAsync(int id, int userId);
 
     #endregion
 }

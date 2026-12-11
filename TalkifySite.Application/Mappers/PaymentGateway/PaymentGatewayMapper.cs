@@ -13,6 +13,7 @@ public static class PaymentGatewayMapper
             GatewayType = model.GatewayType,
             Image = model.Image,
             IsDefault = model.IsDefault,
+            IsBackup = model.IsBackup,
             IsDeleted = model.IsDeleted,
             Title = model.Title
         };
@@ -26,8 +27,7 @@ public static class PaymentGatewayMapper
             GatewayType = model.GatewayType,
             MerchantId = model.MerchantId,
             TerminalId = model.TerminalId,
-            IsDefault = model.GatewayStatus==GatewayStatus.Default,
-            
+            IsActive = true, // admin switches a gateway off by deleting it
         };
 
     public static AdminSideUpdatePaymentGatewayViewModel ToAdminSideUpdatePaymentGatewayViewModel(
@@ -41,7 +41,9 @@ public static class PaymentGatewayMapper
             AdditionalData = model.AdditionalData,
             ImageName = model.Image,
             Title = model.Title,
-            GatewayStatus = model.IsDefault ?GatewayStatus.Default : GatewayStatus.Other,
+            GatewayStatus = model.IsDefault ? GatewayStatus.Default
+                : model.IsBackup ? GatewayStatus.Backup
+                : GatewayStatus.Other,
 
         };
 
@@ -53,6 +55,15 @@ public static class PaymentGatewayMapper
         gateway.MerchantId = model.MerchantId;
         gateway.AdditionalData = model.AdditionalData;
         gateway.GatewayType = model.GatewayType;
-        gateway.IsDefault = model.GatewayStatus == GatewayStatus.Default;
     }
+    
+     internal static PaymentGatewayViewModel MapToGatewayViewModel(
+            this Domain.Models.PaymentGateway.PaymentGateway model)
+            => new()
+            {
+                MerchantId = model.MerchantId,
+                TerminalId = model.TerminalId,
+                AdditionalData = model.AdditionalData,
+                GatewayType = model.GatewayType,
+            };
 }

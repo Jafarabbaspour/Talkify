@@ -36,8 +36,8 @@
             </div>
             <div class="collapse navbar-collapse" id="menu">
                 <ul class="navbar-nav mx-auto">
-                    <li><a class="nav-link" href="/#features">امکانات</a></li>
-                    <li><a class="nav-link" href="/#usecases">کاربردها</a></li>
+                    <li><a class="@(action == "Features" ? "nav-link active" : "nav-link")" asp-area="" asp-controller="Home" asp-action="Features">امکانات</a></li>
+                    <li><a class="@(action == "UseCases" ? "nav-link active" : "nav-link")" asp-area="" asp-controller="Home" asp-action="UseCases">کاربردها</a></li>
                     <li><a class="@Active("Pricing")" asp-area="" asp-controller="Pricing" asp-action="Index">تعرفه‌ها</a></li>
                     <li><a class="@Active("HelpDesk")" asp-area="" asp-controller="HelpDesk" asp-action="Index">راهنما</a></li>
                     <li><a class="@Active("Blog")" asp-area="" asp-controller="Blog" asp-action="Index">وبلاگ</a></li>

@@ -1,0 +1,34 @@
+@using TalkifySite.Application.Extensions
+@using TalkifySite.Domain.Enums.Meeting
+@model TalkifySite.Domain.ViewModels.Meeting.WebinarDetailsViewModel
+@{
+    ViewData["Title"] = Model.Title;
+    var host = $"{Context.Request.Scheme}://{Context.Request.Host}";
+    var (label, kind) = MeetingLabels.StatusOf(Model.Status);
+}
+<div class="page-head"><div><h1>@Model.Title</h1><p>@Model.Speaker · <bdi>@Model.StartAt.ToShamsiDateTime()</bdi> · <span class="tk-badge @(kind == "" ? "" : "is-" + kind)">@label</span></p></div>
+    <div class="d-flex flex-wrap gap-2">
+        @if (Model.Status is MeetingStatus.Scheduled or MeetingStatus.Live) { <a class="btn btn-primary" href="/m/@Model.Code">ورود به عنوان میزبان</a> }
+        @if (Model.Status == MeetingStatus.Scheduled) { <form method="post" asp-action="Cancel" asp-route-id="@Model.Id" onsubmit="return confirm('وبینار لغو شود؟')"><button class="btn btn-outline-danger" type="submit">لغو وبینار</button></form> }
+    </div></div>
+<div class="tk-card mb-3">
+    <dl class="facts">
+        <div><dt>ثبت‌نام</dt><dd>@Model.Registered از @Model.Capacity</dd></div>
+        <div><dt>حاضر شدند</dt><dd>@Model.Attended نفر</dd></div>
+        @if (!string.IsNullOrWhiteSpace(Model.Topics)) { <div><dt>موضوع‌ها</dt><dd>@Model.Topics</dd></div> }
+    </dl>
+    <p class="mono mb-2" dir="ltr">@host/w/@Model.Code</p>
+    <button type="button" class="btn btn-outline-secondary" data-copy="@host/w/@Model.Code"><svg class="ico" aria-hidden="true"><use href="#i-link"/></svg>کپی لینک ثبت‌نام</button>
+</div>
+<div class="tk-card"><h2 class="h5">ثبت‌نام‌کنندگان</h2>
+    <div class="table-responsive"><table class="table align-middle mb-0" aria-label="ثبت‌نام‌کنندگان">
+        <thead><tr><th scope="col">نام</th><th scope="col">موبایل</th><th scope="col">ایمیل</th><th scope="col">زمان ثبت‌نام</th><th scope="col">حضور</th></tr></thead>
+        <tbody>
+        @foreach (var r in Model.Registrants)
+        {
+            <tr><th scope="row" class="fw-medium">@r.Name</th><td><bdi dir="ltr">@r.Mobile</bdi></td><td><bdi dir="ltr">@(r.Email ?? "—")</bdi></td><td><bdi>@r.RegisteredAt.ToShamsiDateTime()</bdi></td><td>@(r.Attended ? "حاضر شد" : "—")</td></tr>
+        }
+        @if (Model.Registrants.Count == 0) { <tr><td colspan="5" class="text-center text-secondary py-4">هنوز کسی ثبت‌نام نکرده است.</td></tr> }
+        </tbody>
+    </table></div>
+</div>

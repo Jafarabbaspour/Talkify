@@ -1,0 +1,20 @@
+/* Palette: Navy. For the software pages (user panel and meeting room) so they read apart from the site (Emerald). */
+:root, [data-bs-theme="light"] {
+  --tk-primary: #1E3A8A; --tk-primary-hover: #172554; --tk-on-primary: #FFFFFF;
+  --tk-accent: #B45309;
+  --tk-bg: #F6F8FB; --tk-border: #DFE5EE; --tk-text: #111827; --tk-muted: #55607A;
+  --tk-shadow: 0 12px 32px rgb(17 24 39 / .08);
+}
+[data-bs-theme="dark"] {
+  --tk-primary: #7FA2F2; --tk-primary-hover: #A9C1F7; --tk-on-primary: #0B1633;
+  --tk-accent: #FBBF24;
+  --tk-bg: #0B1220; --tk-surface: #121A2B; --tk-border: #24304A; --tk-text: #E8EDF7; --tk-muted: #98A4BD;
+}
+:root {
+  --tk-stage-deep: #060B18; --tk-stage-bg: #0A1020; --tk-stage-panel: #111A2E; --tk-stage-card: #1A2540;
+  --tk-stage-border: #25324F; --tk-stage-text: #E8EDF7; --tk-stage-muted: #98A4BD;
+  --tk-stage-bright: #7FA2F2; --tk-stage-soft: #A9C1F7; --tk-stage-me: #1E3A8A;
+}
+.brand svg { --tk-primary: #047857; --tk-on-primary: #FFFFFF; }
+[data-bs-theme="dark"] .brand svg { --tk-primary: #34D399; --tk-on-primary: #062117; }
+.room .slide h2 { color: #1E3A8A; }
