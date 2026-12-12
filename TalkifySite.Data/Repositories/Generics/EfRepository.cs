@@ -130,7 +130,7 @@ public class EfRepository<TEntity, TKey> : IEfRepository<TEntity, TKey>
         => await DbSet.ExecuteDeleteAsync(cancellationToken);
 
     public async Task ExecuteUpdateAsync(Expression<Func<TEntity, bool>> predicate,
-        Expression<Func<SetPropertyCalls<TEntity>, SetPropertyCalls<TEntity>>> setPropertyCalls,
+        Action<UpdateSettersBuilder<TEntity>> setPropertyCalls,
         CancellationToken cancellationToken = default)
     {
         var query = DbSet.AsQueryable();
@@ -140,7 +140,7 @@ public class EfRepository<TEntity, TKey> : IEfRepository<TEntity, TKey>
     }
 
     public async Task ExecuteUpdateAsync(
-        Expression<Func<SetPropertyCalls<TEntity>, SetPropertyCalls<TEntity>>> setPropertyCalls,
+        Action<UpdateSettersBuilder<TEntity>> setPropertyCalls,
         CancellationToken cancellationToken = default)
     {
         var query = DbSet.AsQueryable();
