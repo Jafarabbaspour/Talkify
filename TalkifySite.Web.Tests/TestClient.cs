@@ -1,0 +1,95 @@
+using System.Net;
+using System.Text.RegularExpressions;
+using Microsoft.AspNetCore.Mvc.Testing;
+using Microsoft.EntityFrameworkCore;
+using TalkifySite.Application.Extensions;
+using TalkifySite.Domain.Models.User;
+using TalkifySite.Domain.Models.Role;
+
+namespace TalkifySite.Web.Tests;
+
+/// <summary>One visitor: own cookies, own address, redirects not followed.</summary>
+public sealed partial class TestClient
+{
+    private static int _addresses;
+
+    private readonly AppFixture _app;
+
+    public HttpClient Http { get; }
+
+    public TestClient(AppFixture app)
+    {
+        _app = app;
+        // https: the auth and antiforgery cookies are Secure
+        Http = app.CreateClient(new WebApplicationFactoryClientOptions
+        {
+            BaseAddress = new Uri("https://localhost"), AllowAutoRedirect = false
+        });
+
+        var number = Interlocked.Increment(ref _addresses);
+        Http.DefaultRequestHeaders.Add(AppFixture.ClientIpHeader, $"10.{number / 250 % 250}.{number % 250}.1");
+    }
+
+    /// <summary>The token belongs to the signed-in user, so it is read again before every post.</summary>
+    public async Task<string> TokenAsync(string page = "/")
+    {
+        var response = await Http.GetAsync(page);
+        var html = await response.Content.ReadAsStringAsync();
+        var match = TokenPattern().Match(html);
+        Assert.True(match.Success,
+            $"No antiforgery token on {page} ({(int)response.StatusCode}). {_app.Exceptions.Describe()}");
+        return WebUtility.HtmlDecode(match.Groups[1].Value);
+    }
+
+    /// <summary>Posts a form like a browser does, with a valid antiforgery token.</summary>
+    public async Task<HttpResponseMessage> PostAsync(string url, params (string Name, string? Value)[] fields)
+    {
+        var token = await TokenAsync();
+        var values = fields.Select(f => new KeyValuePair<string, string>(f.Name, f.Value ?? ""))
+            .Append(new("__RequestVerificationToken", token));
+        return await Http.PostAsync(url, new FormUrlEncodedContent(values));
+    }
+
+    public async Task LoginAsync(string mobile, string password = TestData.Password)
+    {
+        var response = await PostAsync("/login",
+            ("PhoneNumber", mobile), ("Password", password), ("UsePassword", "true"));
+        Assert.True(response.StatusCode == HttpStatusCode.Redirect,
+            $"Login of {mobile} answered {(int)response.StatusCode}. {_app.Exceptions.Describe()}");
+    }
+
+    [GeneratedRegex("name=\"__RequestVerificationToken\" type=\"hidden\" value=\"([^\"]+)\"")]
+    private static partial Regex TokenPattern();
+}
+
+public static class TestData
+{
+    public const string Password = "Test-Pass-12345";
+
+    private static int _mobiles;
+
+    public static string NewMobile() => $"0990{Interlocked.Increment(ref _mobiles):D7}";
+
+    /// <summary>A signed-up, active user; role 1 is the full admin.</summary>
+    public static Task<User> CreateUserAsync(this AppFixture app, short? roleId = null) => app.DbAsync(async db =>
+    {
+        var user = new User
+        {
+            FirstName = "Test", LastName = "User", Mobile = NewMobile(), IsActive = true,
+            Password = Password.HashPassword(), CreatedDate = DateTime.Now
+        };
+        db.Add(user);
+        await db.SaveChangesAsync();
+
+        if (roleId is { } role)
+        {
+            db.Add(new UserRoleMapping { UserId = user.Id, RoleId = role, CreatedDate = DateTime.Now });
+            await db.SaveChangesAsync();
+        }
+
+        return user;
+    });
+
+    public static Task<bool> UserExistsAsync(this AppFixture app, string mobile) =>
+        app.DbAsync(db => db.Set<User>().AnyAsync(u => u.Mobile == mobile));
+}

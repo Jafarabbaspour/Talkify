@@ -113,6 +113,14 @@ public class UserService(
         if (!model.Mobile.IsNullOrEmptyOrWhiteSpace() && await userRepository.AnyAsync(x => x.Mobile == model.Mobile && x.IsActive && !x.IsDeleted))
             return Result.Failure(string.Format(ErrorMessages.ConflictError, "شماره موبایل"));
 
+        // an admin-set password follows the same rule as one the user picks
+        if (!model.Password.IsNullOrEmptyOrWhiteSpace())
+        {
+            var strength = CheckNewPassword(model.Password, model.Password);
+            if (strength.IsFailure)
+                return Result.Failure(strength.Message!);
+        }
+
         #endregion
 
         var user = model.MapToUser();
@@ -156,8 +164,14 @@ public class UserService(
             return Result.Failure(ErrorMessages.NotFoundError);
 
         user.MapToUser(model);
-        if(!model.Password.IsNullOrEmptyOrWhiteSpace())
+        if (!model.Password.IsNullOrEmptyOrWhiteSpace())
+        {
+            var strength = CheckNewPassword(model.Password, model.Password);
+            if (strength.IsFailure)
+                return Result.Failure(strength.Message!);
+
             user.Password = model.Password!.HashPassword();
+        }
         
         #region Add User Avatar
 

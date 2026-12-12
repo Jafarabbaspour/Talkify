@@ -48,7 +48,6 @@ public static class UserMapper
             Mobile = model.Mobile,
             FirstName = model.FirstName,
             LastName = model.LastName,
-            Password = model.Password,
             AvatarImageName = model.AvatarImageName,
             IsActive = model.IsActive
         };

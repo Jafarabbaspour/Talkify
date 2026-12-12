@@ -21,3 +21,6 @@ finally
 {
     await Log.CloseAndFlushAsync();
 }
+
+// for the integration tests
+public partial class Program;
