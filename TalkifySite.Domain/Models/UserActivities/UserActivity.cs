@@ -36,6 +36,8 @@ public class UserActivity:MongoDBBaseEntity
     public string? BotUrl { get; set; }
 
     public int? UserId { get; set; }
+
+    public string? Method { get; set; }
     
     public string Area { get; set; }
 

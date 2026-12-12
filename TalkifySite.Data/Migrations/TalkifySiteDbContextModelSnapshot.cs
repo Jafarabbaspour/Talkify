@@ -3302,6 +3302,32 @@ namespace TalkifySite.Data.Migrations
                             DisplayName = "مدیریت سئو",
                             IsDeleted = false,
                             UniqueName = "SeoManagement"
+                        },
+                        new
+                        {
+                            Id = (short)361,
+                            CreatedDate = new DateTime(1988, 11, 23, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            DisplayName = "مدیریت فعالیت کاربران",
+                            IsDeleted = false,
+                            UniqueName = "UserActivityManagement"
+                        },
+                        new
+                        {
+                            Id = (short)362,
+                            CreatedDate = new DateTime(1988, 11, 23, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            DisplayName = "لیست فعالیت کاربران",
+                            IsDeleted = false,
+                            ParentId = (short)361,
+                            UniqueName = "UserActivityList"
+                        },
+                        new
+                        {
+                            Id = (short)363,
+                            CreatedDate = new DateTime(1988, 11, 23, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            DisplayName = "جزئیات فعالیت کاربر",
+                            IsDeleted = false,
+                            ParentId = (short)361,
+                            UniqueName = "UserActivityDetail"
                         });
                 });
 
@@ -4098,6 +4124,21 @@ namespace TalkifySite.Data.Migrations
                         new
                         {
                             PermissionId = (short)351,
+                            RoleId = (short)1
+                        },
+                        new
+                        {
+                            PermissionId = (short)361,
+                            RoleId = (short)1
+                        },
+                        new
+                        {
+                            PermissionId = (short)362,
+                            RoleId = (short)1
+                        },
+                        new
+                        {
+                            PermissionId = (short)363,
                             RoleId = (short)1
                         });
                 });

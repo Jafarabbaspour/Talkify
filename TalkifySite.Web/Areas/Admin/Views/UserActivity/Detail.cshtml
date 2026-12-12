@@ -1,0 +1,43 @@
+@using TalkifySite.Application.Extensions
+@model TalkifySite.Domain.Models.UserActivities.UserActivity
+@{
+    ViewData["Title"] = "جزئیات فعالیت";
+    var rows = new (string Name, string? Value)[]
+    {
+        ("تاریخ", Model.CreatedDate.ToLocalTime().ToShamsiDateTime()),
+        ("توضیحات", Model.Description),
+        ("کاربر", (string?)ViewData["UserName"] ?? "مهمان"),
+        ("آدرس درخواست", $"{Model.Method} {Model.Url}"),
+        ("وضعیت پاسخ", Model.StatusCode.ToString()),
+        ("آی‌پی", Model.IpAddress),
+        ("مرورگر", $"{Model.BrowserName} {Model.BrowserVersion}"),
+        ("سیستم عامل", $"{Model.Os} {Model.OsVersion} {Model.OsPlatform}"),
+        ("دستگاه", $"{Model.Device} {Model.Brand} {Model.Model}"),
+        ("ربات", Model.IsBot ? $"{Model.BotName} {Model.BotCategory} {Model.BotProducer} {Model.BotUrl}" : null),
+        ("فرم ارسالی", Model.FormData)
+    };
+}
+
+@section Breadcrumb
+{
+    <breadcrumb page-title="@ViewData["Title"]">
+        <breadcrumb-item last-active-item="true">@ViewData["Title"]</breadcrumb-item>
+    </breadcrumb>
+}
+
+<div class="card">
+    <div class="card-body">
+        <a class="btn btn-outline-secondary mb-3" asp-area="Admin" asp-controller="UserActivity" asp-action="List">بازگشت به فهرست</a>
+        <table class="table table-bordered mb-0">
+            <tbody>
+            @foreach (var row in rows.Where(x => !string.IsNullOrWhiteSpace(x.Value)))
+            {
+                <tr>
+                    <th style="width: 12rem;">@row.Name</th>
+                    <td style="white-space: pre-wrap; word-break: break-word;">@row.Value</td>
+                </tr>
+            }
+            </tbody>
+        </table>
+    </div>
+</div>

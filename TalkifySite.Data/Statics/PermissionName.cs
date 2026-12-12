@@ -122,6 +122,14 @@ public static class PermissionName
 
     #endregion
     
+    #region UserActivity
+
+    public const string UserActivityManagement = "UserActivityManagement";
+    public const string UserActivityList = "UserActivityList";
+    public const string UserActivityDetail = "UserActivityDetail";
+
+    #endregion
+
     #region SocialNetwork
 
     public const string SocialMediaManagement = "SocialMediaManagement";                

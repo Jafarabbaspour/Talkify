@@ -17,6 +17,7 @@ public class NotificationController(IAdminNotificationService notificationServic
 
     /// <summary>Content of the header bell.</summary>
     [HttpGet]
+    [IgnoreUserActivity] // fetched by the page itself, not by a person
     [ResponseCache(NoStore = true, Location = ResponseCacheLocation.None)]
     public async Task<IActionResult> Dropdown() =>
         PartialView("_Dropdown", await notificationService.GetDropdownAsync());

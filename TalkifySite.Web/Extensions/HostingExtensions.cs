@@ -22,15 +22,10 @@ internal static class HostingExtensions
 
     internal static WebApplication AddApplicationServices(this WebApplicationBuilder builder)
     {
-        // string mongoConnectionString = builder.Configuration.GetConnectionString("TalkifySiteMongoDBConnectionString") ?? throw new NullReferenceException();
-        //
-        //     string mongoDbName = builder.Configuration.GetConnectionString("TalkifySiteMongoDBDatabaseName") ?? throw new NullReferenceException();
-
         builder.Services
             .AddControllersWithViews()
             .AddMvcOptions(options =>
             {
-                // options.Filters.Add<UserActivityLogFilter>();
                 options.Filters.Add<SanitizeActionFilter>();
             });
 
@@ -66,15 +61,18 @@ internal static class HostingExtensions
             options.UseSqlServer(builder.Configuration.GetConnectionString("TalkifySiteConnectionString"));
         });
 
-        //
-        // var mongoClient =
-        //     new MongoClient(mongoConnectionString)
-        //         .GetDatabase(mongoDbName);
 
-        // builder.Services.AddDbContext<TalkifySiteMongoDbContext>(options =>
-        // {
-        //     options.UseMongoDB(mongoClient.Client, mongoClient.DatabaseNamespace.DatabaseName);
-        // });
+        // MongoDB holds the admin activity log. A short timeout: if it is down, admin pages must not hang.
+        var mongoSettings = MongoClientSettings.FromConnectionString(
+            builder.Configuration.GetConnectionString("TalkifySiteMongoDBConnectionString"));
+        mongoSettings.ServerSelectionTimeout = mongoSettings.ConnectTimeout = TimeSpan.FromSeconds(3);
+        var mongoDatabase = new MongoClient(mongoSettings).GetDatabase(
+            builder.Configuration.GetConnectionString("TalkifySiteMongoDBDatabaseName"));
+
+        builder.Services.AddSingleton(mongoDatabase);
+        builder.Services.AddDbContext<TalkifySiteMongoDbContext>(options =>
+            options.UseMongoDB(mongoDatabase.Client, mongoDatabase.DatabaseNamespace.DatabaseName));
+        builder.Services.AddHostedService<TalkifySite.Web.BackgroundServices.UserActivityIndexes>();
 
         #endregion
 
@@ -201,6 +199,9 @@ internal static class HostingExtensions
 
         // after authentication, so a signed-in user is counted by id
         app.UseRateLimiter();
+
+        // before authorization, so refused admin requests are recorded too
+        app.UseMiddleware<TalkifySite.Web.Middlewares.UserActivityMiddleware>();
 
         app.UseAuthorization();
 

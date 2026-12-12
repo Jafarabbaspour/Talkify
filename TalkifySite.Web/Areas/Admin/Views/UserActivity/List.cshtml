@@ -1,0 +1,83 @@
+@using TalkifySite.Application.Extensions
+@using TalkifySite.Data.Statics
+@model TalkifySite.Domain.ViewModels.UserActivity.FilterUserActivityViewModel
+@{
+    ViewData["Title"] = "فعالیت‌های پنل مدیریت";
+}
+
+@section Breadcrumb
+{
+    <breadcrumb page-title="@ViewData["Title"]">
+        <breadcrumb-item last-active-item="true">@ViewData["Title"]</breadcrumb-item>
+    </breadcrumb>
+}
+
+<div class="card">
+    <div class="card-body">
+        <form asp-area="Admin" asp-controller="UserActivity" asp-action="List" method="get" id="filter-search" no-validation>
+            <input asp-for="Page" type="hidden"/>
+            <div class="row g-3 align-items-end">
+                <div class="col-md-3"><label class="form-label" asp-for="Mobile"></label><input class="form-control" asp-for="Mobile" dir="ltr"></div>
+                <div class="col-md-3"><label class="form-label" asp-for="Description"></label><input class="form-control" asp-for="Description"></div>
+                <div class="col-md-3"><label class="form-label" asp-for="Url"></label><input class="form-control" asp-for="Url" dir="ltr"></div>
+                <div class="col-md-3"><label class="form-label" asp-for="IpAddress"></label><input class="form-control" asp-for="IpAddress" dir="ltr"></div>
+                <div class="col-md-3"><label class="form-label" asp-for="BrowserName"></label><input class="form-control" asp-for="BrowserName" dir="ltr"></div>
+                <div class="col-md-3"><label class="form-label" asp-for="FromDate"></label><input class="form-control" asp-for="FromDate" datepicker readonly></div>
+                <div class="col-md-3"><label class="form-label" asp-for="ToDate"></label><input class="form-control" asp-for="ToDate" datepicker readonly></div>
+                <div class="col-md-3 d-flex gap-2">
+                    <button class="btn btn-rounded btn-outline-primary flex-fill" type="submit">جستجو</button>
+                    @if (Model.HasFilters())
+                    {
+                        <a class="btn btn-rounded btn-danger" asp-area="Admin" asp-controller="UserActivity" asp-action="List">حذف فیلتر</a>
+                    }
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-body">
+        <h2 class="card-title mb-3">@ViewData["Title"]</h2>
+        @if (Model.Entities is not null && Model.Entities.Any())
+        {
+            <div class="table-responsive mb-4 border rounded-1">
+                <table class="table mb-0 align-middle">
+                    <thead>
+                    <tr>
+                        <th>تاریخ</th>
+                        <th>توضیحات</th>
+                        <th>کاربر</th>
+                        <th>روش</th>
+                        <th>آی‌پی</th>
+                        <th>وضعیت</th>
+                        <th>عملیات</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    @foreach (var item in Model.Entities)
+                    {
+                        <tr>
+                            <td class="text-nowrap">@item.CreatedDate.ToLocalTime().ToShamsiDateTime()</td>
+                            <td>@item.Description</td>
+                            <td>@(item.IsBot ? "بات: " + item.BotName : item.UserName ?? "مهمان")</td>
+                            <td dir="ltr">@item.Method</td>
+                            <td dir="ltr">@item.IpAddress</td>
+                            <td>@item.StatusCode</td>
+                            <td>
+                                <a invoke-permission="@PermissionName.UserActivityDetail" class="btn btn-sm btn-outline-primary"
+                                   asp-area="Admin" asp-controller="UserActivity" asp-action="Detail" asp-route-id="@item.Id">جزئیات</a>
+                            </td>
+                        </tr>
+                    }
+                    </tbody>
+                </table>
+            </div>
+            <partial name="~/Areas/Admin/Views/Shared/_PagingPartial.cshtml" model="@Model.GetCurrentPaging()"/>
+        }
+        else
+        {
+            <partial name="_NotFoundPartial"/>
+        }
+    </div>
+</div>

@@ -42,6 +42,7 @@ public sealed class AppFixture : WebApplicationFactory<Program>, IAsyncLifetime
         // environment variables win over appsettings.json, which points at the real database
         Environment.SetEnvironmentVariable("ConnectionStrings__TalkifySiteConnectionString",
             $"Server={SqlServer};Database={_database};Trusted_Connection=true;TrustServerCertificate=true;");
+        Environment.SetEnvironmentVariable("ConnectionStrings__TalkifySiteMongoDBDatabaseName", _database);
         // the "proxy" of the rate limit tests
         Environment.SetEnvironmentVariable("ReverseProxy__KnownNetworks__0", "192.0.2.0/24");
     }
@@ -110,6 +111,9 @@ public sealed class AppFixture : WebApplicationFactory<Program>, IAsyncLifetime
             var db = scope.ServiceProvider.GetRequiredService<TalkifySiteDbContext>();
             AssertThrowaway(db);
             await db.Database.EnsureDeletedAsync();
+
+            var log = scope.ServiceProvider.GetRequiredService<MongoDB.Driver.IMongoDatabase>();
+            await log.Client.DropDatabaseAsync(_database);
         }
 
         await base.DisposeAsync();

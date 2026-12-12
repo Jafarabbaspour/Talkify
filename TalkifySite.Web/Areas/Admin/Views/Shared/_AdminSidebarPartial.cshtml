@@ -294,6 +294,15 @@
                             </a>
                         </li>
                         <li class="sidebar-item">
+                            <a invoke-permission="@PermissionName.UserActivityList" class="sidebar-link" aria-expanded="false"
+                               asp-area="Admin"
+                               asp-controller="UserActivity"
+                               asp-action="List">
+                                <i class="fa-regular fa-clock-rotate-left" style="width: 22px; height: 22px;"></i>
+                                <span class="hide-menu">فعالیت کاربران</span>
+                            </a>
+                        </li>
+                        <li class="sidebar-item">
                             <a invoke-permission="@PermissionName.SocialMediaList" class="sidebar-link" aria-expanded="false"
                                asp-area="Admin"
                                asp-controller="SocialMedia"
