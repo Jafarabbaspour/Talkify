@@ -1,0 +1,13 @@
+﻿/* colors come from the page, so it fits light and dark forms */
+.captcha-wrapper { display: flex; flex-direction: column; gap: .5rem; margin: .75rem 0; grid-column: 1 / -1; }
+.captcha-challenge { display: flex; align-items: center; gap: .75rem; }
+.captcha-challenge img { border-radius: .5rem; }
+.captcha-question { font-size: 1.25rem; font-weight: 700; user-select: none; }
+.captcha-refresh {
+    inline-size: 2.5rem; block-size: 2.5rem; font-size: 1.25rem; line-height: 1;
+    color: inherit; background: transparent; border: 1px solid rgb(128 128 128 / .4); border-radius: .5rem; cursor: pointer;
+}
+.captcha-input {
+    inline-size: 100%; min-block-size: 2.75rem; padding: .5rem .75rem; font: inherit;
+    color: inherit; background: transparent; border: 1px solid rgb(128 128 128 / .4); border-radius: .5rem;
+}

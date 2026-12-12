@@ -39,6 +39,7 @@
                         <textarea class="form-control" asp-for="Message" rows="5"></textarea>
                         <span class="text-danger small" asp-validation-for="Message"></span>
                     </div>
+            @await Component.InvokeAsync("Captcha", new { section = TalkifySite.Domain.Enums.Captcha.CaptchaSection.ContactUs })
             <button class="btn btn-primary" type="submit">ارسال پیام</button>
         </form>
     </div>

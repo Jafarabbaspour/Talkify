@@ -399,6 +399,160 @@ namespace TalkifySite.Data.Migrations
                     b.ToTable("BlogTags");
                 });
 
+            modelBuilder.Entity("TalkifySite.Domain.Models.Captcha.Captcha", b =>
+                {
+                    b.Property<short>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("smallint");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<short>("Id"));
+
+                    b.Property<int>("CaptchaType")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("CreatedDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime?>("DeletedDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("SecretKey")
+                        .IsRequired()
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
+
+                    b.Property<string>("SiteKey")
+                        .IsRequired()
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
+
+                    b.Property<string>("Title")
+                        .IsRequired()
+                        .HasMaxLength(300)
+                        .HasColumnType("nvarchar(300)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("CaptchaType")
+                        .IsUnique();
+
+                    b.ToTable("Captchas");
+
+                    b.HasData(
+                        new
+                        {
+                            Id = (short)1,
+                            CaptchaType = 4,
+                            CreatedDate = new DateTime(1988, 11, 23, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            IsActive = false,
+                            IsDeleted = false,
+                            SecretKey = "",
+                            SiteKey = "",
+                            Title = "ar captcha"
+                        },
+                        new
+                        {
+                            Id = (short)2,
+                            CaptchaType = 0,
+                            CreatedDate = new DateTime(1988, 11, 23, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            IsActive = false,
+                            IsDeleted = false,
+                            SecretKey = "",
+                            SiteKey = "",
+                            Title = "google recaptcha 2"
+                        },
+                        new
+                        {
+                            Id = (short)3,
+                            CaptchaType = 1,
+                            CreatedDate = new DateTime(1988, 11, 23, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            IsActive = false,
+                            IsDeleted = false,
+                            SecretKey = "",
+                            SiteKey = "",
+                            Title = "google recaptcha 3"
+                        });
+                });
+
+            modelBuilder.Entity("TalkifySite.Domain.Models.Captcha.CaptchaSetting", b =>
+                {
+                    b.Property<short>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("smallint");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<short>("Id"));
+
+                    b.Property<int>("CaptchaSection")
+                        .HasColumnType("int");
+
+                    b.Property<int>("CaptchaType")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("CreatedDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime?>("DeletedDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("bit");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("CaptchaSection")
+                        .IsUnique();
+
+                    b.ToTable("CaptchaSettings");
+
+                    b.HasData(
+                        new
+                        {
+                            Id = (short)1,
+                            CaptchaSection = 0,
+                            CaptchaType = 3,
+                            CreatedDate = new DateTime(1988, 11, 23, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            IsDeleted = false
+                        },
+                        new
+                        {
+                            Id = (short)2,
+                            CaptchaSection = 1,
+                            CaptchaType = 3,
+                            CreatedDate = new DateTime(1988, 11, 23, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            IsDeleted = false
+                        },
+                        new
+                        {
+                            Id = (short)3,
+                            CaptchaSection = 2,
+                            CaptchaType = 3,
+                            CreatedDate = new DateTime(1988, 11, 23, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            IsDeleted = false
+                        },
+                        new
+                        {
+                            Id = (short)4,
+                            CaptchaSection = 3,
+                            CaptchaType = 3,
+                            CreatedDate = new DateTime(1988, 11, 23, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            IsDeleted = false
+                        },
+                        new
+                        {
+                            Id = (short)5,
+                            CaptchaSection = 4,
+                            CaptchaType = 3,
+                            CreatedDate = new DateTime(1988, 11, 23, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            IsDeleted = false
+                        });
+                });
+
             modelBuilder.Entity("TalkifySite.Domain.Models.Contact.ContactForm", b =>
                 {
                     b.Property<int>("Id")
@@ -3070,6 +3224,41 @@ namespace TalkifySite.Data.Migrations
                             DisplayName = "مرکز اعلان‌ها",
                             IsDeleted = false,
                             UniqueName = "NotificationList"
+                        },
+                        new
+                        {
+                            Id = (short)341,
+                            CreatedDate = new DateTime(1988, 11, 23, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            DisplayName = "مدیریت کپتچا",
+                            IsDeleted = false,
+                            UniqueName = "CaptchaManagement"
+                        },
+                        new
+                        {
+                            Id = (short)342,
+                            CreatedDate = new DateTime(1988, 11, 23, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            DisplayName = "کلیدهای کپتچا",
+                            IsDeleted = false,
+                            ParentId = (short)341,
+                            UniqueName = "CaptchaList"
+                        },
+                        new
+                        {
+                            Id = (short)343,
+                            CreatedDate = new DateTime(1988, 11, 23, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            DisplayName = "ویرایش کلید کپتچا",
+                            IsDeleted = false,
+                            ParentId = (short)341,
+                            UniqueName = "UpdateCaptcha"
+                        },
+                        new
+                        {
+                            Id = (short)344,
+                            CreatedDate = new DateTime(1988, 11, 23, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            DisplayName = "کپتچای فرم‌ها",
+                            IsDeleted = false,
+                            ParentId = (short)341,
+                            UniqueName = "UpdateCaptchaSetting"
                         });
                 });
 
@@ -3831,6 +4020,26 @@ namespace TalkifySite.Data.Migrations
                         new
                         {
                             PermissionId = (short)331,
+                            RoleId = (short)1
+                        },
+                        new
+                        {
+                            PermissionId = (short)341,
+                            RoleId = (short)1
+                        },
+                        new
+                        {
+                            PermissionId = (short)342,
+                            RoleId = (short)1
+                        },
+                        new
+                        {
+                            PermissionId = (short)343,
+                            RoleId = (short)1
+                        },
+                        new
+                        {
+                            PermissionId = (short)344,
                             RoleId = (short)1
                         });
                 });

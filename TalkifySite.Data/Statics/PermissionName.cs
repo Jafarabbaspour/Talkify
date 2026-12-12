@@ -304,4 +304,9 @@ public static class PermissionName
 
     #endregion
 
+
+    public const string CaptchaManagement = "CaptchaManagement";
+    public const string CaptchaList = "CaptchaList";
+    public const string UpdateCaptcha = "UpdateCaptcha";
+    public const string UpdateCaptchaSetting = "UpdateCaptchaSetting";
 }

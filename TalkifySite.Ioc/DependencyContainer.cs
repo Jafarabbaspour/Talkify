@@ -35,7 +35,9 @@ public static class DependencyContainer
         services.AddScoped<IPlanService, PlanService>();
         services.AddScoped<IRoleService, RoleService>();
         services.AddScoped<ISettingService, SettingService>();
-        services.AddScoped<ISmsService, SmsService>();
+        services.AddScoped<ICaptchaRepository, CaptchaRepository>();
+services.AddScoped<ICaptchaSettingRepository, CaptchaSettingRepository>();
+services.AddScoped<ISmsService, SmsService>();
         services.AddScoped<ISocialMediaService, SocialMediaService>();
         services.AddScoped<ISubscribeService, SubscribeService>();
         services.AddScoped<ITargetAudienceService, TargetAudienceService>();

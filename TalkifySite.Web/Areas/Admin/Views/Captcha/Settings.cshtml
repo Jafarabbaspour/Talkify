@@ -1,0 +1,46 @@
+﻿@using TalkifySite.Application.Extensions
+@using TalkifySite.Data.Statics
+@model TalkifySite.Domain.ViewModels.Captcha.AdminSideUpdateCaptchaSettingViewModel
+@{
+    ViewData["Title"] = "کپتچای فرم‌ها";
+}
+
+@section Breadcrumb{
+    <breadcrumb page-title="@ViewData["Title"]">
+        <breadcrumb-item last-active-item="true">@ViewData["Title"]</breadcrumb-item>
+    </breadcrumb>
+}
+
+<div class="card">
+    <div class="card-body">
+        <div class="mb-3 d-flex justify-content-between align-items-center flex-wrap gap-2">
+            <h2 class="card-title mb-0">@ViewData["Title"]</h2>
+            <a invoke-permission="@PermissionName.CaptchaList" class="btn btn-outline-primary"
+               asp-area="Admin" asp-controller="Captcha" asp-action="List">کلیدهای کپتچا</a>
+        </div>
+        <p class="text-muted">
+            برای هر فرم نوع کپتچا را انتخاب کنید. با انتخاب «بدون کپتچا» آن فرم بررسی نمی‌شود.
+            گوگل و آرکپتچا فقط بعد از ثبت کلید و فعال‌سازی در «کلیدهای کپتچا» در این فهرست دیده می‌شوند.
+        </p>
+
+        <form method="post" asp-area="Admin" asp-controller="Captcha" asp-action="Settings">
+            <div class="row">
+                @for (var i = 0; i < Model.CaptchaSettings.Count; i++)
+                {
+                    var setting = Model.CaptchaSettings[i];
+                    <div class="col-12 col-md-6 col-xl-3 mb-3">
+                        <input type="hidden" name="CaptchaSettings[@i].CaptchaSection" value="@setting.CaptchaSection">
+                        <label class="form-label" for="captcha-@setting.CaptchaSection">@setting.CaptchaSection.GetEnumName()</label>
+                        <select class="form-select" id="captcha-@setting.CaptchaSection" name="CaptchaSettings[@i].CaptchaType">
+                            @foreach (var type in Model.AvailableTypes)
+                            {
+                                <option value="@type" selected="@(setting.CaptchaType == type)">@type.GetEnumName()</option>
+                            }
+                        </select>
+                    </div>
+                }
+            </div>
+            <button class="btn btn-warning" type="submit">ذخیره</button>
+        </form>
+    </div>
+</div>

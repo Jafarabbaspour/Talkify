@@ -1,0 +1,55 @@
+﻿@using TalkifySite.Application.Extensions
+@using TalkifySite.Data.Statics
+@model List<TalkifySite.Domain.ViewModels.Captcha.AdminSideCaptchaViewModel>
+@{
+    ViewData["Title"] = "کلیدهای کپتچا";
+}
+
+@section Breadcrumb{
+    <breadcrumb page-title="@ViewData["Title"]">
+        <breadcrumb-item last-active-item="true">@ViewData["Title"]</breadcrumb-item>
+    </breadcrumb>
+}
+
+<div class="card">
+    <div class="card-body">
+        <div class="mb-3 d-flex justify-content-between align-items-center flex-wrap gap-2">
+            <h2 class="card-title mb-0">@ViewData["Title"]</h2>
+            <a invoke-permission="@PermissionName.UpdateCaptchaSetting" class="btn btn-outline-primary"
+               asp-area="Admin" asp-controller="Captcha" asp-action="Settings">کپتچای فرم‌ها</a>
+        </div>
+        <p class="text-muted">کپتچای عددی، عکسی و «بدون کپتچا» به کلید نیاز ندارند.</p>
+
+        <div class="table-responsive border rounded-1">
+            <table class="table text-nowrap mb-0 align-middle">
+                <thead class="text-dark">
+                <tr>
+                    <th>عنوان</th>
+                    <th>نوع</th>
+                    <th>کلیدها</th>
+                    <th>وضعیت</th>
+                    <th>عملیات</th>
+                </tr>
+                </thead>
+                <tbody>
+                @foreach (var item in Model)
+                {
+                    <tr>
+                        <td>@item.Title</td>
+                        <td>@item.CaptchaType.GetEnumName()</td>
+                        <td>@(item.HasKeys ? "ثبت شده" : "ثبت نشده")</td>
+                        <td>@(item.IsActive ? "فعال" : "غیرفعال")</td>
+                        <td>
+                            <a invoke-permission="@PermissionName.UpdateCaptcha" class="text-warning" title="ویرایش"
+                               aria-label="ویرایش @item.Title"
+                               asp-area="Admin" asp-controller="Captcha" asp-action="Update" asp-route-id="@item.Id">
+                                <i class="fa-regular fa-pen-to-square" style="width: 22px; height: 22px;"></i>
+                            </a>
+                        </td>
+                    </tr>
+                }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>

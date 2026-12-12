@@ -53,7 +53,9 @@ namespace TalkifySite.Data.Context
         public DbSet<Customer> Customers { get; set; }
         public DbSet<CustomerReview> CustomerReviews { get; set; }
         public DbSet<Discount> Discounts { get; set; }
-        public DbSet<Faq> Faqs { get; set; }
+        public DbSet<TalkifySite.Domain.Models.Captcha.Captcha> Captchas { get; set; }
+    public DbSet<TalkifySite.Domain.Models.Captcha.CaptchaSetting> CaptchaSettings { get; set; }
+    public DbSet<Faq> Faqs { get; set; }
         public DbSet<JobForm> JobForms { get; set; }
         public DbSet<JobOpportunity> JobOpportunities { get; set; }
         public DbSet<License> Licenses { get; set; }

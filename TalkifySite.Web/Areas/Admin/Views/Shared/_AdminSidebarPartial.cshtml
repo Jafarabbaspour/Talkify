@@ -51,7 +51,7 @@
                             <i class="fa-regular fa-diagram-project fs-7"></i>
                         </a>
                     </li>
-                    <li class="mini-nav-item" id="mini-5" data-area-name="Companies" invoke-permission="@PermissionName.SmsProviderList|@PermissionName.PaymentGatewayList|@PermissionName.OrderList|@PermissionName.FinancialReports|@PermissionName.ElectronicSymbolList|@PermissionName.UpdateSiteSettings">
+                    <li class="mini-nav-item" id="mini-5" data-area-name="Companies" invoke-permission="@PermissionName.SmsProviderList|@PermissionName.UpdateCaptchaSetting|@PermissionName.CaptchaList|@PermissionName.PaymentGatewayList|@PermissionName.OrderList|@PermissionName.FinancialReports|@PermissionName.ElectronicSymbolList|@PermissionName.UpdateSiteSettings">
                         <a href="javascript:void(0)"
                            data-bs-toggle="tooltip"
                            data-bs-custom-class="custom-tooltip"
@@ -422,6 +422,24 @@
                                asp-action="List">
                                 <i class="fa-regular fa-message" style="width: 22px; height: 22px;"></i>
                                 <span class="hide-menu"> پنل پیامکی</span>
+                            </a>
+                        </li>
+                        <li class="sidebar-item">
+                            <a invoke-permission="@PermissionName.UpdateCaptchaSetting" class="sidebar-link" aria-expanded="false"
+                               asp-area="Admin"
+                               asp-controller="Captcha"
+                               asp-action="Settings">
+                                <i class="fa-solid fa-shield-halved" style="width: 22px; height: 22px;"></i>
+                                <span class="hide-menu"> کپتچای فرم‌ها</span>
+                            </a>
+                        </li>
+                        <li class="sidebar-item">
+                            <a invoke-permission="@PermissionName.CaptchaList" class="sidebar-link" aria-expanded="false"
+                               asp-area="Admin"
+                               asp-controller="Captcha"
+                               asp-action="List">
+                                <i class="fa-solid fa-key" style="width: 22px; height: 22px;"></i>
+                                <span class="hide-menu"> کلیدهای کپتچا</span>
                             </a>
                         </li>
                         <li class="sidebar-item">

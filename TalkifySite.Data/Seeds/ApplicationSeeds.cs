@@ -2,6 +2,7 @@
 using Microsoft.EntityFrameworkCore;
 using TalkifySite.Data.Seeds;
 using TalkifySite.Domain.Models.About;
+using TalkifySite.Domain.Models.Captcha;
 using TalkifySite.Domain.Models.Contact;
 using TalkifySite.Domain.Models.Permission;
 using TalkifySite.Domain.Models.Role;
@@ -25,6 +26,9 @@ public static class ApplicationSeeds
 
         modelBuilder.Entity<About>().HasData(AboutSeeds.AboutUs);
         
+        modelBuilder.Entity<Captcha>().HasData(CaptchaSeeds.CaptchaList);
+        modelBuilder.Entity<CaptchaSetting>().HasData(CaptchaSeeds.CaptchaSettingList);
+
         modelBuilder.Entity<Setting>().HasData(SiteSettingSeeds.SiteSettings);
         
         modelBuilder.Entity<Permission>().HasData(PermissionSeeds.Permissions);

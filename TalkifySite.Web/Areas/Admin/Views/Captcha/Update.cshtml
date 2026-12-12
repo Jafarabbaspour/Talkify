@@ -1,0 +1,45 @@
+﻿@using TalkifySite.Application.Extensions
+@model TalkifySite.Domain.ViewModels.Captcha.AdminSideUpdateCaptchaViewModel
+@{
+    ViewData["Title"] = "ویرایش کلید کپتچا";
+}
+
+@section Breadcrumb{
+    <breadcrumb page-title="@ViewData["Title"]">
+        <breadcrumb-item last-active-item="true">@ViewData["Title"]</breadcrumb-item>
+    </breadcrumb>
+}
+
+<div class="card">
+    <div class="card-body">
+        <h2 class="card-title">@Model.CaptchaType.GetEnumName()</h2>
+
+        <form method="post" asp-area="Admin" asp-controller="Captcha" asp-action="Update">
+            <input type="hidden" asp-for="Id">
+            <input type="hidden" asp-for="CaptchaType">
+
+            <div class="mb-3">
+                <label asp-for="Title" class="form-label"></label>
+                <input asp-for="Title" class="form-control">
+                <span asp-validation-for="Title" class="text-danger"></span>
+            </div>
+            <div class="mb-3">
+                <label asp-for="SiteKey" class="form-label"></label>
+                <input asp-for="SiteKey" class="form-control" dir="ltr" autocomplete="off">
+                <span asp-validation-for="SiteKey" class="text-danger"></span>
+            </div>
+            <div class="mb-3">
+                <label asp-for="SecretKey" class="form-label"></label>
+                <input asp-for="SecretKey" class="form-control" dir="ltr" autocomplete="off">
+                <span asp-validation-for="SecretKey" class="text-danger"></span>
+            </div>
+            <div class="form-check mb-3">
+                <input asp-for="IsActive" class="form-check-input">
+                <label asp-for="IsActive" class="form-check-label"></label>
+            </div>
+
+            <button class="btn btn-warning" type="submit">ذخیره</button>
+            <a invoke-permission="@PermissionName.CaptchaList" class="btn btn-outline-secondary" asp-area="Admin" asp-controller="Captcha" asp-action="List">بازگشت</a>
+        </form>
+    </div>
+</div>

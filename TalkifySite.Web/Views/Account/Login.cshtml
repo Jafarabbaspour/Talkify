@@ -19,6 +19,7 @@
                 <input class="persian-number form-control" id="otp-phone" name="PhoneNumber" value="@Model.PhoneNumber" type="tel" inputmode="numeric" dir="ltr" autocomplete="tel-national" placeholder="09xxxxxxxxx" maxlength="11" required>
                 <span class="text-danger small" asp-validation-for="PhoneNumber"></span>
             </div>
+            @await Component.InvokeAsync("Captcha", new { section = TalkifySite.Domain.Enums.Captcha.CaptchaSection.Login })
             <button class="btn btn-primary w-100" type="submit">دریافت کد</button>
         </form>
     </div>
@@ -35,6 +36,7 @@
                 <label class="form-label" for="Password">رمز عبور</label>
                 <input class="form-control" id="Password" name="Password" type="password" autocomplete="current-password" required>
             </div>
+            @await Component.InvokeAsync("Captcha", new { section = TalkifySite.Domain.Enums.Captcha.CaptchaSection.Login })
             <button class="btn btn-primary w-100" type="submit">ورود</button>
         </form>
     </div>

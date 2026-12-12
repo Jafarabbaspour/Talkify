@@ -1,4 +1,5 @@
-﻿using Microsoft.AspNetCore.Authentication;
+﻿using TalkifySite.Domain.Enums.Captcha;
+using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.RateLimiting;
@@ -9,7 +10,7 @@ using TalkifySite.Web.Extensions;
 
 namespace TalkifySite.Web.Controllers;
 
-public class AccountController(IUserService userService, ILogger<AccountController> logger) : BaseController
+public class AccountController(IUserService userService, ILogger<AccountController> logger, ICaptchaService captchaService) : BaseController
 {
     [HttpGet("register")]
     public IActionResult Register(string? returnUrl = null)
@@ -31,6 +32,14 @@ public class AccountController(IUserService userService, ILogger<AccountControll
         if (!ModelState.IsValid)
         {
             ShowToasterErrorMessage(ErrorMessages.ModelNotValidError);
+            return View(model);
+        }
+
+        // before the service: it sends an SMS or checks a password
+        var captcha = await captchaService.VerifyAsync(CaptchaSection.Register, Request.Form);
+        if (captcha.IsFailure)
+        {
+            ShowToasterErrorMessage(captcha.Message!);
             return View(model);
         }
 
@@ -67,6 +76,14 @@ public class AccountController(IUserService userService, ILogger<AccountControll
         if (!ModelState.IsValid)
         {
             ShowToasterErrorMessage(ErrorMessages.ModelNotValidError);
+            return View(model);
+        }
+
+        // before the service: it sends an SMS or checks a password
+        var captcha = await captchaService.VerifyAsync(CaptchaSection.Login, Request.Form);
+        if (captcha.IsFailure)
+        {
+            ShowToasterErrorMessage(captcha.Message!);
             return View(model);
         }
 

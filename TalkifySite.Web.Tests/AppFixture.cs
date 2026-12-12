@@ -14,6 +14,7 @@ using Microsoft.Extensions.Http;
 using TalkifySite.Application.DTOs;
 using TalkifySite.Application.Services.Interfaces;
 using TalkifySite.Data.Context;
+using TalkifySite.Domain.Enums.Captcha;
 using TalkifySite.Domain.Shared;
 
 [assembly: CollectionBehavior(DisableTestParallelization = true)]
@@ -74,10 +75,16 @@ public sealed class AppFixture : WebApplicationFactory<Program>, IAsyncLifetime
         var db = scope.ServiceProvider.GetRequiredService<TalkifySiteDbContext>();
         AssertThrowaway(db);
         await db.Database.MigrateAsync();
-        await AfterMigrateAsync(db);
+        await UseCaptchaAsync(CaptchaType.None);
     }
 
-    private static Task AfterMigrateAsync(TalkifySiteDbContext db) => Task.CompletedTask;
+    /// <summary>Sets the captcha of every form, as the admin page would.</summary>
+    public async Task UseCaptchaAsync(CaptchaType type)
+    {
+        await DbAsync(db => db.CaptchaSettings.ExecuteUpdateAsync(s => s.SetProperty(x => x.CaptchaType, type)));
+        using var scope = Services.CreateScope();
+        await scope.ServiceProvider.GetRequiredService<IMemoryCacheService>().FlushAsync();
+    }
 
     /// <summary>Runs on the test database in a scope of its own.</summary>
     public async Task<T> DbAsync<T>(Func<TalkifySiteDbContext, Task<T>> action)

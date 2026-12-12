@@ -47,6 +47,7 @@
                 <div class="mb-3"><label class="form-label" for="reg-name">نام و نام خانوادگی</label><input class="form-control" id="reg-name" name="Name" maxlength="100" autocomplete="name" required></div>
                 <div class="mb-3"><label class="form-label" for="reg-mobile">شماره موبایل</label><input class="persian-number form-control" id="reg-mobile" name="Mobile" inputmode="numeric" dir="ltr" placeholder="09123456789" pattern="[0۰][9۹][0-9۰-۹]{9}" autocomplete="tel" required></div>
                 <div class="mb-3"><label class="form-label" for="reg-mail">ایمیل (اختیاری)</label><input class="form-control" id="reg-mail" name="Email" type="email" dir="ltr" maxlength="200" autocomplete="email"></div>
+                @await Component.InvokeAsync("Captcha", new { section = TalkifySite.Domain.Enums.Captcha.CaptchaSection.Webinar })
                 <button class="btn btn-primary w-100" type="submit">ثبت‌نام در وبینار</button>
             </form>
         }

@@ -1,12 +1,11 @@
 using System.ComponentModel.DataAnnotations;
 using TalkifySite.Domain.Shared;
 using TalkifySite.Domain.ViewModels.Client.ContactUsInformation;
-using TalkifySite.Domain.ViewModels.Common;
 
 
 namespace TalkifySite.Domain.ViewModels.Client.ContactUs;
 
-public class ClientCreateContactViewModel:GoogleReCaptchaViewModel
+public class ClientCreateContactViewModel
 {
     [Display(Name = "عنوان")] 
     [MaxLength(200, ErrorMessage = ErrorMessages.MaxLengthError)]

@@ -1,3 +1,4 @@
+﻿using TalkifySite.Domain.Enums.Captcha;
 using System.Security.Claims;
 using Microsoft.AspNetCore.Mvc;
 using TalkifySite.Application.Services.Interfaces;
@@ -10,7 +11,8 @@ namespace TalkifySite.Web.Areas.Userpanel.Controllers;
 public class TicketsController(
     ITicketService tickets,
     ITicketMessageService ticketMessages,
-    ITicketPriorityService priorities) : UserpanelBaseController
+    ITicketPriorityService priorities,
+    ICaptchaService captchaService) : UserpanelBaseController
 {
     private int UserId => int.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!);
 
@@ -42,6 +44,14 @@ public class TicketsController(
 
         if (!ModelState.IsValid)
         {
+            await FillPrioritiesAsync();
+            return View(model);
+        }
+
+        var captcha = await captchaService.VerifyAsync(CaptchaSection.Ticket, Request.Form);
+        if (captcha.IsFailure)
+        {
+            ShowToasterErrorMessage(captcha.Message!);
             await FillPrioritiesAsync();
             return View(model);
         }

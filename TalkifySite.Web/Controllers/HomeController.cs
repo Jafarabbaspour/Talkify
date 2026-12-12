@@ -1,4 +1,5 @@
-﻿using Microsoft.AspNetCore.Mvc;
+﻿using TalkifySite.Domain.Enums.Captcha;
+using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.RateLimiting;
 using TalkifySite.Application.Services.Interfaces;
 using TalkifySite.Domain.ViewModels.Client.ContactUs;
@@ -16,6 +17,7 @@ public class HomeController(
     IContactInformationService contactInformationService,
     ISubscribeService subscribeService,
     IFeatureService featureService,
+    ICaptchaService captchaService,
     ITargetAudienceService targetAudienceService
 ) : BaseController
 {
@@ -59,18 +61,33 @@ public class HomeController(
     }
 
     [HttpPost]
+    [ValidateAntiForgeryToken]
     public async Task<IActionResult> ContactUsForm(ClientCreateContactViewModel contact)
     {
+        var captcha = await captchaService.VerifyAsync(CaptchaSection.ContactUs, Request.Form);
+        if (captcha.IsFailure)
+        {
+            ShowToasterErrorMessage(captcha.Message!);
+            return await ContactUsViewAsync(contact);
+        }
+
         var result = await contactFormService.CreateAsync(contact);
         if (result.IsFailure)
         {
             ShowToasterErrorMessage(result.Message);
-            return View("ContactUs");
+            return await ContactUsViewAsync(contact);
         }
 
         ShowToasterSuccessMessage(result.Message);
 
         return RedirectToAction("ContactUs");
+    }
+
+    /// <summary>The page again, with what the visitor typed and the contact details beside it.</summary>
+    private async Task<IActionResult> ContactUsViewAsync(ClientCreateContactViewModel contact)
+    {
+        contact.ContactInformation = await contactInformationService.GetSiteSideContactInformationAsync();
+        return View("ContactUs", contact);
     }
 
     #endregion

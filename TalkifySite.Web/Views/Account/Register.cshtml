@@ -12,6 +12,7 @@
                 <input class="persian-number form-control" id="PhoneNumber" name="PhoneNumber" value="@Model.PhoneNumber" type="tel" inputmode="numeric" dir="ltr" autocomplete="tel-national" placeholder="09xxxxxxxxx" maxlength="11" required>
                 <span class="text-danger small" asp-validation-for="PhoneNumber"></span>
             </div>
+    @await Component.InvokeAsync("Captcha", new { section = TalkifySite.Domain.Enums.Captcha.CaptchaSection.Register })
     <button class="btn btn-primary w-100" type="submit">دریافت کد</button>
 </form>
 <p class="text-center small mt-4 mb-0">با ثبت‌نام <a asp-area="" asp-controller="Home" asp-action="Rules">قوانین استفاده</a> را می‌پذیرید.</p>

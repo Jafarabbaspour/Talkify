@@ -43,6 +43,8 @@ public static class SuccessMessages
 
 public static class ErrorMessages
 {
+    public const string CaptchaKeysRequiredError = "برای استفاده از این کپتچا باید هر دو کلید ثبت و کپتچا فعال باشد.";
+    public const string CaptchaInUseError = "این کپتچا در یکی از فرم‌ها استفاده می‌شود. ابتدا نوع کپتچای آن فرم را تغییر دهید.";
     #region Added for payments
     public const string AmountTooLargeForGatewayError = "مبلغ از سقف این درگاه بیشتر است. درگاه دیگری انتخاب کنید.";
 

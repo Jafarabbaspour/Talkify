@@ -1,3 +1,4 @@
+﻿using TalkifySite.Domain.Enums.Captcha;
 using System.Security.Claims;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.RateLimiting;
@@ -11,7 +12,7 @@ namespace TalkifySite.Web.Controllers;
 /// <summary>Public page of a webinar: register, then enter when it is live. Attendees only watch; the host enters through the normal /m/{code} lobby.</summary>
 [Route("w/{code}")]
 [AutoValidateAntiforgeryToken]
-public class WebinarController(IWebinarService webinars) : BaseController
+public class WebinarController(IWebinarService webinars, ICaptchaService captchaService) : BaseController
 {
     private int? UserId => int.TryParse(User.FindFirstValue(ClaimTypes.NameIdentifier), out var id) ? id : null;
     private static string TicketCookie(string code) => $"tkw_{code}";
@@ -35,6 +36,14 @@ public class WebinarController(IWebinarService webinars) : BaseController
             ShowToasterErrorMessage(ModelState.Values.SelectMany(v => v.Errors).First().ErrorMessage);
             return RedirectToAction(nameof(Index), new { code });
         }
+        // before the service: registering sends an SMS
+        var captcha = await captchaService.VerifyAsync(CaptchaSection.Webinar, Request.Form);
+        if (captcha.IsFailure)
+        {
+            ShowToasterErrorMessage(captcha.Message!);
+            return RedirectToAction(nameof(Index), new { code });
+        }
+
         var result = await webinars.RegisterAsync(code, model);
         if (result.IsFailure) { ShowToasterErrorMessage(result.Message!); return RedirectToAction(nameof(Index), new { code }); }
 
