@@ -7,7 +7,7 @@ public sealed class SeoSetting : BaseEntity
 {
     #region Identity and defaults
 
-    /// <summary>Public origin of the site, e.g. https://chitgarland.ir. Canonicals, sitemap and social tags use it.</summary>
+    /// <summary>Public origin of the site, e.g. https://example.com. Canonicals, sitemap and social tags use it.</summary>
     public string SiteUrl { get; set; } = string.Empty;
 
     public string SiteName { get; set; } = string.Empty;

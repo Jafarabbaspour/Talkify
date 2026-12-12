@@ -59,6 +59,9 @@
                 <input id="side-search" class="form-control" name="Title" type="search">
             </form>
         </div>
-        @await Component.InvokeAsync("HelpDeskBlogs", new { categoryId = Model.CategoryId })
+        @if (Model.CategoryId is { } categoryId)
+        {
+            @await Component.InvokeAsync("HelpDeskBlogs", new { categoryId })
+        }
     </aside>
 </div>

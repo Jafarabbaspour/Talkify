@@ -44,6 +44,16 @@ public sealed class GuideVoteTests(AppFixture app)
     }
 
     [Fact]
+    public async Task A_guide_without_a_category_opens()
+    {
+        var (_, slug) = await GuideAsync();
+
+        var response = await new TestClient(app).Http.GetAsync($"/help-desk/{slug}");
+
+        Assert.True(response.StatusCode == HttpStatusCode.OK, app.Exceptions.Describe());
+    }
+
+    [Fact]
     public async Task A_signed_in_user_has_their_own_vote()
     {
         var (id, slug) = await GuideAsync();
