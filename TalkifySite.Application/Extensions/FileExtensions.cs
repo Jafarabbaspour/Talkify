@@ -315,8 +315,6 @@ public static class FileExtensions
             {
                 if (!string.IsNullOrEmpty(customFolderPath))
                 {
-                    if (!Directory.Exists(customFolderPath))
-                        Directory.CreateDirectory(customFolderPath);
 
                     originalPath = Path.Combine(Directory.GetCurrentDirectory() + customFolderPath + originalPath);
                 }
@@ -372,8 +370,6 @@ public static class FileExtensions
             {
                 if (!string.IsNullOrEmpty(customFolderPath))
                 {
-                    if (!Directory.Exists(customFolderPath))
-                        Directory.CreateDirectory(customFolderPath);
 
                     originalPath = Path.Combine(Directory.GetCurrentDirectory() + customFolderPath + originalPath);
                 }

@@ -670,6 +670,8 @@ public class SeoAdminService(
     {
         var issues = new List<SeoIssue>();
 
+        if (new Uri(setting.SiteUrl).IsLoopback)
+            issues.Add(new(SeoIssueLevel.Error, "نشانی اصلی سایت هنوز localhost است؛ دامنه‌ی واقعی را در «تنظیمات کلی» ثبت کنید."));
         if (!setting.SiteUrl.StartsWith("https://", StringComparison.OrdinalIgnoreCase))
             issues.Add(new(SeoIssueLevel.Error, "نشانی اصلی سایت با https نیست."));
         if (!setting.DefaultRobotsIndex)

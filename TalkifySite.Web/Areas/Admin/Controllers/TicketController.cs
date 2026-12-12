@@ -173,6 +173,8 @@ public class TicketController(
     [InvokePermission(PermissionName.CreateTicketMessage)]
     public async Task<IActionResult> CreateTicketMessage(AdminCreateTicketMessageViewModel model)
     {
+        model.SenderId = User.GetUserId(); // never the posted value
+
         if (!ModelState.IsValid)
         {
             ShowToasterErrorMessage(ModelState.GetModelErrorsAsString());
