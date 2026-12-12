@@ -4412,6 +4412,9 @@ namespace TalkifySite.Data.Migrations
                     b.Property<bool>("IsDeleted")
                         .HasColumnType("bit");
 
+                    b.Property<bool>("IsUserChatEnabled")
+                        .HasColumnType("bit");
+
                     b.Property<string>("Logo")
                         .IsRequired()
                         .HasMaxLength(50)
@@ -4420,6 +4423,9 @@ namespace TalkifySite.Data.Migrations
                     b.Property<string>("MainPageImage")
                         .HasMaxLength(50)
                         .HasColumnType("nvarchar(50)");
+
+                    b.Property<string>("Privacy")
+                        .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("Rules")
                         .IsRequired()
@@ -4449,6 +4455,7 @@ namespace TalkifySite.Data.Migrations
                             Favicon = "default-jobListImage.jpg",
                             FooterLogo = "default-jobListImage.jpg",
                             IsDeleted = false,
+                            IsUserChatEnabled = true,
                             Logo = "default-jobListImage.jpg",
                             Rules = "Rules",
                             SiteName = "Default"

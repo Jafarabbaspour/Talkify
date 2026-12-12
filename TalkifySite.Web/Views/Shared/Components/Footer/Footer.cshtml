@@ -23,7 +23,7 @@
                 </a>
                 @if (string.IsNullOrWhiteSpace(footerText))
                 {
-                    <p>پلتفرم ارتباط و همکاری آنلاین؛ جلسه، گفتگو و وبینار در یک جا.</p>
+                    <p>@(string.IsNullOrWhiteSpace(Model?.Slogan) ? "پلتفرم ارتباط و همکاری آنلاین؛ جلسه، گفتگو و وبینار در یک جا." : Model.Slogan)</p>
                 }
                 else
                 {
@@ -64,6 +64,10 @@
                 <a asp-area="" asp-controller="Home" asp-action="Faq">پرسش‌های پرتکرار</a>
                 <a asp-area="" asp-controller="Account" asp-action="Login" asp-route-returnUrl="@(Context.Request.Path == "/" ? null : Context.Request.Path + Context.Request.QueryString)">ورود به حساب</a>
                 <a asp-area="" asp-controller="Home" asp-action="Rules">قوانین استفاده</a>
+                @if ((await SiteSettings.GetSiteAsync()).Privacy is not null)
+                {
+                    <a href="/privacy">حریم خصوصی</a>
+                }
             </nav>
             <div>
                 <h2>تماس</h2>

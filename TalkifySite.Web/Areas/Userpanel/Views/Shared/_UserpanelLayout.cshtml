@@ -14,6 +14,7 @@
         ("Password", "رمز عبور", "i-lock"), ("Settings", "تنظیمات", "i-gear")
     ];
     var name = string.IsNullOrWhiteSpace(User.Identity?.Name) ? User.FindFirstValue(ClaimTypes.MobilePhone) : User.Identity!.Name;
+    var userChat = (await SiteSettings.GetSiteAsync()).IsUserChatEnabled;
 }
 <!doctype html>
 <html lang="fa" dir="rtl">
@@ -21,7 +22,7 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="robots" content="noindex">
-    <title>@ViewData["Title"] | تاکیفای</title>
+    <title>@ViewData["Title"] | @((await SiteSettings.GetSiteAsync()).Name)</title>
     @await Component.InvokeAsync("SiteFavIcon")
     <link rel="stylesheet" href="~/talkify/css/bootstrap.rtl.min.css" asp-append-version="true">
     <link rel="stylesheet" href="~/talkify/css/theme.css" asp-append-version="true">
@@ -39,7 +40,7 @@
     <aside class="side offcanvas-lg offcanvas-start" id="side" tabindex="-1" aria-label="منوی پنل">
         <div class="side-top"><a class="brand" asp-area="" asp-controller="Home" asp-action="Index"><svg aria-hidden="true"><use href="#logo"/></svg><span dir="ltr">Talkify</span></a><button class="btn btn-icon d-lg-none" type="button" data-bs-dismiss="offcanvas" data-bs-target="#side" aria-label="بستن منو"><svg class="ico" aria-hidden="true"><use href="#i-x"/></svg></button></div>
         <ul class="side-nav">
-            @foreach (var (ctl, text, icon) in NavItems)
+            @foreach (var (ctl, text, icon) in NavItems.Where(x => x.Item1 != "Messages" || userChat))
             {
                 var on = ViewContext.RouteData.Values["controller"]?.ToString() == ctl;
                 <li><a class="side-link @(on ? "active" : "")" asp-area="Userpanel" asp-controller="@ctl" asp-action="Index" title="@text" aria-current="@(on ? "page" : null)"><svg class="ico" aria-hidden="true"><use href="#@icon"/></svg><span>@text</span></a></li>

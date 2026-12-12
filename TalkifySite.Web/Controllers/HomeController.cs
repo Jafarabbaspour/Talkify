@@ -130,6 +130,14 @@ public class HomeController(
 
     #endregion
     
+    #region Privacy
+
+    [Route("privacy")]
+    public async Task<IActionResult> Privacy() =>
+        (await siteSettingService.GetSiteAsync()).Privacy is { } text ? View("Privacy", text) : NotFound();
+
+    #endregion
+
     #region Rules
 
     [Route("rules")]

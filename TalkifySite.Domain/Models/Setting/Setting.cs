@@ -14,4 +14,7 @@ public class Setting:BaseEntity
     public string Copyright { get; set; }
     public string Rules { get; set; }
     public string? MainPageImage { get; set; }
+    public string? Privacy { get; set; }
+    /// <summary>Private messages between users; the support chat is separate and stays on.</summary>
+    public bool IsUserChatEnabled { get; set; } = true;
 }

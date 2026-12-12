@@ -7,8 +7,6 @@ public class SiteFavIconViewComponent(ISettingService siteSettingService) : View
 {
     public async Task<IViewComponentResult> InvokeAsync()
     {
-        // var siteFavIconNameViewModel = await siteSettingService.SiteFavIconAsync();
-        // ViewData["SiteFavIConName"] = siteFavIconNameViewModel.Value;
-        return View("SiteFavIcon");
+        return View("SiteFavIcon", (await siteSettingService.GetSiteAsync()).Favicon);
     }
 }

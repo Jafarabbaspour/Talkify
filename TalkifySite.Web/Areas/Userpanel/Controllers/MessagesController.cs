@@ -1,4 +1,5 @@
-﻿using TalkifySite.Web.Extensions;
+﻿using TalkifySite.Web.ActionFilters;
+using TalkifySite.Web.Extensions;
 using Microsoft.AspNetCore.RateLimiting;
 using System.Security.Claims;
 using Microsoft.AspNetCore.Mvc;
@@ -7,6 +8,7 @@ using TalkifySite.Application.Services.Interfaces;
 namespace TalkifySite.Web.Areas.Userpanel.Controllers;
 
 [AutoValidateAntiforgeryToken]
+[RequireUserChat]
 public class MessagesController(IMessageService messages) : UserpanelBaseController
 {
     private int UserId => int.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!);

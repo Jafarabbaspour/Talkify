@@ -14,6 +14,8 @@ public static class SettingMapper
           MainPageImageName = model.MainPageImage,
           SiteName = model.SiteName,
           Rules = model.Rules,
+          Privacy = model.Privacy,
+          IsUserChatEnabled = model.IsUserChatEnabled,
           Slogan = model.Slogan,
           LogoName = model.Logo,
           FooterLogoName  = model.FooterLogo,
@@ -28,6 +30,8 @@ public static class SettingMapper
         siteSetting.MainPageImage = model.MainPageImageName;
         siteSetting.SiteName = model.SiteName;
         siteSetting.Rules = model.Rules;
+        siteSetting.Privacy = model.Privacy;
+        siteSetting.IsUserChatEnabled = model.IsUserChatEnabled;
         siteSetting.Slogan = model.Slogan;
         siteSetting.Logo = model.LogoName;
         siteSetting.FooterLogo = model.FooterLogoName;

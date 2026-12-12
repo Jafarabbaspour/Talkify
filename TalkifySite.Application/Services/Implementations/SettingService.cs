@@ -10,6 +10,21 @@ namespace TalkifySite.Application.Services.Implementations;
 
 public class SettingService(ISettingRepository settingRepository) : ISettingService
 {
+    private SiteInfo? _site;
+
+    public async Task<SiteInfo> GetSiteAsync()
+    {
+        if (_site is not null) return _site;
+
+        var setting = await settingRepository.GetByIdAsync(1);
+        // "Default" and default-*.* are the seed placeholders
+        return _site = new SiteInfo(
+            string.IsNullOrWhiteSpace(setting?.SiteName) || setting.SiteName == "Default" ? "تاکیفای" : setting.SiteName,
+            setting?.Favicon?.EndsWith(".ico", StringComparison.OrdinalIgnoreCase) == true ? setting.Favicon : null,
+            setting?.IsUserChatEnabled ?? true,
+            string.IsNullOrWhiteSpace(setting?.Privacy) ? null : setting.Privacy);
+    }
+
     #region FillModelForUpdateASync
 
     public async Task<Result<AdminSiteSettingUpdateViewModel>> FillModelForUpdateAsync(short id)

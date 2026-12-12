@@ -15,4 +15,10 @@ public interface ISettingService
     Task<Result<FooterSiteSettingUpdateViewModel>> GetFooterItems();
 
     Task<Result<string>> GetRules();
+
+    /// <summary>What every page needs from the settings; read once per request.</summary>
+    Task<SiteInfo> GetSiteAsync();
 }
+
+/// <param name="Favicon">The uploaded icon's file name, or null to keep the built-in one.</param>
+public sealed record SiteInfo(string Name, string? Favicon, bool IsUserChatEnabled, string? Privacy);

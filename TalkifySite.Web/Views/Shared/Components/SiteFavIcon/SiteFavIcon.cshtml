@@ -1,7 +1,10 @@
 ﻿@using TalkifySite.Application.Statics
-@{
-   // var imageName = ViewData["SiteFavIConName"] as string;
+@model string?
+@if (Model is null)
+{
+    <link rel="icon" type="image/svg+xml" href="/talkify/images/favicon.svg">
 }
-<!--website-favicon-->
-@* <link href="@(FilePaths.SiteSettings + imageName)" rel="icon"/> *@
-<link rel="icon" type="image/svg+xml" href="/talkify/images/favicon.svg">
+else
+{
+    <link rel="icon" href="@(FilePaths.SiteSettings + Model)">
+}

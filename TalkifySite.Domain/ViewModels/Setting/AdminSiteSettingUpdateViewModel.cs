@@ -38,6 +38,12 @@ public class AdminSiteSettingUpdateViewModel
     
     [Display(Name = "قوانین و مقررات")]
     public string Rules { get; set; }
+
+    [Display(Name = "حریم خصوصی")]
+    public string? Privacy { get; set; }
+
+    [Display(Name = "گفتگوی خصوصی بین کاربران فعال باشد")]
+    public bool IsUserChatEnabled { get; set; }
     
     [Display(Name = "تصویر روی بنر صفحه اصلی")]
     public string? MainPageImageName { get; set; }

@@ -4,7 +4,7 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="robots" content="noindex">
-    <title>@ViewData["Title"] | تاکیفای</title>
+    <title>@ViewData["Title"] | @((await SiteSettings.GetSiteAsync()).Name)</title>
     @await Component.InvokeAsync("SiteFavIcon")
     <link rel="stylesheet" href="~/talkify/css/bootstrap.rtl.min.css" asp-append-version="true">
     <link rel="stylesheet" href="~/talkify/css/theme.css" asp-append-version="true">

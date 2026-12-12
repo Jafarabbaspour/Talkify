@@ -4,7 +4,7 @@
     <partial name="~/Areas/Admin/Views/Shared/_MetaTags.cshtml" />
     <partial name="~/Areas/Admin/Views/Shared/_HeaderReferencesPartial.cshtml" />
     @await RenderSectionAsync("Styles", false)
-    <title>تاکیفای | @ViewData["Title"]</title>
+    <title>@((await SiteSettings.GetSiteAsync()).Name) | @ViewData["Title"]</title>
 </head>
 <body>
     <div class="preloader"><div class="spinner-border lds-ripple img-fluid"></div></div>

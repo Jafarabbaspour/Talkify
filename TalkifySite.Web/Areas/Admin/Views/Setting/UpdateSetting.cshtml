@@ -63,13 +63,21 @@
                                     <label asp-for="CountOfCustomers"></label>
                                 </div>
                             </div>
-                            <div class="floating-labels my-lg-4 mb-5 mt-4 col-12 ">
-                                <div class="form-group ">
-                                    <textarea asp-for="Rules" type="text" class="form-control"
-                                              Ckeditor></textarea>
-                                    <span asp-validation-for="Rules" class="bar"></span>
-                                    <label asp-for="Rules"></label>
+                            <div class="col-12 mb-4">
+                                <div class="form-check form-switch">
+                                    <input asp-for="IsUserChatEnabled" class="form-check-input" role="switch"/>
+                                    <label asp-for="IsUserChatEnabled" class="form-check-label"></label>
                                 </div>
+                            </div>
+                            <div class="col-12 mb-4">
+                                <label asp-for="Privacy" class="mb-2"></label>
+                                <textarea asp-for="Privacy" class="form-control" Ckeditor></textarea>
+                                <span asp-validation-for="Privacy"></span>
+                            </div>
+                            <div class="col-12 mb-4">
+                                <label asp-for="Rules" class="mb-2"></label>
+                                <textarea asp-for="Rules" class="form-control" Ckeditor></textarea>
+                                <span asp-validation-for="Rules"></span>
                             </div>
                           
                             <div class="row col-12 mt-4">
