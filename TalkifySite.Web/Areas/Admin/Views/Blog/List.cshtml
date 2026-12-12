@@ -159,6 +159,9 @@
                                     <h6 class="fs-4 fw-semibold mb-0">تاریخ ایجاد</h6>
                                 </th>
                                 <th>
+                                    <h6 class="fs-4 fw-semibold mb-0">مفید بود؟ (بله / خیر)</h6>
+                                </th>
+                                <th>
                                     <h6 class="fs-4 fw-semibold mb-0">عملیات</h6>
                                 </th>
                             </tr>
@@ -187,6 +190,9 @@
                                     </td>
                                     <td>
                                         <p class="mb-0 fw-normal fs-4">@blog.CreatedDate.ToShamsiDateTime()</p>
+                                    </td>
+                                    <td>
+                                        <p class="mb-0 fw-normal fs-4">@(blog.BlogType == TalkifySite.Domain.Enums.Blog.BlogType.UserGuide ? $"{blog.UsefulYes} / {blog.UsefulNo}" : "-")</p>
                                     </td>
                                     <td>
                                         @if (blog.ShowBlogInHelpDeskSectionInMainPage)

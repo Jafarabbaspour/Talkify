@@ -38,8 +38,8 @@ public interface IBlogService
 
    #region Blog like
 
-   Task<bool> AddToUsefulCount(int blogId, int userId);
-   Task<bool> AddToTrashCount(int blogId, int userId);
+   Task<GuideVoteViewModel> GetGuideVoteAsync(int blogId, int? userId, string ipAddress);
+   Task<Result> VoteGuideAsync(string slug, int? userId, string ipAddress, bool isUseful);
 
    #endregion
 

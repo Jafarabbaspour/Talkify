@@ -24,5 +24,7 @@ public class AdminBlogViewModel
     public string? CategoryName { get; set; }
     public bool ShowBlogInSoftwareFeaturesSectionInMainPage { get; set; }
     public bool ShowBlogInHelpDeskSectionInMainPage { get; set; }
+    public int UsefulYes { get; set; }
+    public int UsefulNo { get; set; }
 
 }

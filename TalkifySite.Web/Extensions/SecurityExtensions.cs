@@ -31,6 +31,7 @@ internal static class SecurityExtensions
     internal const string Ticket = "ticket";
     internal const string Message = "message";
     internal const string MeetingToken = "meeting-token";
+    internal const string Feedback = "feedback";
 
     /// <summary>
     /// Defaults of every policy. "RateLimiting:{name}:PermitLimit" and ":WindowSeconds" override them.
@@ -56,7 +57,8 @@ internal static class SecurityExtensions
         [Ticket] = (20, 600),
         [Message] = (60, 60),
         // asked for again when a meeting reconnects
-        [MeetingToken] = (60, 600)
+        [MeetingToken] = (60, 600),
+        [Feedback] = (20, 600)
     };
 
     /// <summary>Ceiling for one client over all dynamic requests. Wide, because mobile operators share addresses.</summary>

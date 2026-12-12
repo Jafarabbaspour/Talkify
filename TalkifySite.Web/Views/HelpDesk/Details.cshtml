@@ -1,6 +1,7 @@
 ﻿@using TalkifySite.Application.Extensions
 @using TalkifySite.Application.Statics
 @using TalkifySite.Domain.ViewModels.Blog
+@using TalkifySite.Domain.ViewModels.Client.Blog
 @model TalkifySite.Domain.ViewModels.Client.Blog.ClientBlogDetailsViewModel
 @{
     ViewData["Title"] = Model.Title;
@@ -29,6 +30,25 @@
             <video class="w-100 rounded mb-4" controls preload="metadata" src="@(FilePaths.BlogVideo + Model.Video)"></video>
         }
         <div class="ck-content rich">@Html.Raw(Model.Description)</div>
+        @if (Model.BlogType == TalkifySite.Domain.Enums.Blog.BlogType.UserGuide && ViewData["Vote"] is GuideVoteViewModel vote)
+        {
+            <form id="useful" class="tk-card mt-4 d-flex flex-wrap align-items-center gap-2"
+                  asp-area="" asp-controller="HelpDesk" asp-action="Useful" asp-route-slug="@Model.Slug" method="post">
+                <strong class="me-auto">آیا این راهنما مفید بود؟</strong>
+                <button class="btn @(vote.Mine == true ? "btn-primary" : "btn-outline-secondary")" name="value" value="true"
+                        aria-pressed="@(vote.Mine == true ? "true" : "false")">
+                    بله@(vote.UsefulCount > 0 ? $" ({vote.UsefulCount})" : "")
+                </button>
+                <button class="btn @(vote.Mine == false ? "btn-primary" : "btn-outline-secondary")" name="value" value="false"
+                        aria-pressed="@(vote.Mine == false ? "true" : "false")">
+                    خیر
+                </button>
+                @if (vote.Mine is not null)
+                {
+                    <span class="text-secondary small w-100" role="status">نظر شما ثبت شد. سپاسگزاریم.</span>
+                }
+            </form>
+        }
     </article>
     <aside class="col-lg-4">
         <div class="tk-card mb-3">

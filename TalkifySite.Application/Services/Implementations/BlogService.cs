@@ -84,6 +84,11 @@ public class BlogService(IBlogRepository blogRepository, IBlogLikeRepository blo
 
         await blogRepository.FilterAsync(filter, conditions, x => x.MapToAdminBlogViewModel(), orders,
             includes: includes);
+
+        var votes = await blogLikeRepository.CountVotesAsync(filter.Entities.Select(x => x.Id).ToList());
+        foreach (var blog in filter.Entities)
+            (blog.UsefulYes, blog.UsefulNo) = votes.GetValueOrDefault(blog.Id);
+
         return filter;
     }
 
@@ -390,49 +395,44 @@ public class BlogService(IBlogRepository blogRepository, IBlogLikeRepository blo
 
     #endregion
 
-    public async Task<bool> AddToUsefulCount(int blogId, int userId)
+    #region Was this guide useful?
+
+    public async Task<GuideVoteViewModel> GetGuideVoteAsync(int blogId, int? userId, string ipAddress) =>
+        new((await FindVoteAsync(blogId, userId, ipAddress))?.IsUseful,
+            await blogLikeRepository.CountAsync(x => x.BlogId == blogId && x.IsUseful));
+
+    public async Task<Result> VoteGuideAsync(string slug, int? userId, string ipAddress, bool isUseful)
     {
-        var blogLikes = await blogLikeRepository.FirstOrDefaultAsync(x => x.UserId == userId && x.BlogId == blogId);
-        if (blogLikes is null)
-        {
-            var blogLike = new BlogLike
+        var guide = await blogRepository.FirstOrDefaultAsync(x =>
+            x.Slug == slug && !x.IsDeleted && x.BlogType == Domain.Enums.Blog.BlogType.UserGuide);
+        if (guide is null)
+            return Result.Failure(ErrorMessages.NotFoundError);
+
+        var vote = await FindVoteAsync(guide.Id, userId, ipAddress);
+        if (vote is null)
+            await blogLikeRepository.InsertAsync(new BlogLike
             {
-                UserId = userId,
-                BlogId = blogId,
-                UsefulCount = 1
-            };
+                BlogId = guide.Id, UserId = userId, IpAddress = ipAddress, IsUseful = isUseful, CreatedDate = DateTime.Now
+            });
+        else
+            vote.IsUseful = isUseful; // a person may change their mind
 
-            await blogLikeRepository.InsertAsync(blogLike);
+        try
+        {
             await blogLikeRepository.SaveChangesAsync();
-
-            return true;
+        }
+        catch (DbUpdateException)
+        {
+            // a second click arrived at the same moment: the unique index kept one vote
         }
 
-        blogLikes.UsefulCount++;
-        await blogLikeRepository.SaveChangesAsync();
-        return true;
+        return Result.Success();
     }
 
-    public async Task<bool> AddToTrashCount(int blogId, int userId)
-    {
-        var blogLikes = await blogLikeRepository.FirstOrDefaultAsync(x => x.UserId == userId && x.BlogId == blogId);
-        if (blogLikes is null)
-        {
-            var blogLike = new BlogLike
-            {
-                UserId = userId,
-                BlogId = blogId,
-                TrashCount = 1
-            };
+    private Task<BlogLike?> FindVoteAsync(int blogId, int? userId, string ipAddress) =>
+        userId is { } id
+            ? blogLikeRepository.FirstOrDefaultAsync(x => x.BlogId == blogId && x.UserId == id)
+            : blogLikeRepository.FirstOrDefaultAsync(x => x.BlogId == blogId && x.UserId == null && x.IpAddress == ipAddress);
 
-            await blogLikeRepository.InsertAsync(blogLike);
-            await blogLikeRepository.SaveChangesAsync();
-
-            return true;
-        }
-
-        blogLikes.TrashCount++;
-        await blogLikeRepository.SaveChangesAsync();
-        return true;
-    }
+    #endregion
 }
