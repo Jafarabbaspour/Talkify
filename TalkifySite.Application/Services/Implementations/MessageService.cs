@@ -1,4 +1,4 @@
-using TalkifySite.Application.Services.Interfaces;
+﻿using TalkifySite.Application.Services.Interfaces;
 using TalkifySite.Domain.Contracts;
 using TalkifySite.Domain.Models.Meeting;
 using TalkifySite.Domain.Shared;
@@ -65,7 +65,13 @@ public class MessageService(
         return fresh.Select(m => Map(m, userId)).ToList();
     }
 
-    public async Task<Result<ChatMessageViewModel>> SendAsync(int userId, int otherUserId, string text)
+    public Task<Result<ChatMessageViewModel>> SendAsync(int userId, int otherUserId, string text)
+    {
+        var (first, second) = Pair(userId, otherUserId);
+        return messages.RunExclusiveAsync($"chat-{first}-{second}", () => SendLockedAsync(userId, otherUserId, text), r => r.IsSuccess);
+    }
+
+    private async Task<Result<ChatMessageViewModel>> SendLockedAsync(int userId, int otherUserId, string text)
     {
         text = (text ?? "").Trim();
         if (text.Length == 0) return Result.Failure<ChatMessageViewModel>("پیام خالی است.");

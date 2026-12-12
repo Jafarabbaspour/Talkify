@@ -50,6 +50,9 @@ public class WalletTransactionConfig : IEntityTypeConfiguration<WalletTransactio
 
         #region Constraints
 
+        // a bank callback and an admin must not both move money for one transaction: the second save fails
+        builder.Property(x => x.Status).IsConcurrencyToken();
+
         builder.ToTable(t =>
         {
 

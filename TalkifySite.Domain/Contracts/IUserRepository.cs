@@ -10,5 +10,11 @@ public interface IUserRepository : IEfRepository<User>
 
     /// <summary>Uses the code up; false when another request already did.</summary>
     Task<bool> TryConsumeCodeAsync(int userId, string code);
+
+    /// <summary>Stores a new code only when no code is alive; false means another request just issued one.</summary>
+    Task<bool> TryIssueCodeAsync(int userId, string code, DateTime expires);
+
+    /// <summary>Lets a new code be asked for at once, after this one could not be sent.</summary>
+    Task ExpireCodeAsync(int userId, string code);
 }
 

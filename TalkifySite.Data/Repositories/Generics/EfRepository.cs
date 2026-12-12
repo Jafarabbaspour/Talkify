@@ -418,6 +418,22 @@ public class EfRepository<TEntity, TKey> : IEfRepository<TEntity, TKey>
 
         return await query.SumAsync(selector, cancellationToken);
     }
+
+    public async Task<TResult> RunExclusiveAsync<TResult>(string resource, Func<Task<TResult>> action,
+        Func<TResult, bool>? keep = null)
+    {
+        await using var transaction = await Context.Database.BeginTransactionAsync();
+        await Context.Database.ExecuteSqlAsync($"""
+            DECLARE @result int;
+            EXEC @result = sp_getapplock @Resource = {resource}, @LockMode = 'Exclusive',
+                @LockOwner = 'Transaction', @LockTimeout = 10000;
+            IF @result < 0 THROW 50000, 'The lock was not granted', 1;
+            """);
+
+        var result = await action();
+        if (keep?.Invoke(result) ?? true) await transaction.CommitAsync();
+        return result;
+    }
 }
 
 public class EfRepository<TEntity>(TalkifySiteDbContext context)

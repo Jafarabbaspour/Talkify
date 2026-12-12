@@ -4978,6 +4978,10 @@ namespace TalkifySite.Data.Migrations
 
                     b.HasKey("Id");
 
+                    b.HasIndex("Mobile")
+                        .IsUnique()
+                        .HasFilter("[IsDeleted] = 0");
+
                     b.ToTable("Users");
                 });
 
@@ -5135,6 +5139,7 @@ namespace TalkifySite.Data.Migrations
                         .HasColumnType("decimal(18,2)");
 
                     b.Property<byte>("Status")
+                        .IsConcurrencyToken()
                         .HasColumnType("tinyint");
 
                     b.Property<string>("TrackingCode")

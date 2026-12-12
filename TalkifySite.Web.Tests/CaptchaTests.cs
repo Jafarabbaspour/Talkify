@@ -114,12 +114,12 @@ public sealed class CaptchaTests(AppFixture app) : IAsyncLifetime
         }
 
         await guest.PostAsync($"/w/{code}/register", ("Name", "A B"), ("Mobile", "09121234567"));
-        Assert.Equal(0, await app.DbAsync(db => db.WebinarRegistrations.CountAsync()));
+        Assert.Equal(0, await app.DbAsync(db => db.WebinarRegistrations.CountAsync(x => x.Webinar.Meeting.Code == code)));
 
         var (webinarId, webinarAnswer) = await SolveAsync(guest, $"/w/{code}");
         await guest.PostAsync($"/w/{code}/register", ("Name", "A B"), ("Mobile", "09121234567"),
             ("CaptchaChallengeId", webinarId), ("CaptchaToken", webinarAnswer));
-        Assert.Equal(1, await app.DbAsync(db => db.WebinarRegistrations.CountAsync()));
+        Assert.Equal(1, await app.DbAsync(db => db.WebinarRegistrations.CountAsync(x => x.Webinar.Meeting.Code == code)));
     }
 
     [Fact]

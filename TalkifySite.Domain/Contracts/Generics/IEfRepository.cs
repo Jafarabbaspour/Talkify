@@ -338,6 +338,14 @@ public interface IEfRepository<TEntity, TKey>
     /// <exception cref="OperationCanceledException">If the <see cref="CancellationToken" /> is canceled.</exception>
     Task SaveChangesAsync(CancellationToken cancellationToken = default);
 
+    /// <summary>
+    /// Runs the action in a transaction that holds a database lock named <paramref name="resource"/>, so callers with
+    /// the same name run one after another, on every server. Rolled back when it throws or <paramref name="keep"/>
+    /// says no.
+    /// </summary>
+    Task<TResult> RunExclusiveAsync<TResult>(string resource, Func<Task<TResult>> action,
+        Func<TResult, bool>? keep = null);
+
 
     /// <summary>
     /// Asynchronously computes the sum of the sequence of values that is obtained by invoking a projection function on each element of the input sequence.

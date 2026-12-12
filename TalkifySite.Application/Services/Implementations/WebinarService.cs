@@ -81,21 +81,32 @@ public class WebinarService(
 
     public async Task<Result<Guid>> RegisterAsync(string code, WebinarRegisterViewModel model)
     {
-        var w = await webinars.FirstOrDefaultAsync(x => x.Meeting.Code == code && !x.IsDeleted, null, default, "Meeting", "Registrations");
+        var w = await webinars.FirstOrDefaultAsync(x => x.Meeting.Code == code && !x.IsDeleted, null, default, "Meeting");
         if (w is null || w.Meeting.Status is MeetingStatus.Ended or MeetingStatus.Canceled)
             return Result.Failure<Guid>("ثبت‌نام این وبینار بسته است.");
 
-        // The same mobile number registering again gets its existing ticket back instead of a second seat.
-        var existing = w.Registrations.FirstOrDefault(r => r.Mobile == model.Mobile);
-        if (existing is not null) return Result.Success(existing.Key);
-        if (w.Registrations.Count >= w.Capacity) return Result.Failure<Guid>("ظرفیت ثبت‌نام تکمیل شده است.");
-
+        var taken = 0;
         var reg = new WebinarRegistration { WebinarId = w.Id, Name = model.Name.Trim(), Mobile = model.Mobile, Email = model.Email?.Trim(), Key = Guid.NewGuid() };
-        await registrations.InsertAsync(reg);
-        await registrations.SaveChangesAsync();
-        await notifications.CreateAsync(w.OwnerUserId, NotificationType.People, "ثبت‌نام تازه در وبینار",
-            $"{reg.Name} در «{w.Meeting.Title}» ثبت‌نام کرد. ({w.Registrations.Count + 1} از {w.Capacity})", $"/Userpanel/Webinars/Details/{w.Id}");
-        return Result.Success(reg.Key);
+
+        // one registration at a time per webinar: counting and taking the seat must be one step
+        var seat = await registrations.RunExclusiveAsync($"webinar-{w.Id}", async () =>
+        {
+            // The same mobile number registering again gets its existing ticket back instead of a second seat.
+            var existing = await registrations.FirstOrDefaultAsync(r => r.WebinarId == w.Id && r.Mobile == model.Mobile);
+            if (existing is not null) return Result.Success(existing.Key);
+
+            taken = await registrations.CountAsync(r => r.WebinarId == w.Id);
+            if (taken >= w.Capacity) return Result.Failure<Guid>("ظرفیت ثبت‌نام تکمیل شده است.");
+
+            await registrations.InsertAsync(reg);
+            await registrations.SaveChangesAsync();
+            return Result.Success(reg.Key);
+        }, r => r.IsSuccess);
+
+        if (seat.IsSuccess && seat.Value == reg.Key)
+            await notifications.CreateAsync(w.OwnerUserId, NotificationType.People, "ثبت‌نام تازه در وبینار",
+                $"{reg.Name} در «{w.Meeting.Title}» ثبت‌نام کرد. ({taken + 1} از {w.Capacity})", $"/Userpanel/Webinars/Details/{w.Id}");
+        return seat;
     }
 
     public async Task<Result<Guid>> EnterAsync(string code, Guid registrationKey, int? userId, Guid? existingRoomKey)

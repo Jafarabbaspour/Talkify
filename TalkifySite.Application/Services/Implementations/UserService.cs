@@ -110,7 +110,7 @@ public class UserService(
     {
         #region Validations
 
-        if (!model.Mobile.IsNullOrEmptyOrWhiteSpace() && await userRepository.AnyAsync(x => x.Mobile == model.Mobile && x.IsActive && !x.IsDeleted))
+        if (!model.Mobile.IsNullOrEmptyOrWhiteSpace() && await userRepository.AnyAsync(x => x.Mobile == model.Mobile && !x.IsDeleted))
             return Result.Failure(string.Format(ErrorMessages.ConflictError, "شماره موبایل"));
 
         // an admin-set password follows the same rule as one the user picks
@@ -141,7 +141,15 @@ public class UserService(
         #endregion
 
         await userRepository.InsertAsync(user);
-        await userRepository.SaveChangesAsync();
+        try
+        {
+            await userRepository.SaveChangesAsync();
+        }
+        catch (Microsoft.EntityFrameworkCore.DbUpdateException)
+        {
+            // another request registered this mobile between the check and the insert
+            return Result.Failure(string.Format(ErrorMessages.ConflictError, "شماره موبایل"));
+        }
 
         return Result.Success(SuccessMessages.InsertSuccessfullyDone);
     }
@@ -153,7 +161,7 @@ public class UserService(
         if (model.Id < 1)
             return Result.Failure(ErrorMessages.BadRequestError);
 
-        if (model.IsActive && await userRepository.AnyAsync(x => x.Mobile == model.Mobile && x.Id != model.Id && x.IsActive && !x.IsDeleted))
+        if (model.IsActive && await userRepository.AnyAsync(x => x.Mobile == model.Mobile && x.Id != model.Id && !x.IsDeleted))
             return Result.Failure(string.Format(ErrorMessages.ConflictActiveUserError, "ویرایش"));
 
         #endregion
@@ -204,7 +212,7 @@ public class UserService(
         if (user is null)
             return Result.Failure(ErrorMessages.NotFoundError);
         
-        if (!user.Mobile.IsNullOrEmptyOrWhiteSpace() && await userRepository.AnyAsync(x => x.Mobile == user.Mobile && x.Id != user.Id && x.IsActive && !x.IsDeleted))
+        if (!user.Mobile.IsNullOrEmptyOrWhiteSpace() && await userRepository.AnyAsync(x => x.Mobile == user.Mobile && x.Id != user.Id && !x.IsDeleted))
             return Result.Failure(string.Format(ErrorMessages.ConflictActiveUserError, "بازگردانی"));
 
 
@@ -236,7 +244,15 @@ public class UserService(
 
         user = UserMapper.MapToNewUser(mobile);
         await userRepository.InsertAsync(user);
-        await userRepository.SaveChangesAsync();
+        try
+        {
+            await userRepository.SaveChangesAsync();
+        }
+        catch (Microsoft.EntityFrameworkCore.DbUpdateException)
+        {
+            // another request registered this mobile between the check and the insert
+            return Result.Failure<AccountOtpChallengeViewModel>(string.Format(ErrorMessages.ConflictError, "شماره موبایل"));
+        }
 
         return await CreateOtpChallengeAsync(user);
     }
@@ -399,25 +415,25 @@ public class UserService(
             user.ActiveCodeExpireTime <= DateTime.Now)
         {
             var previousCode = user.ActiveCode;
+            string code;
             do
             {
-                user.ActiveCode = Common.GenerateRandomNumericCode(6);
-            } while (user.ActiveCode == previousCode);
+                code = Common.GenerateRandomNumericCode(6);
+            } while (code == previousCode);
 
-            user.ActiveCodeExpireTime = DateTime.Now.AddMinutes(2);
-            user.ActiveCodeAttempts = 0;
-            userRepository.Update(user);
-            await userRepository.SaveChangesAsync();
-
-            var sendResult = await SendOtpCodeSmsAsync(
-                string.Format(SmsMessages.ConfirmationCode, user.ActiveCode), user.Mobile, user.ActiveCode);
-            if (sendResult.IsFailure)
+            var expires = DateTime.Now.AddMinutes(2);
+            if (await userRepository.TryIssueCodeAsync(user.Id, code, expires))
             {
-                user.ActiveCodeExpireTime = DateTime.Now;
-                userRepository.Update(user);
-                await userRepository.SaveChangesAsync();
-                return Result.Failure<AccountOtpChallengeViewModel>(sendResult.Message ?? ErrorMessages.SmsDidNotSendError);
+                var sendResult = await SendOtpCodeSmsAsync(string.Format(SmsMessages.ConfirmationCode, code), user.Mobile, code);
+                if (sendResult.IsFailure)
+                {
+                    await userRepository.ExpireCodeAsync(user.Id, code);
+                    return Result.Failure<AccountOtpChallengeViewModel>(sendResult.Message ?? ErrorMessages.SmsDidNotSendError);
+                }
             }
+
+            // ours, or that of the request which issued the code a moment earlier
+            user.ActiveCodeExpireTime = expires;
         }
 
         return Result.Success(new AccountOtpChallengeViewModel
@@ -659,12 +675,11 @@ public class UserService(
             randomCode = Common.GenerateRandomNumericCode(6);
         }
 
+        var expires = DateTime.Now.AddMinutes(1.5);
+        if (!await userRepository.TryIssueCodeAsync(user.Id, randomCode, expires))
+            return Result.Failure<ClientOtpCodeForPasswordViewModel>(ErrorMessages.ActiveCodeExpireDateTime);
         user.ActiveCode = randomCode;
-        user.ActiveCodeExpireTime = DateTime.Now.AddMinutes(1.5);
-        // a new code gets its own tries
-        user.ActiveCodeAttempts = 0;
-        userRepository.Update(user);
-        await userRepository.SaveChangesAsync();
+        user.ActiveCodeExpireTime = expires;
 
         return (await SendOtpCodeSmsAsync(string.Format(SmsMessages.ConfirmationCodeForPassword,user.ActiveCode), user.Mobile, user.ActiveCode)).IsSuccess
             ? Result.Success(user.MapToClientOtpCodeForPasswordViewModel(), SuccessMessages.OtpSentSuccessfullyDone)

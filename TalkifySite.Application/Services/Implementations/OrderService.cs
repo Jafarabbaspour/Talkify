@@ -229,68 +229,69 @@ public class OrderService(
     }
 
     /// <summary>
-    /// Takes the price out of the wallet (one atomic UPDATE), then writes the order, the wallet row and the user's plan.
-    /// If anything after the debit fails the money is put back, so a failure never costs the buyer.
+    /// Takes the price out of the wallet, then writes the order, the wallet row and the user's plan: all or nothing,
+    /// one purchase at a time per buyer.
     /// </summary>
     private async Task<Result> PlaceOrderAsync(int userId, PlanItem item, DiscountCalculationViewModel calc, Wallet wallet, string? ip, Guid? paymentRequestId)
     {
-        var price = calc.FinalAmount;
+        var placed = await orders.RunExclusiveAsync($"plan-user-{userId}",
+            () => WriteOrderAsync(userId, item, calc, wallet, ip, paymentRequestId), r => r.IsSuccess);
+        if (placed.IsFailure) return Result.Failure(placed.Message!);
 
-        if (price > 0 && !await wallets.TryDebitAsync(wallet.Id, price))
-            return Result.Failure("موجودی کیف پول کافی نیست.");
-
-        OrderEntity order;
-        UserPlan plan;
-        try
-        {
-            // the last use of a code goes to whoever takes it first; the money goes back when this buyer lost
-            if (calc.DiscountId is { } discountId && !await discounts.TryConsumeUsageAsync(discountId))
-            {
-                if (price > 0) await wallets.CreditAsync(wallet.Id, price);
-                return Result.Failure("ظرفیت استفاده از این کد تخفیف تمام شده است.");
-            }
-
-            var now = DateTime.Now;
-            plan = await StartPlanAsync(userId, item, now);
-
-            order = new OrderEntity
-            {
-                UserId = userId, PlanItemId = item.Id, TrackingCode = ShortLinkGenerators.GenerateBuyPlanTrackingCode(),
-                PlanTitle = item.Plan.Title, LengthTitle = item.PlanLength.GetEnumName(), PlanPrice = calc.PlanPrice,
-                DiscountAmount = calc.DiscountAmount, FinalAmount = price, DiscountType = calc.DiscountType, DiscountCodeId = calc.DiscountId,
-                StartDate = plan.StartDate, ExpireDate = plan.EndDate, UserPlan = plan
-            };
-            await orders.InsertAsync(order);
-
-            if (price > 0)
-            {
-                var after = await wallets.GetBalanceAsync(wallet.Id);
-                await walletTransactions.InsertAsync(new WalletTransaction
-                {
-                    WalletId = wallet.Id, UserId = userId, Order = order, Type = WalletTransactionType.Withdrawal,
-                    Status = WalletTransactionStatus.Successful, Price = price, BalanceBefore = after + price, BalanceAfter = after,
-                    TrackingCode = ShortLinkGenerators.GenerateBuyPlanTrackingCode(), IP = ip, Description = $"خرید {item.Plan.Title} ({order.LengthTitle})"
-                });
-            }
-
-            if (paymentRequestId is { } id)
-            {
-                var request = await paymentRequests.FirstOrDefaultAsync(x => x.Id == id);
-                if (request is not null) request.Order = order;
-            }
-
-            await orders.SaveChangesAsync();
-        }
-        catch (Exception)
-        {
-            if (price > 0) await wallets.CreditAsync(wallet.Id, price);
-            throw;
-        }
-
+        var order = placed.Value;
         await adminNotifications.PurchaseCompletedAsync(order);
         await notifications.CreateAsync(userId, Domain.Enums.Meeting.NotificationType.System, "طرح شما فعال شد",
-            $"{item.Plan.Title} ({order.LengthTitle}) تا {(plan.EndDate is { } end ? end.ToShamsi() : "بدون محدودیت زمانی")} فعال است.", "/Userpanel/Subscription/Orders");
+            $"{item.Plan.Title} ({order.LengthTitle}) تا {(order.ExpireDate is { } end ? end.ToShamsi() : "بدون محدودیت زمانی")} فعال است.", "/Userpanel/Subscription/Orders");
         return Result.Success(SuccessMessages.SuccessfullyDone);
+    }
+
+    private async Task<Result<OrderEntity>> WriteOrderAsync(int userId, PlanItem item, DiscountCalculationViewModel calc, Wallet wallet, string? ip, Guid? paymentRequestId)
+    {
+        var price = calc.FinalAmount;
+
+        // a second click on "buy" must not buy (and charge) the same thing again
+        var justNow = DateTime.Now.AddSeconds(-10);
+        if (paymentRequestId is null && await orders.AnyAsync(x => x.UserId == userId && x.PlanItemId == item.Id && x.CreatedDate > justNow))
+            return Result.Failure<OrderEntity>("این خرید همین حالا ثبت شد؛ سفارش‌های خود را ببینید.");
+
+        if (price > 0 && !await wallets.TryDebitAsync(wallet.Id, price))
+            return Result.Failure<OrderEntity>("موجودی کیف پول کافی نیست.");
+
+        // the last use of a code goes to whoever takes it first; the rollback returns this buyer's money
+        if (calc.DiscountId is { } discountId && !await discounts.TryConsumeUsageAsync(discountId))
+            return Result.Failure<OrderEntity>("ظرفیت استفاده از این کد تخفیف تمام شده است.");
+
+        var now = DateTime.Now;
+        var plan = await StartPlanAsync(userId, item, now);
+
+        var order = new OrderEntity
+        {
+            UserId = userId, PlanItemId = item.Id, TrackingCode = ShortLinkGenerators.GenerateBuyPlanTrackingCode(),
+            PlanTitle = item.Plan.Title, LengthTitle = item.PlanLength.GetEnumName(), PlanPrice = calc.PlanPrice,
+            DiscountAmount = calc.DiscountAmount, FinalAmount = price, DiscountType = calc.DiscountType, DiscountCodeId = calc.DiscountId,
+            StartDate = plan.StartDate, ExpireDate = plan.EndDate, UserPlan = plan
+        };
+        await orders.InsertAsync(order);
+
+        if (price > 0)
+        {
+            var after = await wallets.GetBalanceAsync(wallet.Id);
+            await walletTransactions.InsertAsync(new WalletTransaction
+            {
+                WalletId = wallet.Id, UserId = userId, Order = order, Type = WalletTransactionType.Withdrawal,
+                Status = WalletTransactionStatus.Successful, Price = price, BalanceBefore = after + price, BalanceAfter = after,
+                TrackingCode = ShortLinkGenerators.GenerateBuyPlanTrackingCode(), IP = ip, Description = $"خرید {item.Plan.Title} ({order.LengthTitle})"
+            });
+        }
+
+        if (paymentRequestId is { } id)
+        {
+            var request = await paymentRequests.FirstOrDefaultAsync(x => x.Id == id);
+            if (request is not null) request.Order = order;
+        }
+
+        await orders.SaveChangesAsync();
+        return Result.Success(order);
     }
 
     /// <summary>The same plan item again extends it from where it ends; a different one replaces the current plan from now (no proration).</summary>

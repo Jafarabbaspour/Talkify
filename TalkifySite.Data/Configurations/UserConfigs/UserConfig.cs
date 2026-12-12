@@ -28,6 +28,8 @@ namespace TalkifySite.Data.Configurations.UserConfigs
                 .HasMaxLength(500)
                 .IsRequired(false);
 
+            builder.HasIndex(x => x.Mobile).IsUnique().HasFilter("[IsDeleted] = 0");
+
             builder.Property(x => x.Mobile)
                 .HasMaxLength(11)
                 .IsRequired();

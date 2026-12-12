@@ -87,31 +87,41 @@ public class WalletService(
         var wallet = await walletRepository.FirstOrDefaultAsync(x => x.Id == transaction.WalletId);
         if (wallet is null) return Result.Failure(ErrorMessages.NotFoundError);
 
-        // undo what the old status did to the balance, then apply what the new one does
-        var undo = transaction.Status == WalletTransactionStatus.Successful
-            ? (transaction.Type == WalletTransactionType.Deposit ? -transaction.Price : transaction.Price) : 0;
-        var apply = model.Status == WalletTransactionStatus.Successful
-            ? (transaction.Type == WalletTransactionType.Deposit ? transaction.Price : -transaction.Price) : 0;
-        var delta = undo + apply;
-
-        var before = await walletRepository.GetBalanceAsync(wallet.Id);
-        if (delta < 0 && !await walletRepository.TryDebitAsync(wallet.Id, -delta))
-            return Result.Failure(ErrorMessages.BadRequestError);
-        if (delta > 0) await walletRepository.CreditAsync(wallet.Id, delta);
-        var after = await walletRepository.GetBalanceAsync(wallet.Id);
-
-        var oldStatus = transaction.Status;
-        transaction.Status = model.Status;
-        transaction.BalanceBefore = before;
-        transaction.BalanceAfter = after;
-        walletTransactionRepository.Update(transaction);
-
-        await walletTransactionAuditRepository.InsertAsync(new WalletTransactionAudit
+        var changed = await walletTransactionRepository.RunExclusiveAsync($"wallet-tx-{transaction.Id}", async () =>
         {
-            WalletTransactionId = transaction.Id, AdminUserId = model.AdminUserId, OldStatus = oldStatus, NewStatus = model.Status,
-            BalanceBefore = before, BalanceAfter = after, Description = model.Description.Trim(), IP = model.IP, UserAgent = model.UserAgent
-        });
-        await walletTransactionRepository.SaveChangesAsync();
+            // read again under the lock: another admin may have changed it a moment ago
+            var oldStatus = await walletTransactionRepository.GetStatusAsync(transaction.Id);
+            if (oldStatus != transaction.Status || oldStatus == model.Status)
+                return Result.Failure(ErrorMessages.BadRequestError);
+
+            // undo what the old status did to the balance, then apply what the new one does
+            var undo = oldStatus == WalletTransactionStatus.Successful
+                ? (transaction.Type == WalletTransactionType.Deposit ? -transaction.Price : transaction.Price) : 0;
+            var apply = model.Status == WalletTransactionStatus.Successful
+                ? (transaction.Type == WalletTransactionType.Deposit ? transaction.Price : -transaction.Price) : 0;
+            var delta = undo + apply;
+
+            var before = await walletRepository.GetBalanceAsync(wallet.Id);
+            if (delta < 0 && !await walletRepository.TryDebitAsync(wallet.Id, -delta))
+                return Result.Failure(ErrorMessages.BadRequestError);
+            if (delta > 0) await walletRepository.CreditAsync(wallet.Id, delta);
+            var after = await walletRepository.GetBalanceAsync(wallet.Id);
+
+            transaction.Status = model.Status;
+            transaction.BalanceBefore = before;
+            transaction.BalanceAfter = after;
+            walletTransactionRepository.Update(transaction);
+
+            await walletTransactionAuditRepository.InsertAsync(new WalletTransactionAudit
+            {
+                WalletTransactionId = transaction.Id, AdminUserId = model.AdminUserId, OldStatus = oldStatus, NewStatus = model.Status,
+                BalanceBefore = before, BalanceAfter = after, Description = model.Description.Trim(), IP = model.IP, UserAgent = model.UserAgent
+            });
+            await walletTransactionRepository.SaveChangesAsync();
+            return Result.Success();
+        }, r => r.IsSuccess);
+        if (changed.IsFailure) return changed;
+
         return Result.Success(SuccessMessages.UpdateSuccessfullyDone);
     }
 

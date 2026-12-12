@@ -70,7 +70,18 @@ public class SupportChatService(
         return page;
     }
 
-    public async Task<Result<SupportMessageViewModel>> SendAsVisitorAsync(
+    public Task<Result<SupportMessageViewModel>> SendAsVisitorAsync(
+        SupportVisitor visitor,
+        string? text,
+        IFormFile? file,
+        CancellationToken cancellationToken = default)
+    {
+        // one message at a time per visitor, so a double send cannot open two conversations
+        var owner = visitor.UserId?.ToString() ?? (string.IsNullOrEmpty(visitor.Token) ? "none" : Hash(visitor.Token));
+        return conversationRepository.RunExclusiveAsync($"support-{owner}", () => SendAsVisitorAsyncLocked(visitor, text, file, cancellationToken), r => r.IsSuccess);
+    }
+
+    private async Task<Result<SupportMessageViewModel>> SendAsVisitorAsyncLocked(
         SupportVisitor visitor,
         string? text,
         IFormFile? file,
