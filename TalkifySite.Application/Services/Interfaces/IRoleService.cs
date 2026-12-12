@@ -23,7 +23,7 @@ public interface IRoleService
 
     #region RolePermission
 
-    Task<Result> SetPermissionToRoleAsync(AdminSetPermissionToRoleViewModel model);
+    Task<Result> SetPermissionToRoleAsync(AdminSetPermissionToRoleViewModel model, int actorId);
 
     Task<List<short>> GetRoleSelectedPermissionAsync(short roleId);
 
@@ -33,7 +33,10 @@ public interface IRoleService
 
     Task<bool> IsUserAdminAsync(int userId);
 
-    Task<Result> SetRoleToUserAsync(AdminSetRoleToUserViewModel model);
+    Task<Result> SetRoleToUserAsync(AdminSetRoleToUserViewModel model, int actorId);
+
+    /// <summary>Only a full admin may edit or delete a full admin.</summary>
+    Task<bool> CanManageUserAsync(int actorId, int targetUserId);
     
     #endregion
 }

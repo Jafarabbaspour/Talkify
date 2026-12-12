@@ -61,26 +61,23 @@
                                         </label>
                                         <input type="file" asp-for="Image" class="d-none" ImageInput="1"/>
                                         <span asp-validation-for="Image"></span>
+                                        <small class="d-block mt-2 text-muted">اندازه پیشنهادی تصویر: ۱۶۰۰ × ۳۲۰ پیکسل (نسبت ۵ به ۱)</small>
                                     </div>
                                 </div>
                             </div>
                             
                             <div class="row col-12 mt-5 mt-md-0 mb-md-5">
-                                <div class="floating-labels col-12 col-md-6 mt-5 mt-md-0 mb-md-5">
+                                <div class="floating-labels col-12 col-md-4 mt-5 mt-md-0 mb-md-5">
                                     <div class="form-group mt-2">
-                                        <select class="form-control form-select" asp-for="ReportageSection"
-                                                asp-items="@Html.GetEnumSelectList<ReportageSection>()"></select>
+                                        <select class="form-control form-select" asp-for="Placement"
+                                                asp-items="@Html.GetEnumSelectList<ReportagePlacement>()">
+                                            <option value="">انتخاب محل نمایش</option>
+
+                                        </select>
                                         <span class="bar"></span>
                                     </div>
                                 </div>
-                                <div class="floating-labels col-12 col-md-6 mt-5 mt-md-0 mb-md-5">
-                                    <div class="form-group mt-2">
-                                        <select class="form-control form-select" asp-for="ReportageLocation"
-                                                asp-items="@Html.GetEnumSelectList<ReportageLocation>()"></select>
-                                        <span class="bar"></span>
-                                    </div>
-                                </div>
-                                <div class="floating-labels col-12 col-md-6 mt-5 mt-md-0 mb-md-5 ">
+                                <div class="floating-labels col-12 col-md-4 mt-5 mt-md-0 mb-md-5 ">
                                     <div class="form-group">
                                         <input asp-for="FromDate" autocomplete="off" readonly="readonly"
                                                class="form-control" datepicker>
@@ -89,7 +86,7 @@
                                         <span asp-validation-for="FromDate"></span>
                                     </div>
                                 </div>
-                                <div class="floating-labels col-12 col-md-6 mt-5 mt-md-0 mb-md-5 ">
+                                <div class="floating-labels col-12 col-md-4 mt-5 mt-md-0 mb-md-5 ">
                                     <div class="form-group">
                                         <input asp-for="ToDate" autocomplete="off" readonly="readonly"
                                                class="form-control" datepicker>

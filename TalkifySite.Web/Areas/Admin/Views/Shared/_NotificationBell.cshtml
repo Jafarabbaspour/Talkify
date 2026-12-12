@@ -1,0 +1,23 @@
+﻿@* Header bell; admin-notifications.js fills the menu. Rendered once per header layout, so no ids. *@
+@using TalkifySite.Web.Extensions
+@using TalkifySite.Data.Statics
+@if (await Context.HasPermissionAsync(PermissionName.NotificationList))
+{
+    <li invoke-permission="@PermissionName.NotificationList" class="nav-item dropdown" data-notification-center
+    data-feed-url="@Url.Action("Dropdown", "Notification", new { area = "Admin" })">
+    <a class="nav-link nav-icon-hover-bg rounded-circle position-relative" href="javascript:void(0)" role="button"
+       data-bs-toggle="dropdown" aria-expanded="false" aria-label="اعلان‌ها">
+        <i class="fa-regular fa-bell fs-6" aria-hidden="true"></i>
+        <span class="position-absolute top-0 start-50 badge rounded-pill bg-danger" style="font-size: .6rem"
+              data-notification-badge aria-live="polite" hidden></span>
+    </a>
+    @* the bell sits near the left edge of the RTL header, so the menu opens towards the right *@
+    <div class="dropdown-menu content-dd dropdown-menu-animate-up py-0" style="left: 0; right: auto"
+         data-notification-menu>
+        <p class="text-center py-4 mb-0">
+            <a invoke-permission="@PermissionName.NotificationList" asp-area="Admin" asp-controller="Notification" asp-action="List">همه اعلان‌ها</a>
+        </p>
+    </div>
+</li>
+
+}

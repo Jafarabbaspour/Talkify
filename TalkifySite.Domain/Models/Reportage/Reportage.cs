@@ -21,9 +21,8 @@ public class Reportage:BaseEntity<short>
     
     public DateTime? ToDate { get; set; }
 
-    public ReportageLocation ReportageLocation { get; set; }
-
-    public ReportageSection ReportageSection { get; set; }
+    /// <summary>Place of the site that shows the banner. 0 (not chosen) shows nowhere.</summary>
+    public ReportagePlacement Placement { get; set; }
 
     #endregion
 }

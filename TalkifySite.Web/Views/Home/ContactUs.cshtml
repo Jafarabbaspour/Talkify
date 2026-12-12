@@ -3,6 +3,7 @@
     ViewData["Title"] = "تماس با ما";
     var info = Model?.ContactInformation;
 }
+@await Component.InvokeAsync("SiteAlerts", new { destination = TalkifySite.Domain.Enums.SiteAlerts.SiteAlertDestination.Contact })
 <div class="page-hero"><h1>تماس با ما</h1><p>پرسش، پیشنهاد یا درخواست طرح سازمانی دارید؟</p></div>
 <div class="row g-4">
     <div class="col-lg-7">
@@ -25,7 +26,7 @@
             </div>
             <div class="mb-3">
                         <label class="form-label" asp-for="PhoneNumber">شماره تلفن</label>
-                        <input class="form-control" asp-for="PhoneNumber" type="tel" dir="ltr" autocomplete="tel">
+                        <input class="persian-number form-control" asp-for="PhoneNumber" type="tel" dir="ltr" autocomplete="tel">
                         <span class="text-danger small" asp-validation-for="PhoneNumber"></span>
                     </div>
             <div class="mb-3">

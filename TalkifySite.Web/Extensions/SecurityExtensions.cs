@@ -13,6 +13,7 @@ internal static class SecurityExtensions
     internal const string Subscribe = "subscribe";
     internal const string MeetingJoin = "meeting-join";
     internal const string Payment = "payment";
+    internal const string SupportChat = "support-chat";
 
     private static readonly Dictionary<string, (int Permits, int Seconds)> Policies = new()
     {
@@ -25,7 +26,9 @@ internal static class SecurityExtensions
         // the meeting password can be tried here
         [MeetingJoin] = (20, 600),
         // opening a bank page: a few a minute is plenty for a person
-        [Payment] = (20, 600)
+        [Payment] = (20, 600),
+        // guests can write, so one person cannot flood the admins
+        [SupportChat] = (30, 60)
     };
 
     internal static IServiceCollection AddApplicationRateLimiting(this IServiceCollection services) =>

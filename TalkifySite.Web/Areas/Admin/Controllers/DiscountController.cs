@@ -104,6 +104,7 @@ public class DiscountController(
     #region Set user to discount
 
     [HttpGet]
+    [InvokePermission(PermissionName.UpdateDiscount)]
     public async Task<IActionResult> SetUserToDiscount(AdminFilterUsersViewModel filter, int itemId)
     {
         if (!await discountService.CheckIfDiscountHasCode(itemId))
@@ -116,6 +117,7 @@ public class DiscountController(
     }
 
     [HttpPost]
+    [InvokePermission(PermissionName.UpdateDiscount)]
     public async Task<IActionResult> SetUserToDiscount(SetUserToDiscountViewModel model)
     {
         if (!ModelState.IsValid) return BadRequest(ModelState.GetModelErrorsAsString());
@@ -130,6 +132,7 @@ public class DiscountController(
     #region Set plan to discount
 
     [HttpGet]
+    [InvokePermission(PermissionName.UpdateDiscount)]
     public async Task<IActionResult> SetPlanToDiscount(AdminFilterPlansViewModel filter, int itemId)
     {
         var result = await planService.FilterAsync(filter);
@@ -139,6 +142,7 @@ public class DiscountController(
     }
 
     [HttpPost]
+    [InvokePermission(PermissionName.UpdateDiscount)]
     public async Task<IActionResult> SetPlanToDiscount(SetPlanToDiscountViewModel model)
     {
         if (!ModelState.IsValid) return BadRequest(ModelState.GetModelErrorsAsString());
@@ -153,6 +157,7 @@ public class DiscountController(
     #region Set plan item to discount
 
     [HttpGet]
+    [InvokePermission(PermissionName.UpdateDiscount)]
     public async Task<IActionResult> SetPlanItemToDiscount(AdminFilterPlanItemViewModel filter, int itemId)
     {
         var result = await planItemService.FilterModalAsync(filter);
@@ -162,6 +167,7 @@ public class DiscountController(
     }
 
     [HttpPost]
+    [InvokePermission(PermissionName.UpdateDiscount)]
     public async Task<IActionResult> SetPlanItemToDiscount(SetPlanItemToDiscountViewModel model)
     {
         if (!ModelState.IsValid) return BadRequest(ModelState.GetModelErrorsAsString());

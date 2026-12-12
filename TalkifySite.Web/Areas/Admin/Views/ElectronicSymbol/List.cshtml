@@ -54,7 +54,7 @@
                                 @if (Model.HasFilters())
                                 {
                                     <div class="col-12 col-md-2 p-0 mt-3 mt-md-0">
-                                        <a class="btn btn-rounded btn-danger w-100 text-nowrap"
+                                        <a invoke-permission="@PermissionName.ElectronicSymbolList" class="btn btn-rounded btn-danger w-100 text-nowrap"
                                            asp-area="Admin"
                                            asp-controller="ElectronicSymbol"
                                            asp-action="List">حذف فیلتر ها
@@ -76,7 +76,7 @@
                         <h2 class="card-title">@ViewData["Title"]</h2>
                     </div>
                     <div invoke-permission="@PermissionName.CreateElectronicSymbol">
-                        <a class="btn btn-rounded btn-success"
+                        <a invoke-permission="@PermissionName.CreateElectronicSymbol" class="btn btn-rounded btn-success"
                            asp-area="Admin"
                            asp-controller="ElectronicSymbol"
                            asp-ajax="true"
@@ -146,7 +146,7 @@
                                             <i class="fa-regular fa-pen-to-square" style="width: 22px; height: 22px;"></i>
                                         </a>
 
-                                        <a invoke-permission="@PermissionName.DeleteOrRecoverRole"
+                                        <a invoke-permission="@PermissionName.DeleteOrRecoverElectronicSymbol"
                                            class="text-danger"
                                            onclick="ConfirmDelete(this, '@Url.Action("DeleteOrRecover", "ElectronicSymbol", new { area = "Admin", id = item.Id })')"
                                            title="حذف">

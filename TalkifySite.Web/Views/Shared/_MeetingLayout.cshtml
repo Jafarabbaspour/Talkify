@@ -1,4 +1,4 @@
-<!doctype html>
+﻿<!doctype html>
 <html lang="fa" dir="rtl">
 <head>
     <meta charset="utf-8">
@@ -18,6 +18,11 @@
 <a class="visually-hidden-focusable btn btn-primary" href="#main">رفتن به محتوای اصلی</a>
 @RenderBody()
 <script src="~/talkify/js/bootstrap.bundle.min.js" asp-append-version="true"></script>
+@* the live call screen turns this off: chat and names there are shown exactly as typed *@
+@if (ViewData["PersianNumbers"] as bool? != false)
+{
+    <script src="~/talkify/js/persian-numbers.js" asp-append-version="true"></script>
+}
 @await RenderSectionAsync("Scripts", required: false)
 </body>
 </html>

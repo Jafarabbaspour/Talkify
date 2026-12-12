@@ -2,6 +2,8 @@
 @{
     ViewData["Title"] = "وبلاگ";
 }
+@await Component.InvokeAsync("ReportageBanner", new { placement = TalkifySite.Domain.Enums.Reportage.ReportagePlacement.BlogList })
+@await Component.InvokeAsync("SiteAlerts", new { destination = TalkifySite.Domain.Enums.SiteAlerts.SiteAlertDestination.BlogList })
 <div class="page-hero"><h1>وبلاگ تاکیفای</h1><p>نکته‌هایی برای جلسه و همکاری بهتر.</p></div>
 @if (Model.Entities is not null && Model.Entities.Any())
 {

@@ -1,0 +1,16 @@
+﻿@using TalkifySite.Web.Extensions
+@model bool
+@{
+    // Model: show the floating button (public site). Without it, [data-support-open] elements open the chat.
+    var visitor = Context.GetSupportVisitor();
+    var hasSession = visitor.UserId is not null || visitor.Token is not null;
+}
+
+<link href="/support-chat/support-chat.css" rel="stylesheet" asp-append-version="true">
+<link href="/common/voice/voice.css" rel="stylesheet" asp-append-version="true">
+<div class="sc-root sc-widget" id="supportChatWidget"
+     data-launcher="@(Model ? "true" : "false")"
+     data-session="@(hasSession ? "true" : "false")"></div>
+<script src="/common/voice/voice.js" asp-append-version="true"></script>
+<script src="/support-chat/support-core.js" asp-append-version="true"></script>
+<script src="/support-chat/support-widget.js" asp-append-version="true"></script>

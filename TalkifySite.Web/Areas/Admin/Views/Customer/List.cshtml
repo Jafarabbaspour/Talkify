@@ -54,7 +54,7 @@
                                 @if (Model.HasFilters())
                                 {
                                     <div class="col-12 col-md-2 p-0 mt-3 mt-md-0">
-                                        <a class="btn btn-rounded btn-danger w-100 text-nowrap"
+                                        <a invoke-permission="@PermissionName.CustomerList" class="btn btn-rounded btn-danger w-100 text-nowrap"
                                            asp-area="Admin"
                                            asp-controller="Customer"
                                            asp-action="List">حذف فیلتر ها
@@ -76,7 +76,7 @@
                         <h2 class="card-title">@ViewData["Title"]</h2>
                     </div>
                     <div invoke-permission="@PermissionName.CreateCustomer">
-                        <a class="btn btn-rounded btn-success"
+                        <a invoke-permission="@PermissionName.CreateCustomer" class="btn btn-rounded btn-success"
                            asp-area="Admin"
                            asp-controller="Customer"
                            asp-ajax="true"
@@ -141,7 +141,7 @@
                                             <i class="fa-regular fa-pen-to-square" style="width: 22px; height: 22px;"></i>
                                         </a>
 
-                                        <a invoke-permission="@PermissionName.DeleteOrRecoverRole"
+                                        <a invoke-permission="@PermissionName.DeleteOrRecoverCustomer"
                                            class="text-danger"
                                            onclick="ConfirmDelete(this, '@Url.Action("DeleteOrRecover", "Customer", new { area = "Admin", id = item.Id })')"
                                            title="حذف">

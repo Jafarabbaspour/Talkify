@@ -14,7 +14,7 @@ public class ContactFormViewModel
     public string Name { get; set; } = "";
     [EmailAddress(ErrorMessage = "ایمیل درست نیست.")] [MaxLength(200)]
     public string? Email { get; set; }
-    [RegularExpression(@"^09\d{9}$", ErrorMessage = "شماره موبایل درست نیست.")]
+    [RegularExpression(@"^09[0-9]{9}$", ErrorMessage = "شماره موبایل درست نیست.")]
     public string? Mobile { get; set; }
     public ContactGroup Group { get; set; }
 }

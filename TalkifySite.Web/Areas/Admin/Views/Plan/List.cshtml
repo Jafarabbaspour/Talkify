@@ -55,7 +55,7 @@
                                 @if (Model.HasFilters())
                                 {
                                     <div class="col-12 col-md-2 p-0 mt-3 mt-md-0">
-                                        <a class="btn btn-rounded btn-danger w-100 text-nowrap"
+                                        <a invoke-permission="@PermissionName.PlanList" class="btn btn-rounded btn-danger w-100 text-nowrap"
                                            asp-area="Admin"
                                            asp-controller="Plan"
                                            asp-action="List">حذف فیلتر ها
@@ -77,7 +77,7 @@
                         <h2 class="card-title">@ViewData["Title"]</h2>
                     </div>
                     <div invoke-permission="@PermissionName.CreateRole">
-                        <a class="btn btn-rounded btn-success"
+                        <a invoke-permission="@PermissionName.CreatePlan" class="btn btn-rounded btn-success"
                            asp-area="Admin"
                            asp-controller="Plan"
                            asp-action="Create"
@@ -127,7 +127,7 @@
                                         </p>
                                     </td>
                                     <td>
-                                        <a invoke-permission="@PermissionName.SetPermissionToRole"
+                                        <a invoke-permission="@PermissionName.PlanItemList"
                                            asp-area="Admin"
                                            asp-controller="PlanItem"
                                            asp-action="List"
@@ -136,7 +136,7 @@
                                            title="لیست آیتم ها">
                                             <i class="fa-regular fa-list-check" style="width: 22px; height: 22px;"></i>
                                         </a>
-                                            <a invoke-permission="@PermissionName.UpdateRole"
+                                            <a invoke-permission="@PermissionName.UpdatePlan"
                                                asp-area="Admin"
                                                asp-controller="Plan"
                                                asp-action="Update"
@@ -151,7 +151,7 @@
                                                 </a>
                                             @if (plan.IsDeleted)
                                             {
-                                                <a invoke-permission="@PermissionName.DeleteOrRecoverRole"
+                                                <a invoke-permission="@PermissionName.DeleteOrRecoverPlan"
                                                    class="text-info"
                                                    onclick="ConfirmRecover(this, '@Url.Action("DeleteOrRecover", "Plan", new { area = "Admin", id = plan.Id })')"
                                                    title="بازگردانی">
@@ -160,7 +160,7 @@
                                             }
                                             else
                                             {
-                                                <a invoke-permission="@PermissionName.DeleteOrRecoverRole"
+                                                <a invoke-permission="@PermissionName.DeleteOrRecoverPlan"
                                                    class="text-danger"
                                                    onclick="ConfirmDelete(this, '@Url.Action("DeleteOrRecover", "Plan", new { area = "Admin", id = plan.Id })')"
                                                    title="حذف">

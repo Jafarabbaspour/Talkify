@@ -62,7 +62,7 @@
                 <h2>پشتیبانی</h2>
                 <a asp-area="" asp-controller="HelpDesk" asp-action="Index">مرکز راهنما</a>
                 <a asp-area="" asp-controller="Home" asp-action="Faq">پرسش‌های پرتکرار</a>
-                <a asp-area="" asp-controller="Account" asp-action="Login">ورود به حساب</a>
+                <a asp-area="" asp-controller="Account" asp-action="Login" asp-route-returnUrl="@(Context.Request.Path == "/" ? null : Context.Request.Path + Context.Request.QueryString)">ورود به حساب</a>
                 <a asp-area="" asp-controller="Home" asp-action="Rules">قوانین استفاده</a>
             </nav>
             <div>

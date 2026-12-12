@@ -82,7 +82,7 @@
                                 @if (Model.HasFilters())
                                 {
                                     <div class="col-12 col-md-2 p-0 mt-3 mt-md-0">
-                                        <a class="btn btn-rounded btn-danger w-100 text-nowrap"
+                                        <a invoke-permission="@PermissionName.UserList" class="btn btn-rounded btn-danger w-100 text-nowrap"
                                            asp-area="Admin"
                                            asp-controller="User"
                                            asp-action="List">حذف فیلتر ها
@@ -104,7 +104,7 @@
                         <h2 class="card-title">@ViewData["Title"]</h2>
                     </div>
                     <div invoke-permission="@PermissionName.CreateUser">
-                        <a class="btn btn-rounded btn-success"
+                        <a invoke-permission="@PermissionName.CreateUser" class="btn btn-rounded btn-success"
                            asp-area="Admin"
                            asp-controller="User"
                            asp-action="Create">افزودن</a>

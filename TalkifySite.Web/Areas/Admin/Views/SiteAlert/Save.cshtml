@@ -1,0 +1,80 @@
+﻿@using TalkifySite.Domain.Enums.SiteAlerts
+@model TalkifySite.Domain.ViewModels.Admin.SiteAlerts.AdminSaveSiteAlertViewModel
+
+@{
+    var isUpdate = Model.Id > 0;
+    ViewData["Title"] = isUpdate ? "ویرایش هشدار سایت" : "افزودن هشدار سایت";
+}
+
+@section Breadcrumb
+{
+    <breadcrumb page-title="@ViewData["Title"]">
+        <breadcrumb-item asp-area="Admin" asp-controller="SiteAlert" asp-action="List">لیست هشدارهای سایت</breadcrumb-item>
+        <breadcrumb-item last-active-item="true">@ViewData["Title"]</breadcrumb-item>
+    </breadcrumb>
+}
+
+<div class="row">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-body">
+                <form asp-area="Admin"
+                      asp-controller="SiteAlert"
+                      asp-action="@(isUpdate ? "Update" : "Create")">
+                    <input type="hidden" asp-for="Id"/>
+                    <div class="row">
+
+                        <div class="col-12 col-md-6 mt-4">
+                            <label asp-for="Type" class="mb-2"></label>
+                            <select asp-for="Type" asp-items="Html.GetEnumSelectList<SiteAlertType>()" class="form-control form-select">
+                                <option value="">انتخاب نوع هشدار</option>
+                            </select>
+                            <span asp-validation-for="Type"></span>
+                        </div>
+
+                        <div class="col-12 col-md-6 mt-4">
+                            <label asp-for="Destination" class="mb-2"></label>
+                            <select asp-for="Destination" asp-items="Html.GetEnumSelectList<SiteAlertDestination>()" class="form-control form-select">
+                                <option value="">بدون محل مشخص</option>
+                            </select>
+                            <span asp-validation-for="Destination"></span>
+                        </div>
+
+                        <div class="col-12 col-md-6 mt-4">
+                            <div class="form-check">
+                                <input asp-for="ShowInAllSitePages" class="form-check-input">
+                                <label asp-for="ShowInAllSitePages" class="form-check-label"></label>
+                            </div>
+                        </div>
+
+                        <div class="col-12 col-md-6 mt-4">
+                            <div class="form-check">
+                                <input asp-for="ShowInAllUserpanelPages" class="form-check-input">
+                                <label asp-for="ShowInAllUserpanelPages" class="form-check-label"></label>
+                            </div>
+                        </div>
+
+                        <div class="floating-labels col-12 mt-5">
+                            <div class="form-group">
+                                <textarea asp-for="Text" class="mt-1" ckeditor></textarea>
+                                <span class="bar"></span>
+                                <label asp-for="Text" class="mb-2 label-floating"></label>
+                                <span asp-validation-for="Text"></span>
+                            </div>
+                        </div>
+
+                        <div class="col-12 mt-5">
+                            <button class="btn btn-rounded @(isUpdate ? "btn-warning" : "btn-success")" type="submit">@(isUpdate ? "ویرایش" : "افزودن")</button>
+                            <a invoke-permission="@PermissionName.SiteAlertList" asp-area="Admin"
+                               asp-controller="SiteAlert"
+                               asp-action="List"
+                               asp-route-page="@ViewBag.Page"
+                               class="btn btn-rounded btn-danger">@(isUpdate ? "بازگشت" : "انصراف")</a>
+                        </div>
+
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>

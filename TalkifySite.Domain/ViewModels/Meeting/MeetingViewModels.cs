@@ -212,7 +212,7 @@ public class WebinarRegisterViewModel
 {
     [Required(ErrorMessage = "نام خود را بنویسید.")] [MaxLength(100)]
     public string Name { get; set; } = "";
-    [Required(ErrorMessage = "شماره موبایل را بنویسید.")] [RegularExpression(@"^09\d{9}$", ErrorMessage = "شماره موبایل درست نیست.")]
+    [Required(ErrorMessage = "شماره موبایل را بنویسید.")] [RegularExpression(@"^09[0-9]{9}$", ErrorMessage = "شماره موبایل درست نیست.")]
     public string Mobile { get; set; } = "";
     [EmailAddress(ErrorMessage = "ایمیل درست نیست.")] [MaxLength(200)]
     public string? Email { get; set; }

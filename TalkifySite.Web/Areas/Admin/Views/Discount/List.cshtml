@@ -84,7 +84,7 @@
                                 @if (Model.HasFilters())
                                 {
                                     <div class="col-12 col-md-2 p-0 mt-3 mt-md-0">
-                                        <a class="btn btn-rounded btn-danger w-100 text-nowrap"
+                                        <a invoke-permission="@PermissionName.DiscountList" class="btn btn-rounded btn-danger w-100 text-nowrap"
                                            asp-area="Admin"
                                            asp-controller="Discount"
                                            asp-action="List">حذف فیلتر ها
@@ -106,7 +106,7 @@
                         <h2 class="card-title">@ViewData["Title"]</h2>
                     </div>
                     <div invoke-permission="@PermissionName.CreateDiscount">
-                        <a class="btn btn-rounded btn-success"
+                        <a invoke-permission="@PermissionName.CreateDiscount" class="btn btn-rounded btn-success"
                            asp-area="Admin"
                            asp-controller="Discount"
                            asp-ajax="true"
@@ -185,7 +185,7 @@
                                         <p class="mb-0 fw-normal fs-4">@(item.EndDateUtc ?? "بدون تاریخ انقضا")</p>
                                     </td>
                                     <td>
-                                        <a class="text-info cursor-pointer"
+                                        <a invoke-permission="@PermissionName.UpdateDiscount" class="text-info cursor-pointer"
                                            data-bs-toggle="tooltip"
                                            data-bs-custom-class="custom-tooltip"
                                            data-bs-placement="top"
@@ -201,7 +201,7 @@
                                            asp-ajax-success="User.FillFromModel(); User.UpdateTable();">
                                             <i class="fa-regular fa-user-tag" style="width: 22px; height: 22px;"></i>
                                         </a>
-                                        <a class="text-primary cursor-pointer "
+                                        <a invoke-permission="@PermissionName.UpdateDiscount" class="text-primary cursor-pointer "
                                            data-bs-toggle="tooltip"
                                            data-bs-custom-class="custom-tooltip"
                                            data-bs-placement="top"
@@ -217,7 +217,7 @@
                                            asp-ajax-success="Plan.FillFromModel(); Plan.UpdateTable();">
                                             <i class="fa-regular fa-tag" style="width: 22px; height: 22px;"></i>
                                         </a>
-                                        <a class="text-success cursor-pointer "
+                                        <a invoke-permission="@PermissionName.UpdateDiscount" class="text-success cursor-pointer "
                                            data-bs-toggle="tooltip"
                                            data-bs-custom-class="custom-tooltip"
                                            data-bs-placement="top"
@@ -233,7 +233,7 @@
                                            asp-ajax-success="PlanItem.FillFromModel(); PlanItem.UpdateTable();">
                                             <i class="fa-regular fa-tags" style="width: 22px; height: 22px;"></i>
                                         </a>
-                                        <a 
+                                        <a invoke-permission="@PermissionName.UpdateDiscount" 
                                            asp-area="Admin"
                                            class="text-warning removeAfterDelete"
                                            asp-controller="Discount"
@@ -246,7 +246,7 @@
                                            title="ویرایش">
                                             <i class="fa-regular fa-pen-to-square" style="width: 22px; height: 22px;"></i>
                                         </a>
-                                        <a invoke-permission="@PermissionName.DeleteOrRecoverRole"
+                                        <a invoke-permission="@PermissionName.DeleteOrRecoverDiscount"
                                            class="text-danger"
                                            onclick="ConfirmDelete(this, '@Url.Action("DeleteOrRecover", "Discount", new { area = "Admin", id = item.Id })')"
                                            title="حذف">

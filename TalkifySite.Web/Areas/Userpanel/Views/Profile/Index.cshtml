@@ -1,4 +1,4 @@
-@using TalkifySite.Application.Extensions
+﻿@using TalkifySite.Application.Extensions
 @model TalkifySite.Domain.ViewModels.Client.User.ClientUpdateUserViewModel
 @{
     ViewData["Title"] = "ویرایش پروفایل";
@@ -53,7 +53,7 @@
             </div>
             <div class="col-md-6">
                 <label class="form-label" for="f-phone">شماره موبایل</label>
-                <input class="form-control" id="f-phone" type="tel" value="@mobile" dir="ltr" readonly aria-describedby="f-phone-help">
+                <input class="persian-number form-control" id="f-phone" type="tel" value="@mobile" dir="ltr" readonly aria-describedby="f-phone-help">
                 <div class="form-text" id="f-phone-help">شماره موبایل راه ورود شماست و از اینجا تغییر نمی‌کند.</div>
             </div>
             <div class="col-12 d-flex flex-wrap gap-2"><button class="btn btn-primary" type="submit">ذخیره پروفایل</button></div>

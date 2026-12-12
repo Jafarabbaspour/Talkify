@@ -1,4 +1,6 @@
-﻿using TalkifySite.Application.Services.Interfaces;
+﻿using TalkifySite.Application.Extensions;
+using TalkifySite.Domain.Shared;
+using TalkifySite.Application.Services.Interfaces;
 using TalkifySite.Domain.ViewModels.Admin.User;
 using TalkifySite.Web.Extensions;
 using Microsoft.AspNetCore.Mvc;
@@ -7,7 +9,7 @@ using TalkifySite.Data.Statics;
 namespace TalkifySite.Web.Areas.Admin.Controllers;
 
 [InvokePermission(PermissionName.UserManagement)]
-public class UserController(IUserService userService) : AdminBaseController
+public class UserController(IUserService userService, IRoleService roleService) : AdminBaseController
 {
     #region List
 
@@ -112,6 +114,13 @@ public class UserController(IUserService userService) : AdminBaseController
             return View(model);
         }
 
+        // changing a full admin's mobile or password is taking over the account
+        if (!await roleService.CanManageUserAsync(User.GetUserId(), model.Id))
+        {
+            ShowToasterErrorMessage(ErrorMessages.CannotGrantMoreThanOwnError);
+            return View(model);
+        }
+
         var result = await userService.UpdateAsync(model);
 
         if (result.IsFailure)
@@ -133,6 +142,9 @@ public class UserController(IUserService userService) : AdminBaseController
     [InvokePermission(PermissionName.DeleteOrRecoverUser)]
     public async Task<IActionResult> DeleteOrRecover(int id)
     {
+        if (!await roleService.CanManageUserAsync(User.GetUserId(), id))
+            return BadRequest(ErrorMessages.CannotGrantMoreThanOwnError);
+
         var result = await userService.DeleteOrRecoverAsync(id);
         return result.IsSuccess ? Ok(result.Message) : BadRequest(result.Message);
     }

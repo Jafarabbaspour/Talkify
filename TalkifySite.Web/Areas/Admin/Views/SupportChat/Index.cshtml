@@ -1,0 +1,52 @@
+﻿@model int?
+@{
+    ViewData["Title"] = "گفت‌وگوی آنلاین پشتیبانی";
+}
+
+@section Styles {
+    <link href="/support-chat/support-chat.css" rel="stylesheet" asp-append-version="true">
+    <link href="/common/voice/voice.css" rel="stylesheet" asp-append-version="true">
+}
+
+@section Breadcrumb
+{
+    <breadcrumb page-title="@ViewData["Title"]">
+        <breadcrumb-item last-active-item="true">@ViewData["Title"]</breadcrumb-item>
+    </breadcrumb>
+}
+
+<div invoke-permission="@PermissionName.SupportChat" class="card sc-root sc-room" id="supportRoom"
+     data-conversations-url="@Url.Action("Conversations", "SupportChat", new { area = "Admin" })"
+     data-conversation-url="@Url.Action("Conversation", "SupportChat", new { area = "Admin" })"
+     data-messages-url="@Url.Action("Messages", "SupportChat", new { area = "Admin" })"
+     data-send-url="@Url.Action("Send", "SupportChat", new { area = "Admin" })"
+     data-read-url="@Url.Action("Read", "SupportChat", new { area = "Admin" })"
+     data-selected-id="@Model">
+    @Html.AntiForgeryToken()
+
+    <aside class="sc-sidebar" aria-label="فهرست گفت‌وگوها">
+        <h2>گفت‌وگوها</h2>
+        <div class="sc-list" data-sc-list>
+            <div data-sc-items></div>
+            <p class="sc-list-state" data-sc-list-state aria-live="polite"></p>
+        </div>
+    </aside>
+
+    <section class="sc-main" aria-label="گفت‌وگوی انتخاب‌شده">
+        <p class="sc-empty" data-sc-placeholder>یک گفت‌وگو را از فهرست انتخاب کنید.</p>
+        <div class="sc-main-chat" data-sc-chat hidden>
+            <header class="sc-main-header">
+                <strong data-sc-name></strong>
+                <small data-sc-info></small>
+            </header>
+            <div class="sc-thread" aria-live="polite"></div>
+            <form class="sc-compose"></form>
+        </div>
+    </section>
+</div>
+
+@section Scripts {
+    <script src="/common/voice/voice.js" asp-append-version="true"></script>
+    <script src="/support-chat/support-core.js" asp-append-version="true"></script>
+    <script src="/support-chat/support-admin.js" asp-append-version="true"></script>
+}

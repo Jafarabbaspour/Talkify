@@ -1,11 +1,20 @@
 ﻿@using System.Text.Json
 @using TalkifySite.Application.Extensions
 @using TalkifySite.Domain.ViewModels.AdminDashboard
+@using TalkifySite.Web.Extensions
 @model AdminDashboardViewModel
 @{
     ViewData["Title"] = "پنل مدیریت";
     var c = Model.Counts;
-    var charts = JsonSerializer.Serialize(Model.Charts, new JsonSerializerOptions(JsonSerializerDefaults.Web));
+    // the dashboard only asks for Admin; each figure also asks for the permission of its own page
+    var canFinance = await Context.HasPermissionAsync(PermissionName.FinancialReports);
+    var canUsers = await Context.HasPermissionAsync(PermissionName.UserList);
+    var canTickets = await Context.HasPermissionAsync(PermissionName.TicketList);
+    // a chart the user may not see must not even reach the page source
+    var allCharts = JsonSerializer.SerializeToNode(Model.Charts, new JsonSerializerOptions(JsonSerializerDefaults.Web))!.AsObject();
+    if (!canFinance) { allCharts.Remove("revenue"); allCharts.Remove("plans"); }
+    if (!canUsers) { allCharts.Remove("growth"); }
+    var charts = allCharts.ToJsonString();
     string Num(decimal v) => v.ToString("#,0");
     string Size(long bytes) => bytes switch { < 1_048_576 => $"{bytes / 1024.0:0.#} KB", < 1_073_741_824 => $"{bytes / 1_048_576.0:0.#} MB", _ => $"{bytes / 1_073_741_824.0:0.##} GB" };
 }
@@ -63,27 +72,38 @@
             </div>
         }
     }
-    @{ Card("درآمد امروز", Num(Model.TodayRevenue), "success"); }
-    @{ Card("درآمد بازه", Num(Model.PeriodRevenue), "success", $"{Model.PeriodOrders:#,0} سفارش", Url.Action("Revenue", "Finance", new { area = "Admin" })); }
-    @{ Card("درآمد کل", Num(Model.TotalRevenue), "primary", $"{Model.TotalOrders:#,0} سفارش", Url.Action("Index", "Finance", new { area = "Admin" })); }
-    @{ Card("موجودی کیف پول کاربران", Num(Model.WalletBalance), "info", "پیش‌پرداخت مشتریان", Url.Action("Wallets", "Finance", new { area = "Admin" })); }
-    @{ Card("کاربران", Num(c.Users), "primary", $"{c.NewUsers:#,0} جدید در بازه · {c.NewUsersToday:#,0} امروز"); }
-    @{ Card("مشترکان پولی", Num(c.PaidSubscribers), "success", "اشتراک پولی فعال"); }
+    @if (canFinance)
+    {
+        { Card("درآمد امروز", Num(Model.TodayRevenue), "success"); }
+        { Card("درآمد بازه", Num(Model.PeriodRevenue), "success", $"{Model.PeriodOrders:#,0} سفارش", Url.Action("Revenue", "Finance", new { area = "Admin" })); }
+        { Card("درآمد کل", Num(Model.TotalRevenue), "primary", $"{Model.TotalOrders:#,0} سفارش", Url.Action("Index", "Finance", new { area = "Admin" })); }
+        { Card("موجودی کیف پول کاربران", Num(Model.WalletBalance), "info", "پیش‌پرداخت مشتریان", Url.Action("Wallets", "Finance", new { area = "Admin" })); }
+        { Card("مشترکان پولی", Num(c.PaidSubscribers), "success", "اشتراک پولی فعال"); }
+        { Card("پرداخت‌های در انتظار", Num(c.PendingPayments), c.PendingPayments > 0 ? "warning" : "success", null, Url.Action("Payments", "Finance", new { area = "Admin", Status = "Pending" })); }
+    }
+    @if (canUsers)
+    {
+        { Card("کاربران", Num(c.Users), "primary", $"{c.NewUsers:#,0} جدید در بازه · {c.NewUsersToday:#,0} امروز"); }
+    }
     @{ Card("جلسه‌ها", Num(c.Meetings), "info", $"{c.MeetingsInPeriod:#,0} در بازه · {c.LiveNow:#,0} زنده"); }
     @{ Card("شرکت‌کننده در جلسه‌ها", Num(c.Participants), "info", "ورود در بازه"); }
     @{ Card("وبینارها", Num(c.Webinars), "secondary", $"{c.WebinarRegistrations:#,0} ثبت‌نام"); }
     @{ Card("ضبط‌ها", Num(c.Recordings), "secondary", Size(c.RecordingBytes)); }
-    @{ Card("پرداخت‌های در انتظار", Num(c.PendingPayments), c.PendingPayments > 0 ? "warning" : "success", null, Url.Action("Payments", "Finance", new { area = "Admin", Status = "Pending" })); }
-    @{ Card("تیکت‌های در حال بررسی", Num(c.OpenTickets), c.OpenTickets > 0 ? "warning" : "success", $"{c.UnansweredContactMessages:#,0} پیام تماس بی‌پاسخ", Url.Action("List", "Ticket", new { area = "Admin" })); }
+    @if (canTickets)
+    {
+        { Card("تیکت‌های در حال بررسی", Num(c.OpenTickets), c.OpenTickets > 0 ? "warning" : "success", $"{c.UnansweredContactMessages:#,0} پیام تماس بی‌پاسخ", Url.Action("List", "Ticket", new { area = "Admin" })); }
+    }
 </div>
 
 <div class="row">
-    <div class="col-xl-8"><div class="card"><div class="card-body p-3"><h5 class="card-title">درآمد خالص روزانه</h5><div id="chart-revenue"></div></div></div></div>
-    <div class="col-xl-4"><div class="card"><div class="card-body p-3"><h5 class="card-title">اشتراک‌های فعال به تفکیک طرح</h5><div id="chart-plans"></div></div></div></div>
-    <div class="col-12"><div class="card"><div class="card-body p-3"><h5 class="card-title">رشد: کاربر جدید و جلسه</h5><div id="chart-growth"></div></div></div></div>
+    <div class="col-xl-8" hidden="@(!canFinance)"><div class="card"><div class="card-body p-3"><h5 class="card-title">درآمد خالص روزانه</h5><div id="chart-revenue"></div></div></div></div>
+    <div class="col-xl-4" hidden="@(!canFinance)"><div class="card"><div class="card-body p-3"><h5 class="card-title">اشتراک‌های فعال به تفکیک طرح</h5><div id="chart-plans"></div></div></div></div>
+    <div class="col-12" hidden="@(!canUsers)"><div class="card"><div class="card-body p-3"><h5 class="card-title">رشد: کاربر جدید و جلسه</h5><div id="chart-growth"></div></div></div></div>
 </div>
 
 <div class="row">
+    @if (canFinance)
+    {
     <div class="col-lg-6">
         <div class="card"><div class="card-body p-3">
             <h5 class="card-title">پرفروش‌ترین طرح‌ها در بازه</h5>
@@ -96,6 +116,9 @@
             }
         </div></div>
     </div>
+    }
+    @if (canFinance && canUsers && canTickets)
+    {
     <div class="col-lg-6">
         <div class="card"><div class="card-body p-3">
             <h5 class="card-title">آخرین رویدادها</h5>
@@ -115,6 +138,7 @@
             }
         </div></div>
     </div>
+    }
 </div>
 
 @await Component.InvokeAsync("InProgressTicket")

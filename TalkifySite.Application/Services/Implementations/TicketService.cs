@@ -18,7 +18,8 @@ namespace TalkifySite.Application.Services.Implementations;
 public class TicketService(
     ITicketRepository ticketRepository,
     ITicketMessageRepository ticketMessageRepository,
-    ITicketPriorityRepository ticketPriorityRepository) : ITicketService
+    ITicketPriorityRepository ticketPriorityRepository,
+    IAdminNotificationService adminNotifications) : ITicketService
 {
     #region Admin
 
@@ -292,6 +293,8 @@ public class TicketService(
         await ticketMessageRepository.SaveChangesAsync();
 
         #endregion
+
+        await adminNotifications.TicketCreatedAsync(ticket, ticketMessage.Message);
 
         return Result.Success(ticket.Id, SuccessMessages.InsertSuccessfullyDone);
     }

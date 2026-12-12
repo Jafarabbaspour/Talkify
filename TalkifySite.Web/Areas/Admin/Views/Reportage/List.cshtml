@@ -41,19 +41,6 @@
                                 <label asp-for="Title"></label>
                             </div>
                             <div class="form-group col-12 col-md-6 mb-4">
-                                <select class="form-control form-select" asp-for="ReportageSection"
-                                        asp-items="@Html.GetEnumSelectList<FilterReportageSection>()"></select>
-                                <span class="bar"></span>
-                                <label asp-for="ReportageSection"></label>
-                            </div>
-                            
-                            <div class="form-group col-12 col-md-6 mb-4">
-                                <select class="form-control form-select" asp-for="ReportageLocation"
-                                        asp-items="@Html.GetEnumSelectList<FilterReportageLocation>()"></select>
-                                <span class="bar"></span>
-                                <label asp-for="ReportageLocation"></label>
-                            </div>
-                            <div class="form-group col-12 col-md-6 mb-4">
                                 <select class="form-control form-select" asp-for="DeleteStatus"
                                         asp-items="@Html.GetEnumSelectList<DeleteStatus>()"></select>
                                 <span class="bar"></span>
@@ -68,7 +55,7 @@
                                 @if (Model.HasFilters())
                                 {
                                     <div class="col-12 col-md-2 p-0 mt-3 mt-md-0">
-                                        <a class="btn btn-rounded btn-danger w-100 text-nowrap"
+                                        <a invoke-permission="@PermissionName.ReportageList" class="btn btn-rounded btn-danger w-100 text-nowrap"
                                            asp-area="Admin"
                                            asp-controller="Reportage"
                                            asp-action="List">حذف فیلتر ها
@@ -90,7 +77,7 @@
                         <h2 class="card-title">@ViewData["Title"]</h2>
                     </div>
                     <div invoke-permission="@PermissionName.CreateReportage">
-                        <a class="btn btn-rounded btn-success"
+                        <a invoke-permission="@PermissionName.CreateReportage" class="btn btn-rounded btn-success"
                            asp-area="Admin"
                            asp-controller="Reportage"
                            asp-ajax="true"
@@ -114,10 +101,7 @@
                                     <h6 class="fs-4 fw-semibold mb-0">لینک</h6>
                                 </th>
                                 <th>
-                                    <h6 class="fs-4 fw-semibold mb-0">بخش نمایش </h6>
-                                </th>
-                                <th>
-                                    <h6 class="fs-4 fw-semibold mb-0"> محل قرارگیری </h6>
+                                    <h6 class="fs-4 fw-semibold mb-0">محل نمایش بنر</h6>
                                 </th>
                                 <th>
                                     <h6 class="fs-4 fw-semibold mb-0">عملیات</h6>
@@ -145,10 +129,7 @@
                                         <p class="mb-0 fw-normal fs-4">@item.LinkTitle</p>
                                     </td>
                                     <td>
-                                        <p class="mb-0 fw-normal fs-4">@item.ReportageSection.GetEnumName()</p>
-                                    </td>
-                                    <td>
-                                        <p class="mb-0 fw-normal fs-4">@item.ReportageLocation.GetEnumName()</p>
+                                        <p class="mb-0 fw-normal fs-4">@(item.Placement == 0 ? "-" : item.Placement.GetEnumName())</p>
                                     </td>
                                    
                                     <td>
@@ -166,7 +147,7 @@
                                             <i class="fa-regular fa-pen-to-square" style="width: 22px; height: 22px;"></i>
                                         </a>
 
-                                        <a invoke-permission="@PermissionName.DeleteOrRecoverRole"
+                                        <a invoke-permission="@PermissionName.DeleteOrRecoverReportage"
                                            class="text-danger"
                                            onclick="ConfirmDelete(this, '@Url.Action("DeleteOrRecover", "Reportage", new { area = "Admin", id = item.Id })')"
                                            title="حذف">

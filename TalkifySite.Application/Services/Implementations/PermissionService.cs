@@ -12,8 +12,11 @@ public class PermissionService(
     IUserRoleMappingRepository userRoleMappingRepository,
     IMemoryCacheService memoryCacheService) : IPermissionService
 {
-    public async Task<bool> CheckUserPermissionAsync(int userId, string permissionName)
-    { 
+    public Task<bool> CheckUserPermissionAsync(int userId, string permissionName) =>
+        CheckUserPermissionAsync(userId, [permissionName]);
+
+    public async Task<bool> CheckUserPermissionAsync(int userId, IEnumerable<string> permissionNames)
+    {
         var userRoleMapping = await memoryCacheService.GetOrCreateAsync(
             CacheKey.Format(CacheKeys.UserRoleMappings, userId),
             async () => await userRoleMappingRepository.GetAllAsync(c => c.UserId == userId, includes: nameof(UserRoleMapping.Role)));
@@ -23,16 +26,11 @@ public class PermissionService(
         var rolePermissionMappings = await memoryCacheService.GetOrCreateAsync(CacheKeys.RolePermissionMappings,
             async () => await permissionRepository.GetAllRolePermissions());
 
-        return userRoleMapping.Any(s =>
-            rolePermissionMappings.Any(p => p.RoleId == s.RoleId &&
-                                            p.Permission.UniqueName == permissionName));
-    }
+        var names = permissionNames?.ToHashSet() ?? [];
 
-    public async Task<bool> CheckUserPermissionAsync(int userId, IEnumerable<string> permissionNames)
-    {
-        List<bool> permissions = [];
-        foreach (var permissionName in permissionNames ?? []) permissions.Add(await CheckUserPermissionAsync(userId, permissionName));
-        return permissions.Any(hasAccess => hasAccess);
+        return rolePermissionMappings.Any(p => !p.Role.IsDeleted &&
+                                               names.Contains(p.Permission.UniqueName) &&
+                                               userRoleMapping.Any(s => s.RoleId == p.RoleId));
     }
 
     public async Task<IReadOnlyList<AdminPermissionViewModel>> GetPermissionsAsync()

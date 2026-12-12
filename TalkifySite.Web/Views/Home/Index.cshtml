@@ -44,6 +44,8 @@
     </div>
   </section>
 
+@await Component.InvokeAsync("ReportageBanner", new { placement = TalkifySite.Domain.Enums.Reportage.ReportagePlacement.HomeUnderHero })
+@await Component.InvokeAsync("SiteAlerts", new { destination = TalkifySite.Domain.Enums.SiteAlerts.SiteAlertDestination.HomeUnderHero })
 <section aria-label="مناسب برای">
     <div class="marquee"><div class="marquee-track"><div class="strip"><span>شرکت‌ها</span><span>تیم‌های دورکار</span><span>مشاوران و مربیان</span><span>مراکز آموزشی</span><span>برگزارکنندگان رویداد</span><span>فریلنسرها</span></div><div class="strip" aria-hidden="true"><span>شرکت‌ها</span><span>تیم‌های دورکار</span><span>مشاوران و مربیان</span><span>مراکز آموزشی</span><span>برگزارکنندگان رویداد</span><span>فریلنسرها</span></div></div></div>
   </section>
@@ -80,3 +82,4 @@
       <div class="d-flex flex-wrap gap-2"><a class="btn btn-primary btn-lg" href="/register">شروع رایگان</a><a class="btn btn-outline-secondary btn-lg" href="#features">مشاهده امکانات</a></div>
     </div>
   </section>
+@await Component.InvokeAsync("SiteAlerts", new { destination = TalkifySite.Domain.Enums.SiteAlerts.SiteAlertDestination.HomeAboveFooter })

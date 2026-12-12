@@ -3,6 +3,7 @@
     ViewData["Title"] = "امکانات";
     var icons = new[] { "cam", "mic", "share", "chat", "door", "calendar", "lock", "users", "megaphone", "link", "gear", "record", "history", "phone" };
 }
+@await Component.InvokeAsync("SiteAlerts", new { destination = TalkifySite.Domain.Enums.SiteAlerts.SiteAlertDestination.Features })
 <div class="page-hero"><h1>امکانات تاکیفای</h1><p>هر آنچه پیش، حین و پس از جلسه لازم دارید.</p></div>
 @if (Model.Count > 0)
 {

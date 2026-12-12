@@ -11,7 +11,7 @@
                 </div>
                 <ul class="mini-nav-ul" data-simplebar>
                     <li class="mini-nav-item" id="mini-1"
-                        data-area-name="Admin">
+                        data-area-name="Admin" invoke-permission="@PermissionName.Admin|@PermissionName.BlogManagement|@PermissionName.BlogList|@PermissionName.CreateBlog|@PermissionName.BlogCategoryList|@PermissionName.FaqManagement|@PermissionName.FaqList|@PermissionName.CreateFaq|@PermissionName.UpdateAboutUs|@PermissionName.WhyUsList|@PermissionName.FeatureList|@PermissionName.DiscountList|@PermissionName.CustomerList|@PermissionName.CustomerReviewList|@PermissionName.LicenseList|@PermissionName.TargetAudienceList|@PermissionName.SubscribeList|@PermissionName.SiteAlertList|@PermissionName.ReportageList">
                         <a href="javascript:void(0)"
                            data-bs-toggle="tooltip"
                            data-bs-custom-class="custom-tooltip"
@@ -21,9 +21,7 @@
                             <i class="fa-regular fa-layer-group fs-7"></i>
                         </a>
                     </li>
-                    <li class="mini-nav-item" id="mini-2" data-area-name="Users"
-                        invoke-permission="@PermissionName.UserManagement 
-                        | @PermissionName.RoleManagement  ">
+                    <li class="mini-nav-item" id="mini-2" data-area-name="Users" invoke-permission="@PermissionName.UserManagement|@PermissionName.UserList|@PermissionName.CreateUser|@PermissionName.RoleList|@PermissionName.SocialMediaList|@PermissionName.JobList">
                         <a href="javascript:void(0)"
                            data-bs-toggle="tooltip"
                            data-bs-custom-class="custom-tooltip"
@@ -33,10 +31,7 @@
                             <i class="fa-regular fa-users fs-7"></i>
                         </a>
                     </li>
-                    <li class="mini-nav-item" id="mini-3" data-area-name="Companies"
-                        invoke-permission="@PermissionName.TicketManagement 
-                        | @PermissionName.TicketPriorityManagement 
-                        | @PermissionName.ContactUsManagement">
+                    <li class="mini-nav-item" id="mini-3" data-area-name="Companies" invoke-permission="@PermissionName.SupportChat|@PermissionName.NotificationList|@PermissionName.TicketManagement|@PermissionName.TicketList|@PermissionName.CreateTicket|@PermissionName.TicketPriorityList|@PermissionName.ContactUsManagement|@PermissionName.ContactUsList|@PermissionName.UpdateContactUsInformation">
                         <a href="javascript:void(0)"
                            data-bs-toggle="tooltip"
                            data-bs-custom-class="custom-tooltip"
@@ -46,10 +41,7 @@
                             <i class="fa-regular fa-building fs-7"></i>
                         </a>
                     </li>
-                    <li class="mini-nav-item" id="mini-4" data-area-name="Companies"
-                        invoke-permission="@PermissionName.TicketManagement 
-                        | @PermissionName.TicketPriorityManagement 
-                        | @PermissionName.ContactUsManagement">
+                    <li class="mini-nav-item" id="mini-4" data-area-name="Companies" invoke-permission="@PermissionName.PlanList|@PermissionName.OptionOfSoftwareList">
                         <a href="javascript:void(0)"
                            data-bs-toggle="tooltip"
                            data-bs-custom-class="custom-tooltip"
@@ -59,10 +51,7 @@
                             <i class="fa-regular fa-diagram-project fs-7"></i>
                         </a>
                     </li>
-                    <li class="mini-nav-item" id="mini-5" data-area-name="Companies"
-                        invoke-permission="@PermissionName.TicketManagement 
-                        | @PermissionName.TicketPriorityManagement 
-                        | @PermissionName.ContactUsManagement">
+                    <li class="mini-nav-item" id="mini-5" data-area-name="Companies" invoke-permission="@PermissionName.SmsProviderList|@PermissionName.PaymentGatewayList|@PermissionName.OrderList|@PermissionName.FinancialReports|@PermissionName.ElectronicSymbolList|@PermissionName.UpdateSiteSettings">
                         <a href="javascript:void(0)"
                            data-bs-toggle="tooltip"
                            data-bs-custom-class="custom-tooltip"
@@ -70,19 +59,6 @@
                            data-bs-title="تنظیمات"
                            data-bs-trigger="hover">
                             <i class="fa-regular fa-cog fs-7"></i>
-                        </a>
-                    </li>
-                    <li class="mini-nav-item" id="mini-6" data-area-name="Companies"
-                        invoke-permission="@PermissionName.TicketManagement 
-                        | @PermissionName.TicketPriorityManagement 
-                        | @PermissionName.ContactUsManagement">
-                        <a href="javascript:void(0)"
-                           data-bs-toggle="tooltip"
-                           data-bs-custom-class="custom-tooltip"
-                           data-bs-placement="right"
-                           data-bs-title="گزارشات"
-                           data-bs-trigger="hover">
-                            <i class="fa-regular fa-chart-line fs-7"></i>
                         </a>
                     </li>
                     <li>
@@ -94,7 +70,7 @@
             </div>
             <div class="sidebarmenu">
                 <div class="brand-logo d-flex align-items-center justify-content-center nav-logo">
-                    <a class="text-nowrap logo-img"
+                    <a invoke-permission="@PermissionName.Admin" class="text-nowrap logo-img"
                        asp-area=""
                        asp-controller="Home"
                        asp-action="Index">
@@ -105,7 +81,7 @@
                 <nav class="sidebar-nav" id="menu-right-mini-1" data-target-area="Admin" data-simplebar>
                     <ul class="sidebar-menu">
                         <li class="sidebar-item">
-                            <a class="sidebar-link" aria-expanded="false"
+                            <a invoke-permission="@PermissionName.Admin" class="sidebar-link" aria-expanded="false"
                                asp-area="Admin"
                                asp-controller="Home"
                                asp-action="Index">
@@ -121,7 +97,7 @@
                             </a>
                             <ul aria-expanded="false" class="collapse first-level">
                                 <li class="sidebar-item" invoke-permission="@PermissionName.BlogList">
-                                    <a class="sidebar-link"
+                                    <a invoke-permission="@PermissionName.BlogList" class="sidebar-link"
                                        asp-area="Admin"
                                        asp-controller="Blog"
                                        asp-action="List">
@@ -129,7 +105,7 @@
                                     </a>
                                 </li>
                                 <li class="sidebar-item" invoke-permission="@PermissionName.CreateBlog">
-                                    <a class="sidebar-link"
+                                    <a invoke-permission="@PermissionName.CreateBlog" class="sidebar-link"
                                        asp-area="Admin"
                                        asp-controller="Blog"
                                        asp-action="Create">
@@ -137,7 +113,7 @@
                                     </a>
                                 </li>
                                 <li class="sidebar-item" invoke-permission="@PermissionName.CreateBlog">
-                                    <a class="sidebar-link"
+                                    <a invoke-permission="@PermissionName.BlogCategoryList" class="sidebar-link"
                                        asp-area="Admin"
                                        asp-controller="BlogCategory"
                                        asp-action="List">
@@ -154,7 +130,7 @@
                             </a>
                             <ul aria-expanded="false" class="collapse first-level">
                                 <li class="sidebar-item" invoke-permission="@PermissionName.FaqList">
-                                    <a class="sidebar-link"
+                                    <a invoke-permission="@PermissionName.FaqList" class="sidebar-link"
                                        asp-area="Admin"
                                        asp-controller="Faq"
                                        asp-action="List">
@@ -162,7 +138,7 @@
                                     </a>
                                 </li>
                                 <li class="sidebar-item" invoke-permission="@PermissionName.CreateFaq">
-                                    <a class="sidebar-link"
+                                    <a invoke-permission="@PermissionName.CreateFaq" class="sidebar-link"
                                        asp-area="Admin"
                                        asp-controller="Faq"
                                        asp-action="Create">
@@ -180,7 +156,7 @@
                             </a>
                             <ul aria-expanded="false" class="collapse first-level">
                                 <li class="sidebar-item">
-                                    <a class="sidebar-link"
+                                    <a invoke-permission="@PermissionName.UpdateAboutUs" class="sidebar-link"
                                        asp-area="Admin"
                                        asp-controller="About"
                                        asp-action="AboutInformation">
@@ -188,7 +164,7 @@
                                     </a>
                                 </li>
                                 <li class="sidebar-item">
-                                    <a class="sidebar-link"
+                                    <a invoke-permission="@PermissionName.WhyUsList" class="sidebar-link"
                                        asp-area="Admin"
                                        asp-controller="WhyUs"
                                        asp-action="List">
@@ -196,7 +172,7 @@
                                     </a>
                                 </li>
                                 <li class="sidebar-item">
-                                    <a class="sidebar-link"
+                                    <a invoke-permission="@PermissionName.FeatureList" class="sidebar-link"
                                        asp-area="Admin"
                                        asp-controller="Feature"
                                        asp-action="List">
@@ -207,7 +183,7 @@
 
                         </li>
                         <li class="sidebar-item">
-                            <a class="sidebar-link" aria-expanded="false"
+                            <a invoke-permission="@PermissionName.DiscountList" class="sidebar-link" aria-expanded="false"
                                asp-area="Admin"
                                asp-controller="Discount"
                                asp-action="List">
@@ -216,7 +192,7 @@
                             </a>
                         </li>
                         <li class="sidebar-item">
-                            <a class="sidebar-link" aria-expanded="false"
+                            <a invoke-permission="@PermissionName.CustomerList" class="sidebar-link" aria-expanded="false"
                                asp-area="Admin"
                                asp-controller="Customer"
                                asp-action="List">
@@ -225,7 +201,7 @@
                             </a>
                         </li>
                         <li class="sidebar-item">
-                            <a class="sidebar-link" aria-expanded="false"
+                            <a invoke-permission="@PermissionName.CustomerReviewList" class="sidebar-link" aria-expanded="false"
                                asp-area="Admin"
                                asp-controller="CustomerReview"
                                asp-action="List">
@@ -234,7 +210,7 @@
                             </a>
                         </li>
                         <li class="sidebar-item">
-                            <a class="sidebar-link" aria-expanded="false"
+                            <a invoke-permission="@PermissionName.LicenseList" class="sidebar-link" aria-expanded="false"
                                asp-area="Admin"
                                asp-controller="License"
                                asp-action="List">
@@ -243,7 +219,7 @@
                             </a>
                         </li>
                         <li class="sidebar-item">
-                            <a class="sidebar-link" aria-expanded="false"
+                            <a invoke-permission="@PermissionName.TargetAudienceList" class="sidebar-link" aria-expanded="false"
                                asp-area="Admin"
                                asp-controller="TargetAudience"
                                asp-action="List">
@@ -252,7 +228,7 @@
                             </a>
                         </li>
                         <li class="sidebar-item">
-                            <a class="sidebar-link" aria-expanded="false"
+                            <a invoke-permission="@PermissionName.SubscribeList" class="sidebar-link" aria-expanded="false"
                                asp-area="Admin"
                                asp-controller="Subscribe"
                                asp-action="List">
@@ -261,7 +237,14 @@
                             </a>
                         </li>
                         <li class="sidebar-item">
-                            <a class="sidebar-link" aria-expanded="false"
+                            <a invoke-permission="@PermissionName.SiteAlertList" class="sidebar-link" aria-expanded="false"
+                               asp-area="Admin" asp-controller="SiteAlert" asp-action="List">
+                                <i class="fa-regular fa-triangle-exclamation" style="width: 22px; height: 22px;"></i>
+                                <span class="hide-menu">هشدارهای سایت</span>
+                            </a>
+                        </li>
+                        <li class="sidebar-item">
+                            <a invoke-permission="@PermissionName.ReportageList" class="sidebar-link" aria-expanded="false"
                                asp-area="Admin"
                                asp-controller="Reportage"
                                asp-action="List">
@@ -284,7 +267,7 @@
                             </a>
                             <ul aria-expanded="false" class="collapse first-level">
                                 <li class="sidebar-item" invoke-permission="@PermissionName.UserList">
-                                    <a class="sidebar-link"
+                                    <a invoke-permission="@PermissionName.UserList" class="sidebar-link"
                                        asp-area="Admin"
                                        asp-controller="User"
                                        asp-action="List">
@@ -292,7 +275,7 @@
                                     </a>
                                 </li>
                                 <li class="sidebar-item" invoke-permission="@PermissionName.CreateUser">
-                                    <a class="sidebar-link"
+                                    <a invoke-permission="@PermissionName.CreateUser" class="sidebar-link"
                                        asp-area="Admin"
                                        asp-controller="User"
                                        asp-action="Create">
@@ -302,7 +285,7 @@
                             </ul>
                         </li>
                         <li class="sidebar-item">
-                            <a class="sidebar-link" aria-expanded="false"
+                            <a invoke-permission="@PermissionName.RoleList" class="sidebar-link" aria-expanded="false"
                                asp-area="Admin"
                                asp-controller="Role"
                                asp-action="List">
@@ -311,7 +294,7 @@
                             </a>
                         </li>
                         <li class="sidebar-item">
-                            <a class="sidebar-link" aria-expanded="false"
+                            <a invoke-permission="@PermissionName.SocialMediaList" class="sidebar-link" aria-expanded="false"
                                asp-area="Admin"
                                asp-controller="SocialMedia"
                                asp-action="List">
@@ -320,7 +303,7 @@
                             </a>
                         </li>
                         <li class="sidebar-item">
-                            <a class="sidebar-link" aria-expanded="false"
+                            <a invoke-permission="@PermissionName.JobList" class="sidebar-link" aria-expanded="false"
                                asp-area="Admin"
                                asp-controller="Job"
                                asp-action="List">
@@ -333,6 +316,18 @@
 
                 <nav class="sidebar-nav" id="menu-right-mini-3" data-target-area="Companies" data-simplebar>
                     <ul class="sidebar-menu">
+                        <li class="sidebar-item">
+                            <a invoke-permission="@PermissionName.SupportChat" class="sidebar-link" aria-expanded="false" asp-area="Admin" asp-controller="SupportChat" asp-action="Index">
+                                <i class="fa-regular fa-comments" style="width: 22px; height: 22px;"></i>
+                                <span class="hide-menu">گفت‌وگوی پشتیبانی</span>
+                            </a>
+                        </li>
+                        <li class="sidebar-item">
+                            <a invoke-permission="@PermissionName.NotificationList" class="sidebar-link" aria-expanded="false" asp-area="Admin" asp-controller="Notification" asp-action="List">
+                                <i class="fa-regular fa-bell" style="width: 22px; height: 22px;"></i>
+                                <span class="hide-menu">مرکز اعلان‌ها</span>
+                            </a>
+                        </li>
                         <li class="sidebar-item" invoke-permission="@PermissionName.TicketManagement">
                             <a class="sidebar-link has-arrow" href="javascript:void(0)" aria-expanded="false">
                                 <i class="fa-regular fa-headset" style="width: 22px; height: 22px;"></i> <span
@@ -340,7 +335,7 @@
                             </a>
                             <ul aria-expanded="false" class="collapse first-level">
                                 <li class="sidebar-item" invoke-permission="@PermissionName.TicketList">
-                                    <a class="sidebar-link"
+                                    <a invoke-permission="@PermissionName.TicketList" class="sidebar-link"
                                        asp-area="Admin"
                                        asp-controller="Ticket"
                                        asp-action="List">
@@ -348,7 +343,7 @@
                                     </a>
                                 </li>
                                 <li class="sidebar-item" invoke-permission="@PermissionName.CreateTicket">
-                                    <a class="sidebar-link"
+                                    <a invoke-permission="@PermissionName.CreateTicket" class="sidebar-link"
                                        asp-area="Admin"
                                        asp-controller="Ticket"
                                        asp-action="Create">
@@ -357,7 +352,7 @@
                                 </li>
                                 <li class="sidebar-item"
                                     invoke-permission="@PermissionName.TicketPriorityManagement | @PermissionName.TicketPriorityList">
-                                    <a class="sidebar-link"
+                                    <a invoke-permission="@PermissionName.TicketPriorityList" class="sidebar-link"
                                        asp-area="Admin"
                                        asp-controller="TicketPriority"
                                        asp-action="List">
@@ -373,7 +368,7 @@
                             </a>
                             <ul aria-expanded="false" class="collapse first-level">
                                 <li class="sidebar-item" invoke-permission="@PermissionName.ContactUsList">
-                                    <a class="sidebar-link"
+                                    <a invoke-permission="@PermissionName.ContactUsList" class="sidebar-link"
                                        asp-area="Admin"
                                        asp-controller="Contact"
                                        asp-action="List">
@@ -382,7 +377,7 @@
                                 </li>
                                 <li class="sidebar-item"
                                     invoke-permission="@PermissionName.UpdateContactUsInformation">
-                                    <a class="sidebar-link"
+                                    <a invoke-permission="@PermissionName.UpdateContactUsInformation" class="sidebar-link"
                                        asp-area="Admin"
                                        asp-controller="ContactUsInformation"
                                        asp-action="Update">
@@ -398,7 +393,7 @@
                     <ul class="sidebar-menu">
                         
                         <li class="sidebar-item">
-                            <a class="sidebar-link" aria-expanded="false"
+                            <a invoke-permission="@PermissionName.PlanList" class="sidebar-link" aria-expanded="false"
                                asp-area="Admin"
                                asp-controller="Plan"
                                asp-action="List">
@@ -407,7 +402,7 @@
                             </a>
                         </li>
                         <li class="sidebar-item">
-                            <a class="sidebar-link" aria-expanded="false"
+                            <a invoke-permission="@PermissionName.OptionOfSoftwareList" class="sidebar-link" aria-expanded="false"
                                asp-area="Admin"
                                asp-controller="OptionOfSoftware"
                                asp-action="List">
@@ -421,7 +416,7 @@
                 <nav class="sidebar-nav" id="menu-right-mini-5" data-target-area="Companies" data-simplebar>
                     <ul class="sidebar-menu">
                         <li class="sidebar-item">
-                            <a class="sidebar-link" aria-expanded="false"
+                            <a invoke-permission="@PermissionName.SmsProviderList" class="sidebar-link" aria-expanded="false"
                                asp-area="Admin"
                                asp-controller="SmsProvider"
                                asp-action="List">
@@ -430,16 +425,16 @@
                             </a>
                         </li>
                         <li class="sidebar-item">
-                            <a class="sidebar-link" aria-expanded="false"
+                            <a invoke-permission="@PermissionName.PaymentGatewayList" class="sidebar-link" aria-expanded="false"
                                asp-area="Admin"
-                               asp-controller="PaymentGateWay"
+                               asp-controller="PaymentGateway"
                                asp-action="List">
                                 <i class="fa-regular fa-credit-card" style="width: 22px; height: 22px;"></i>
                                 <span class="hide-menu"> درگاه پرداخت</span>
                             </a>
                         </li>
                         <li class="sidebar-item" invoke-permission="@PermissionName.OrderList">
-                            <a class="sidebar-link" aria-expanded="false"
+                            <a invoke-permission="@PermissionName.OrderList" class="sidebar-link" aria-expanded="false"
                                asp-area="Admin"
                                asp-controller="Order"
                                asp-action="List">
@@ -448,7 +443,7 @@
                             </a>
                         </li>
                         <li class="sidebar-item" invoke-permission="@PermissionName.FinancialReports">
-                            <a class="sidebar-link" aria-expanded="false"
+                            <a invoke-permission="@PermissionName.FinancialReports" class="sidebar-link" aria-expanded="false"
                                asp-area="Admin"
                                asp-controller="Finance"
                                asp-action="Index">
@@ -457,7 +452,7 @@
                             </a>
                         </li>
                         <li class="sidebar-item" invoke-permission="@PermissionName.FinancialReports">
-                            <a class="sidebar-link" aria-expanded="false"
+                            <a invoke-permission="@PermissionName.FinancialReports" class="sidebar-link" aria-expanded="false"
                                asp-area="Admin"
                                asp-controller="Finance"
                                asp-action="Payments">
@@ -466,7 +461,7 @@
                             </a>
                         </li>
                         <li class="sidebar-item" invoke-permission="@PermissionName.FinancialReports">
-                            <a class="sidebar-link" aria-expanded="false"
+                            <a invoke-permission="@PermissionName.FinancialReports" class="sidebar-link" aria-expanded="false"
                                asp-area="Admin"
                                asp-controller="Finance"
                                asp-action="WalletTransactions">
@@ -475,7 +470,7 @@
                             </a>
                         </li>
                         <li class="sidebar-item">
-                            <a class="sidebar-link" aria-expanded="false"
+                            <a invoke-permission="@PermissionName.ElectronicSymbolList" class="sidebar-link" aria-expanded="false"
                                asp-area="Admin"
                                asp-controller="ElectronicSymbol"
                                asp-action="List">
@@ -484,16 +479,7 @@
                             </a>
                         </li>
                         <li class="sidebar-item">
-                            <a class="sidebar-link" aria-expanded="false"
-                               asp-area="Admin"
-                               asp-controller="Seo"
-                               asp-action="List">
-                                <i class="fa-regular fa-magnifying-glass-chart" style="width: 22px; height: 22px;"></i>
-                                <span class="hide-menu"> سئو</span>
-                            </a>
-                        </li>
-                        <li class="sidebar-item">
-                            <a class="sidebar-link" aria-expanded="false"
+                            <a invoke-permission="@PermissionName.UpdateSiteSettings" class="sidebar-link" aria-expanded="false"
                                asp-area="Admin"
                                asp-controller="Setting"
                                asp-action="UpdateSetting">
@@ -501,20 +487,6 @@
                                 <span class="hide-menu">تنظیمات سایت</span>
                             </a>
                         </li>
-                    </ul>
-                </nav>
-                <nav class="sidebar-nav" id="menu-right-mini-6" data-target-area="Companies" data-simplebar>
-                    <ul class="sidebar-menu">
-                        <li class="sidebar-item">
-                            <a class="sidebar-link" aria-expanded="false"
-                               asp-area="Admin"
-                               asp-controller="Report"
-                               asp-action="FinancialReport">
-                                <i class="fa-regular  fa-coins" style="width: 22px; height: 22px;"></i>
-                                <span class="hide-menu"> گزارشات مالی</span>
-                            </a>
-                        </li>
-                        
                     </ul>
                 </nav>
             </div>

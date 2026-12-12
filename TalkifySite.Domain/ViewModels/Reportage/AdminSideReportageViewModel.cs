@@ -16,11 +16,8 @@ public class AdminSideReportageViewModel
     [Display(Name = "تصویر")]
     public string Image { get; set; }
 
-    [Display(Name = "نمایش در بخش")] 
-    public ReportageSection ReportageSection { get; set; }
-
-    [Display(Name = "محل قرارگیری")]
-    public ReportageLocation ReportageLocation { get; set; }
+    [Display(Name = "محل نمایش بنر")]
+    public ReportagePlacement Placement { get; set; }
 
     public bool IsDeleted { get; set; } 
 }

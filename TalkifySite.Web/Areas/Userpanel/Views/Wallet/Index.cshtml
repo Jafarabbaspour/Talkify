@@ -1,4 +1,4 @@
-@using TalkifySite.Application.Extensions
+﻿@using TalkifySite.Application.Extensions
 @using TalkifySite.Domain.Enums.Wallet
 @model TalkifySite.Domain.ViewModels.Wallet.ClientFilterWalletTransactionsViewModel
 @{
@@ -17,7 +17,7 @@
         {
             <form method="post" asp-action="Charge" class="mt-3">
                 <label class="form-label" for="Amount">مبلغ شارژ (تومان)</label>
-                <input class="form-control mb-2" id="Amount" name="Amount" type="number" min="10000" max="1000000000" step="1000" dir="ltr" value="100000" required>
+                <input class="persian-number-formatted form-control mb-2" id="Amount" name="Amount" type="text" inputmode="numeric" min="10000" max="1000000000" step="1000" dir="ltr" value="100000" required>
                 <label class="form-label" for="GatewayId">درگاه</label>
                 <select class="form-select mb-2" id="GatewayId" name="GatewayId">
                     @foreach (var g in gateways) { <option value="@g.Id">@g.Title</option> }
@@ -30,7 +30,7 @@
         @foreach (var t in Model.Entities)
         {
             var plus = t.Type == WalletTransactionType.Deposit;
-            <tr><td>@(t.Description ?? (plus ? "واریز" : "برداشت"))</td><td><bdi>@t.TrackingCode</bdi></td><td><bdi>@t.CreatedDate.ToShamsiDateTime()</bdi></td>
+            <tr><td>@(t.Description ?? (plus ? "واریز" : "برداشت"))</td><td><bdi data-no-persian>@t.TrackingCode</bdi></td><td><bdi>@t.CreatedDate.ToShamsiDateTime()</bdi></td>
                 <td class="@(plus ? "text-success" : "text-danger")"><bdi>@(plus ? "+" : "−")@t.Price.ToString("N0")</bdi></td></tr>
         }
         @if (Model.Entities.Count == 0) { <tr><td colspan="4" class="text-center text-secondary py-4">تراکنشی نیست.</td></tr> }

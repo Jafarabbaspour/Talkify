@@ -4,22 +4,27 @@
 @using TalkifySite.Application.Statics
 @model TalkifySite.Domain.ViewModels.Admin.User.AdminUserViewModel
 
+@{
+    var avatar = Model.AvatarImageName.IsNullOrEmptyOrWhiteSpace()
+        ? TalkifySite.Web.Areas.Userpanel.ViewComponents.UserpanelAvatarViewComponent.DefaultAvatar
+        : FilePaths.UserOriginalAvatar + Model.AvatarImageName;
+}
 <!-- ------------------------------- -->
 <!-- start profile Dropdown -->
 <!-- ------------------------------- -->
 <li class="nav-item dropdown">
-    <a class="nav-link" href="javascript:void(0)" id="drop1" aria-expanded="false">
+    <a class="nav-link" href="javascript:void(0)" role="button" data-bs-toggle="dropdown" aria-expanded="false" aria-label="حساب کاربری">
         <div class="d-flex align-items-center gap-2 lh-base">
-            <img src="@FilePaths.UserOriginalAvatar@(!Model.AvatarImageName.IsNullOrEmptyOrWhiteSpace() ? Model.AvatarImageName : FilePaths.DefaultImageName)" class="rounded-circle"
-                 width="35" height="35" alt="matdash-img"/>
+            <img src="@avatar" class="rounded-circle"
+                 width="35" height="35" alt=""/>
             <i class="fa-solid fa-chevron-down" class="fs-2"></i>        </div>
     </a>
     <div class="dropdown-menu profile-dropdown dropdown-menu-end dropdown-menu-animate-up"
-         aria-labelledby="drop1">
+         >
         <div class="position-relative px-4 pt-3 pb-2">
             <div class="d-flex align-items-center mb-3 pb-3 border-bottom gap-6">
-                <img src="@FilePaths.UserOriginalAvatar@(!Model.AvatarImageName.IsNullOrEmptyOrWhiteSpace() ? Model.AvatarImageName : FilePaths.DefaultImageName)" class="rounded-circle"
-                     width="56" height="56" alt="matdash-img"/>
+                <img src="@avatar" class="rounded-circle"
+                     width="56" height="56" alt=""/>
                 <div>
                     <h5 class="mb-0 fs-12">
                         @Model.FullName
@@ -30,14 +35,14 @@
                 </div>
             </div>
             <div class="message-body">
-                <a class="p-2 dropdown-item h6 rounded-1 d-flex align-items-center justify-content-start"
+                <a invoke-permission="@PermissionName.Admin" class="p-2 dropdown-item h6 rounded-1 d-flex align-items-center justify-content-start"
                    asp-area="UserPanel"
                    asp-controller="Home"
                    asp-action="Index">
                     <iconify-icon class="me-2" icon="fluent:panel-right-32-filled" width="22" height="22"></iconify-icon>
                     <span>ورود به نرم افزار</span>
                 </a>
-                <a class="p-2 dropdown-item h6 rounded-1 d-flex align-items-center justify-content-start"
+                <a invoke-permission="@PermissionName.Admin" class="p-2 dropdown-item h6 rounded-1 d-flex align-items-center justify-content-start"
                    asp-area=""
                    asp-controller="Home"
                    asp-action="Index">

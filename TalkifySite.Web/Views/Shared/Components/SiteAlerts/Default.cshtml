@@ -1,0 +1,9 @@
+﻿@model List<TalkifySite.Domain.ViewModels.Admin.SiteAlerts.ClientSiteAlertViewModel>
+
+@foreach (var alert in Model)
+{
+    <div class="tk-alert tk-alert-@alert.Type.ToString().ToLowerInvariant()" role="@(alert.Type == TalkifySite.Domain.Enums.SiteAlerts.SiteAlertType.Danger ? "alert" : "status")">
+        <i class="tk-alert-mark" aria-hidden="true">@(alert.Type == TalkifySite.Domain.Enums.SiteAlerts.SiteAlertType.Success ? "✓" : "!")</i>
+        <div class="tk-alert-text">@Html.Raw(alert.Text)</div>
+    </div>
+}

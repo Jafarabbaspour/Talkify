@@ -8,6 +8,7 @@ using TalkifySite.Domain.ViewModels.Subscribe;
 
 namespace TalkifySite.Web.Areas.Admin.Controllers;
 
+[InvokePermission(PermissionName.SubscribeList)]
 public class SubscribeController(ISubscribeService subscribeService) : AdminBaseController
 {
     #region List

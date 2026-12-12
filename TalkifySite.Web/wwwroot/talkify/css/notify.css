@@ -64,3 +64,15 @@
 @media (prefers-reduced-motion: reduce) {
   .swal2-popup, .swal2-icon, .swal2-icon * { animation-duration: .01ms !important; transition-duration: .01ms !important; }
 }
+
+/* admin site alerts: theme greens, amber and red; no blue */
+.tk-alert { --a: var(--tk-accent, var(--bs-primary)); display: flex; gap: .75rem; align-items: flex-start; margin: 1rem 0; padding: .875rem 1rem;
+    border: 1px solid color-mix(in srgb, var(--a) 40%, transparent); border-inline-start: 4px solid var(--a); border-radius: .75rem;
+    background: color-mix(in srgb, var(--a) 10%, transparent); }
+.tk-alert-danger { --a: #d92d20; }
+.tk-alert-warning { --a: #b7791f; }
+.tk-alert-success { --a: #15803d; }
+.tk-alert-info { --a: #0f766e; }
+.tk-alert-mark { flex: none; display: grid; place-items: center; width: 1.5rem; height: 1.5rem; border-radius: 50%; background: var(--a); color: #fff; font-style: normal; font-weight: 700; }
+.tk-alert-text { min-width: 0; overflow-wrap: anywhere; }
+.tk-alert-text > :last-child { margin-bottom: 0; }

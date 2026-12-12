@@ -39,7 +39,7 @@
                     <div>
                         @if (Model.TicketStatus is not TicketStatus.Closed)
                         {
-                            <a class="btn btn-danger"
+                            <a invoke-permission="@PermissionName.ToggleCloseTicket" class="btn btn-danger"
                                asp-area="Admin"
                                asp-controller="Ticket"
                                asp-action="ToggleClose"
@@ -58,7 +58,7 @@
                     </div>
                 </div>
                 <div>
-                    <a class="btn btn-success"
+                    <a invoke-permission="@PermissionName.ToggleCloseTicket" class="btn btn-success"
                        asp-area="Admin"
                        asp-controller="Ticket"
                        asp-action="ToggleClose"

@@ -1,54 +1,38 @@
-// using TalkifySite.Application.Extensions;
-// using TalkifySite.Application.Services.Interfaces;
-// using Microsoft.AspNetCore.Mvc.Rendering;
-// using Microsoft.AspNetCore.Mvc.ViewFeatures;
-// using Microsoft.AspNetCore.Razor.TagHelpers;
-//
-// namespace TalkifySite.WeTalkifySite.WebagHelpers;
-//
-// /// <summary>
-// ///     filters result of output based on the user permission. if the user don,t have the permission to see the result than the user won,t see it 
-// /// </summary>
-// [HtmlTargetElement("*", Attributes = "invoke-permission")]
-// public class PermissionTagHelper(IPermissionService permissionService) : TagHelper
-// {
-//     [ViewContext] [HtmlAttributeNotBound] public ViewContext ViewContextData { get; set; }
-//
-//     /// <summary>
-//     /// permissions unique name to check for the user access. you can pass multiple parameters by separating them using a pipe "|"
-//     /// </summary>
-//     [HtmlAttributeName("invoke-permission")]
-//     public string PermissionName { get; set; }
-//
-//     public override async Task ProcessAsync(TagHelperContext context, TagHelperOutput output)
-//     {
-//         // disabled 
-//         return;
-//         
-//         
-//         if (!ViewContextData.HttpContext.User.Identity.IsAuthenticated)
-//         {
-//             output.SuppressOutput();
-//             return;
-//         }
-//
-//         var userId = ViewContextData.HttpContext.User.GetUserId();
-//         if (userId < 1 || userId == null)
-//         {
-//             output.SuppressOutput();
-//             return;
-//         }
-//
-//         var permissions = PermissionName
-//             .Split("|")
-//             .Select(n => n.Trim())
-//             .ToList();
-//
-//         if (permissions == null || !permissions.Any())
-//             return;
-//
-//
-//         if (await permissionService.CheckUserPermissionsAsync(userId, permissions)) return;
-//         output.SuppressOutput();
-//     }
-// }
+﻿using Microsoft.AspNetCore.Mvc.Rendering;
+using Microsoft.AspNetCore.Mvc.ViewFeatures;
+using Microsoft.AspNetCore.Razor.TagHelpers;
+using TalkifySite.Application.Extensions;
+using TalkifySite.Application.Services.Interfaces;
+
+namespace TalkifySite.Web.Helpers.TagHelpers;
+
+/// <summary>
+/// Removes the element, together with anything inside it (view components too), when the user lacks the permission.
+/// </summary>
+[HtmlTargetElement("*", Attributes = AttributeName)]
+public class PermissionTagHelper(IPermissionService permissionService) : TagHelper
+{
+    private const string AttributeName = "invoke-permission";
+
+    [ViewContext] [HtmlAttributeNotBound] public ViewContext ViewContextData { get; set; }
+
+    /// <summary>
+    /// permission unique names; separate several with a pipe "|" and any one of them is enough
+    /// </summary>
+    [HtmlAttributeName(AttributeName)]
+    public string PermissionName { get; set; }
+
+    // runs after the link and ajax tag helpers, so none of them can fill a suppressed element again
+    public override int Order => int.MaxValue;
+
+    public override async Task ProcessAsync(TagHelperContext context, TagHelperOutput output)
+    {
+        var user = ViewContextData.HttpContext.User;
+        var permissions = (PermissionName ?? string.Empty)
+            .Split('|', StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries);
+
+        if (user.Identity?.IsAuthenticated != true ||
+            !await permissionService.CheckUserPermissionAsync(user.GetUserId(), permissions))
+            output.SuppressOutput();
+    }
+}

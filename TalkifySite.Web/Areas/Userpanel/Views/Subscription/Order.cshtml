@@ -1,7 +1,7 @@
-@using TalkifySite.Application.Extensions
+﻿@using TalkifySite.Application.Extensions
 @model TalkifySite.Domain.ViewModels.Order.ClientOrderViewModel
 @{ ViewData["Title"] = "سفارش " + Model.TrackingCode; }
-<div class="page-head"><div><h1>سفارش @Model.TrackingCode</h1><p>@Model.PlanTitle · @Model.LengthTitle</p></div><a class="btn btn-outline-secondary" asp-action="Orders">بازگشت</a></div>
+<div class="page-head"><div><h1>سفارش <bdi data-no-persian>@Model.TrackingCode</bdi></h1><p>@Model.PlanTitle · @Model.LengthTitle</p></div><a class="btn btn-outline-secondary" asp-action="Orders">بازگشت</a></div>
 <section class="tk-card"><dl class="row mb-0">
     <dt class="col-sm-3">تاریخ سفارش</dt><dd class="col-sm-9">@Model.CreatedDate.ToShamsiDateTime()</dd>
     <dt class="col-sm-3">شروع اشتراک</dt><dd class="col-sm-9">@Model.StartDate.ToShamsiDateTime()</dd>

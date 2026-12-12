@@ -1,240 +1,58 @@
 ﻿<!--  Header Start -->
 <header class="topbar">
     <div class="with-vertical">
-        <!-- ---------------------------------- -->
-        <!-- Start Vertical Layout Header -->
-        <!-- ---------------------------------- -->
         <nav class="navbar navbar-expand-lg p-0">
-            <ul class="navbar-nav">
+            <ul class="navbar-nav flex-row align-items-center">
                 <li class="nav-item d-flex d-xl-none">
-                    <a class="nav-link nav-icon-hover-bg rounded-circle sidebartoggler " id="headerCollapse"
-                       href="javascript:void(0)">
-                        <i class="fa-regular fa-bars" class="fs-6"></i>                    </a>
+                    <a class="nav-link nav-icon-hover-bg rounded-circle sidebartoggler" id="headerCollapse"
+                       href="javascript:void(0)" role="button" aria-label="منو">
+                        <i class="fa-regular fa-bars fs-6" aria-hidden="true"></i>
+                    </a>
                 </li>
+                <partial name="~/Areas/Admin/Views/Shared/_HeaderMenuSearchButton.cshtml"/>
             </ul>
 
             <div class="d-block d-lg-none py-9 py-xl-0 logo-img">
-                <a asp-action="Index" asp-controller="Home" asp-area="">
+                <a invoke-permission="@PermissionName.Admin" asp-action="Index" asp-controller="Home" asp-area="">
                     @await Component.InvokeAsync("AdminSiteLogo", true)
                 </a>
-
             </div>
             <a class="navbar-toggler p-0 border-0 nav-icon-hover-bg rounded-circle" href="javascript:void(0)"
-               data-bs-toggle="collapse" data-bs-target="#navbarNav" aria-controls="navbarNav" aria-expanded="false"
-               aria-label="Toggle navigation">
-                <i class="fa-regular fa-ellipsis" class="fs-6"></i>
-                </a>
+               role="button" data-bs-toggle="collapse" data-bs-target="#navbarNav" aria-controls="navbarNav"
+               aria-expanded="false" aria-label="گزینه‌های بیشتر">
+                <i class="fa-regular fa-ellipsis fs-6" aria-hidden="true"></i>
+            </a>
             <div class="collapse navbar-collapse justify-content-end" id="navbarNav">
                 <div class="d-flex align-items-center justify-content-between">
-                    <ul class="navbar-nav flex-row mx-auto ms-lg-auto align-items-center justify-content-center">
-                        <li class="nav-item">
-                            <a class="nav-link moon dark-layout nav-icon-hover-bg rounded-circle"
-                               href="javascript:void(0)">
-                                <i class="fa-regular fa-moon fs-6"></i>                            
-                                </a>
-                            <a class="nav-link sun light-layout nav-icon-hover-bg rounded-circle"
-                               href="javascript:void(0)" style="display: none">
-                                <i class="icon ti ti-brightness-up fs-6"></i>
-                                </a>
-                        </li>
-
-
-                        @* @await Component.InvokeAsync("ProfileDropdown") *@
-
-                    </ul>
+                    <partial name="~/Areas/Admin/Views/Shared/_HeaderActions.cshtml"/>
                 </div>
             </div>
         </nav>
-        <!-- ---------------------------------- -->
-        <!-- End Vertical Layout Header -->
-        <!-- ---------------------------------- -->
-        <!-- ------------------------------- -->
-        <!-- apps Dropdown in Small screen -->
-        <!-- ------------------------------- -->
-
-        <!--  Mobilenavbar -->
-        <div class="offcanvas offcanvas-start pt-0" data-bs-scroll="true" tabindex="-1" id="mobilenavbar"
-             aria-labelledby="offcanvasWithBothOptionsLabel">
-            <nav class="sidebar-nav scroll-sidebar">
-                <div class="offcanvas-header justify-content-between">
-                    <a href="index.html" class="text-nowrap logo-img">
-                        <img src="~/Admin/assets/images/logos/logo-icon.svg" alt="Logo"/>
-                    </a>
-                    <button type="button" class="btn-close" data-bs-dismiss="offcanvas" aria-label="Close"></button>
-                </div>
-                <div class="offcanvas-body pt-0" data-simplebar style="height: calc(100vh - 80px)">
-                    <ul id="sidebarnav">
-                        <li class="sidebar-item">
-                            <a class="sidebar-link has-arrow ms-0" href="javascript:void(0)" aria-expanded="false">
-                                <span>
-<i class="fa-regular fa-sliders-vertical" class="fs-7"></i>                                </span>
-                                <span class="hide-menu">Apps</span>
-                            </a>
-                            <ul aria-expanded="false" class="collapse first-level my-3 ps-3">
-                                <li class="sidebar-item py-2">
-                                    <a href="app-chat.html" class="d-flex align-items-center">
-                                        <div
-                                            class="bg-primary-subtle rounded round-48 me-3 d-flex align-items-center justify-content-center">
-                                            <i class="fa-solid fa-comment-dots" class="fs-7 text-primary"></i>
-                                        </div>
-                                        <div>
-                                            <h6 class="mb-0 bg-hover-primary">Chat Application</h6>
-                                            <span class="fs-11 d-block text-body-color">New messages arrived</span>
-                                        </div>
-                                    </a>
-                                </li>
-                                <li class="sidebar-item py-2">
-                                    <a href="app-invoice.html" class="d-flex align-items-center">
-                                        <div
-                                            class="bg-secondary-subtle rounded round-48 me-3 d-flex align-items-center justify-content-center">
-                                            <i class="fa-solid fa-file-invoice" class="fs-7 text-secondary"></i>
-                                        </div>
-                                        <div>
-                                            <h6 class="mb-0 bg-hover-primary">Invoice App</h6>
-                                            <span class="fs-11 d-block text-body-color">Get latest invoice</span>
-                                        </div>
-                                    </a>
-                                </li>
-                                <li class="sidebar-item py-2">
-                                    <a href="app-contact2.html" class="d-flex align-items-center">
-                                        <div
-                                            class="bg-warning-subtle rounded round-48 me-3 d-flex align-items-center justify-content-center">
-                                            <i class="fa-solid fa-phone-volume" class="fs-7 text-warning"></i>
-                                        </div>
-                                        <div>
-                                            <h6 class="mb-0 bg-hover-primary">Contact Application</h6>
-                                            <span class="fs-11 d-block text-body-color">2 Unsaved Contacts</span>
-                                        </div>
-                                    </a>
-                                </li>
-                                <li class="sidebar-item py-2">
-                                    <a href="app-email.html" class="d-flex align-items-center">
-                                        <div
-                                            class="bg-danger-subtle rounded round-48 me-3 d-flex align-items-center justify-content-center">
-                                            <i class="fa-solid fa-envelope" class="fs-7 text-danger"></i>
-                                        </div>
-                                        <div>
-                                            <h6 class="mb-0 bg-hover-primary">Email App</h6>
-                                            <span class="fs-11 d-block text-body-color">Get new emails</span>
-                                        </div>
-                                    </a>
-                                </li>
-                                <li class="sidebar-item py-2">
-                                    <a href="page-user-profile.html" class="d-flex align-items-center">
-                                        <div
-                                            class="bg-success-subtle rounded round-48 me-3 d-flex align-items-center justify-content-center">
-                                            <i class="fa-solid fa-user" class="fs-7 text-success"></i>
-                                        </div>
-                                        <div>
-                                            <h6 class="mb-0 bg-hover-primary">User Profile</h6>
-                                            <span class="fs-11 d-block text-body-color">learn more information</span>
-                                        </div>
-                                    </a>
-                                </li>
-                                <li class="sidebar-item py-2">
-                                    <a href="app-calendar.html" class="d-flex align-items-center">
-                                        <div
-                                            class="bg-primary-subtle rounded round-48 me-3 d-flex align-items-center justify-content-center">
-                                            <i class="fa-solid fa-calendar-days" class="fs-7 text-primary"></i>
-                                        </div>
-                                        <div>
-                                            <h6 class="mb-0 bg-hover-primary">Calendar App</h6>
-                                            <span class="fs-11 d-block text-body-color">Get dates</span>
-                                        </div>
-                                    </a>
-                                </li>
-                                <li class="sidebar-item py-2">
-                                    <a href="app-contact.html" class="d-flex align-items-center">
-                                        <div
-                                            class="bg-secondary-subtle rounded round-48 me-3 d-flex align-items-center justify-content-center">
-                                            <i class="fa-solid fa-mobile-screen-button" class="fs-7 text-secondary"></i>
-                                        </div>
-                                        <div>
-                                            <h6 class="mb-0 bg-hover-primary">Contact List Table</h6>
-                                            <span class="fs-11 d-block text-body-color">Add new contact</span>
-                                        </div>
-                                    </a>
-                                </li>
-                                <li class="sidebar-item py-2">
-                                    <a href="app-notes.html" class="d-flex align-items-center">
-                                        <div
-                                            class="bg-warning-subtle rounded round-48 me-3 d-flex align-items-center justify-content-center">
-                                            <i class="fa-solid fa-clipboard-list" class="fs-7 text-warning"></i>
-                                        </div>
-                                        <div>
-                                            <h6 class="mb-0 bg-hover-primary">Notes Application</h6>
-                                            <span class="fs-11 d-block text-body-color">To-do and Daily tasks</span>
-                                        </div>
-                                    </a>
-                                </li>
-                            </ul>
-                        </li>
-                    </ul>
-                </div>
-            </nav>
-        </div>
-
     </div>
     <div class="app-header with-horizontal">
         <nav class="navbar navbar-expand-xl container-fluid p-0">
-            <ul class="navbar-nav align-items-center">
+            <ul class="navbar-nav flex-row align-items-center">
                 <li class="nav-item d-flex d-xl-none">
                     <a class="nav-link sidebartoggler nav-icon-hover-bg rounded-circle" id="sidebarCollapse"
-                       href="javascript:void(0)">
-                        <i class="fa-regular fa-bars" class="fs-7"></i>                    </a>
-                </li>
-                <li class="nav-item d-none d-xl-flex align-items-center">
-                    <a href="index.html" class="text-nowrap nav-link">
-                        <img src="~/Admin/assets/images/logos/logo.svg" alt="matdash-img"/>
+                       href="javascript:void(0)" role="button" aria-label="منو">
+                        <i class="fa-regular fa-bars fs-7" aria-hidden="true"></i>
                     </a>
                 </li>
-                <li class="nav-item d-none d-xl-flex align-items-center nav-icon-hover-bg rounded-circle">
-                    <a class="nav-link" href="javascript:void(0)" data-bs-toggle="modal" data-bs-target="#exampleModal">
-                        <i class="fa-regular fa-magnifying-glass" class="fs-6"></i>                    </a>
+                <li class="nav-item d-none d-xl-flex align-items-center logo-img">
+                    <a invoke-permission="@PermissionName.Admin" asp-action="Index" asp-controller="Home" asp-area="">
+                        @await Component.InvokeAsync("AdminSiteLogo", true)
+                    </a>
                 </li>
+                <partial name="~/Areas/Admin/Views/Shared/_HeaderMenuSearchButton.cshtml"/>
             </ul>
-            <div class="d-block d-xl-none">
-                <a href="index.html" class="text-nowrap nav-link">
-                    <img src="~/Admin/assets/images/logos/logo.svg" alt="matdash-img"/>
-                </a>
-            </div>
             <a class="navbar-toggler nav-icon-hover p-0 border-0 nav-icon-hover-bg rounded-circle"
-               href="javascript:void(0)" data-bs-toggle="collapse" data-bs-target="#navbarNav" aria-controls="navbarNav"
-               aria-expanded="false" aria-label="Toggle navigation">
-                <span class="p-2">
-                    <i class="ti ti-dots fs-7"></i>
-                </span>
+               href="javascript:void(0)" role="button" data-bs-toggle="collapse" data-bs-target="#navbarNavHorizontal"
+               aria-controls="navbarNavHorizontal" aria-expanded="false" aria-label="گزینه‌های بیشتر">
+                <i class="fa-regular fa-ellipsis fs-6" aria-hidden="true"></i>
             </a>
-            <div class="collapse navbar-collapse justify-content-end" id="navbarNav">
+            <div class="collapse navbar-collapse justify-content-end" id="navbarNavHorizontal">
                 <div class="d-flex align-items-center justify-content-between px-0 px-xl-8">
-                    <ul class="navbar-nav flex-row mx-auto ms-lg-auto align-items-center justify-content-center">
-                        <li class="nav-item dropdown">
-                            <a href="javascript:void(0)"
-                               class="nav-link nav-icon-hover-bg rounded-circle d-flex d-lg-none align-items-center justify-content-center"
-                               type="button" data-bs-toggle="offcanvas" data-bs-target="#mobilenavbar"
-                               aria-controls="offcanvasWithBothOptions">
-                                <i class="fa-regular fa-bars-sort" class="fs-6"></i>                            </a>
-                        </li>
-                        <li class="nav-item">
-                            <a class="nav-link nav-icon-hover-bg rounded-circle moon dark-layout"
-                               href="javascript:void(0)">
-                                <i class="fa-regular fa-moon" class="moon fs-6"></i>                            </a>
-                            <a class="nav-link nav-icon-hover-bg rounded-circle sun light-layout"
-                               href="javascript:void(0)" style="display: none">
-                                <i class="fa-regular fa-sun" class="sun fs-6"></i>                            </a>
-                        </li>
-                        <li class="nav-item d-block d-xl-none">
-                            <a class="nav-link nav-icon-hover-bg rounded-circle" href="javascript:void(0)"
-                               data-bs-toggle="modal" data-bs-target="#exampleModal">
-                                <i class="fa-regular fa-magnifying-glass" class="fs-6"></i>                            </a>
-                        </li>
-
-
-                        <!-- start profile Dropdown -->
-                        <li class="nav-item dropdown">
-                            <!-- end profile Dropdown -->
-
-                    </ul>
+                    <partial name="~/Areas/Admin/Views/Shared/_HeaderActions.cshtml"/>
                 </div>
             </div>
         </nav>

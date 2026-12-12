@@ -1,4 +1,4 @@
-@model TalkifySite.Domain.ViewModels.Client.User.ClientPasswordPageViewModel
+﻿@model TalkifySite.Domain.ViewModels.Client.User.ClientPasswordPageViewModel
 @{
     ViewData["Title"] = "رمز عبور";
     var tab = (string)ViewBag.ActiveTab;
@@ -56,7 +56,7 @@
                 <form method="post" asp-action="Set" class="row g-3">
                     <div class="col-md-4">
                         <label class="form-label" for="n-code">کد تأیید</label>
-                        <input class="form-control" id="n-code" name="Set.Code" type="text" inputmode="numeric" pattern="[0-9۰-۹]{6}" maxlength="6" required dir="ltr" autocomplete="one-time-code" aria-describedby="n-code-err">
+                        <input class="persian-number form-control" id="n-code" name="Set.Code" type="text" inputmode="numeric" pattern="[0-9۰-۹]{6}" maxlength="6" required dir="ltr" autocomplete="one-time-code" aria-describedby="n-code-err">
                         <span class="text-danger small" id="n-code-err" asp-validation-for="Set.Code"></span>
                     </div>
                     <div class="col-md-4">

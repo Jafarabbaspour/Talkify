@@ -135,7 +135,7 @@
 
                         <div class="col-12 mt-4">
                             <button class="btn btn-rounded btn-success" type="submit">ویرایش</button>
-                            <a asp-area="Admin" asp-controller="Home" asp-action="Index"
+                            <a invoke-permission="@PermissionName.Admin" asp-area="Admin" asp-controller="Home" asp-action="Index"
                                class="btn btn-rounded btn-danger">انصراف</a>
                         </div>
 

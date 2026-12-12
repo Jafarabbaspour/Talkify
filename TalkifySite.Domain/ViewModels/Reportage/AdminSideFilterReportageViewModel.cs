@@ -13,9 +13,4 @@ public class AdminSideFilterReportageViewModel:BasePaging<AdminSideReportageView
     [Display(Name = "وضعیت حذف"), FilterInput]
     public DeleteStatus DeleteStatus { get; set; }
 
-    [Display(Name = "نمایش در بخش "), FilterInput]
-    public FilterReportageSection ReportageSection { get; set; }
-
-    [Display(Name = "محل قرارگیری"), FilterInput]
-    public FilterReportageLocation ReportageLocation { get; set; }
 }

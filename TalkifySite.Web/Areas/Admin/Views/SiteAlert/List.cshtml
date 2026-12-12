@@ -1,0 +1,184 @@
+﻿@using TalkifySite.Application.Extensions
+@using TalkifySite.Domain.Enums.Common
+@using TalkifySite.Domain.Enums.SiteAlerts
+@using TalkifySite.Domain.Shared
+@using Microsoft.AspNetCore.Mvc.TagHelpers
+@using TalkifySite.Data.Statics
+@model TalkifySite.Domain.ViewModels.Admin.SiteAlerts.AdminFilterSiteAlertViewModel
+@{
+    ViewData["Title"] = "لیست هشدارهای سایت";
+}
+
+@section Breadcrumb
+{
+    <breadcrumb page-title="@ViewData["Title"]">
+        <breadcrumb-item last-active-item="true">@ViewData["Title"]</breadcrumb-item>
+    </breadcrumb>
+}
+
+@Html.AntiForgeryToken()
+
+<div class="row">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-body">
+                <div class="mb-4">
+                    <h2 class="card-title">فیلتــر</h2>
+                </div>
+                <div>
+
+                    <form asp-area="Admin"
+                          asp-controller="SiteAlert"
+                          asp-action="List"
+                          method="get"
+                          class="floating-labels"
+                          id="filter-search"
+                          no-validation>
+                        <input asp-for="@Model.Page" type="hidden"/>
+                        <div class="row filter-form justify-content-center">
+
+                            <div class="col-12 col-md-6 mt-4 mb-4">
+                                <div class="form-group">
+                                    <select class="form-control form-select" asp-for="FilterOrderBy"
+                                            asp-items="@Html.GetEnumSelectList<FilterOrderBy>()"></select>
+                                    <span class="bar"></span>
+                                    <label asp-for="FilterOrderBy"></label>
+                                </div>
+                            </div>
+
+                            <div class="col-12 col-md-6 mt-4 mb-4">
+                                <div class="form-group">
+                                    <select class="form-control form-select" asp-for="DeleteStatus"
+                                            asp-items="@Html.GetEnumSelectList<DeleteStatus>()"></select>
+                                    <span class="bar"></span>
+                                    <label asp-for="DeleteStatus"></label>
+                                </div>
+                            </div>
+
+                            <div class="col-12 mt-3 d-md-flex">
+                                <div class="col-12 col-md-2 p-0 me-1">
+                                    <button class="btn btn-rounded btn-outline-primary w-100" type="submit">جستجو
+                                    </button>
+                                </div>
+                                @if (Model.HasFilters())
+                                {
+                                    <div class="col-12 col-md-2 p-0 mt-3 mt-md-0">
+                                        <a invoke-permission="@PermissionName.SiteAlertList" class="btn btn-rounded btn-danger w-100 text-nowrap"
+                                           asp-area="Admin"
+                                           asp-controller="SiteAlert"
+                                           asp-action="List">حذف فیلتر ها
+                                        </a>
+                                    </div>
+                                }
+                            </div>
+
+                        </div>
+                    </form>
+
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-12">
+        <div class="card">
+            <div class="card-body">
+
+                <div class="mb-3 d-flex justify-content-between align-items-center">
+                    <div>
+                        <h2 class="card-title">@ViewData["Title"]</h2>
+                    </div>
+                    <div invoke-permission="@PermissionName.CreateSiteAlert">
+                        <a invoke-permission="@PermissionName.CreateSiteAlert" class="btn btn-rounded btn-success"
+                           asp-area="Admin"
+                           asp-controller="SiteAlert"
+                           asp-action="Create">افزودن</a>
+                    </div>
+                </div>
+
+                @if (Model.Entities is not null && Model.Entities.Any())
+                {
+                    <div class="table-responsive mb-4 border rounded-1">
+
+                        <table class="table text-nowrap mb-0 align-middle">
+
+                            <thead class="text-dark fs-4">
+                            <tr>
+                                <th>
+                                    <h6 class="fs-4 fw-semibold mb-0">متن</h6>
+                                </th>
+                                <th>
+                                    <h6 class="fs-4 fw-semibold mb-0">نوع</h6>
+                                </th>
+                                <th>
+                                    <h6 class="fs-4 fw-semibold mb-0">محل نمایش</h6>
+                                </th>
+                                <th>
+                                    <h6 class="fs-4 fw-semibold mb-0">تاریخ ایجاد</h6>
+                                </th>
+                                <th>
+                                    <h6 class="fs-4 fw-semibold mb-0">عملیات</h6>
+                                </th>
+                            </tr>
+                            </thead>
+
+                            <tbody>
+                            @foreach (var alert in Model.Entities)
+                            {
+                                <tr>
+                                    <td class="mb-0 fw-normal fs-4 custom-text-truncate">
+                                        @alert.Text
+                                    </td>
+                                    <td>
+                                        <p class="mb-0 fw-normal fs-4">@alert.Type.GetEnumName()</p>
+                                    </td>
+                                    <td>
+                                        <p class="mb-0 fw-normal fs-4">@(string.Join("، ", new[] { alert.Destination?.GetEnumName(), alert.ShowInAllSitePages ? "همه صفحات سایت" : null, alert.ShowInAllUserpanelPages ? "همه صفحات پنل کاربری" : null }.Where(x => x is not null)))</p>
+                                    </td>
+                                    <td>
+                                        <p class="mb-0 fw-normal fs-4">@alert.CreatedDate.ToShamsiDateTime()</p>
+                                    </td>
+                                    <td>
+                                        <a invoke-permission="@PermissionName.UpdateSiteAlert"
+                                           asp-area="Admin"
+                                           asp-controller="SiteAlert"
+                                           asp-action="Update"
+                                           asp-route-id="@alert.Id"
+                                           asp-route-page="@Model.Page"
+                                           class="text-warning removeAfterDelete @(alert.IsDeleted ? "d-none" : "")"
+                                           title="ویرایش">
+                                            <i class="fa-regular fa-pen-to-square" style="width: 22px; height: 22px;"></i>
+                                        </a>
+                                        @if (alert.IsDeleted)
+                                        {
+                                            <a invoke-permission="@PermissionName.DeleteOrRecoverSiteAlert" class="text-info"
+                                               onclick="ConfirmRecover(this, '@Url.Action("DeleteOrRecover", "SiteAlert", new { area = "Admin", id = alert.Id })')"
+                                               title="بازگردانی">
+                                                <i class="fa-regular fa-trash-restore-alt" style="width: 22px; height: 22px;"></i>
+                                            </a>
+                                        }
+                                        else
+                                        {
+                                            <a invoke-permission="@PermissionName.DeleteOrRecoverSiteAlert"
+                                               class="text-danger"
+                                               onclick="ConfirmDelete(this, '@Url.Action("DeleteOrRecover", "SiteAlert", new { area = "Admin", id = alert.Id })')"
+                                               title="حذف">
+                                                <i class="fa-regular fa-trash-can" style="width: 22px; height: 22px;"></i>
+                                            </a>
+                                        }
+                                    </td>
+                                </tr>
+                            }
+                            </tbody>
+
+                        </table>
+                    </div>
+                    <partial name="~/Areas/Admin/Views/Shared/_PagingPartial.cshtml" model="@Model.GetCurrentPaging()"/>
+                }
+                else
+                {
+                    <partial name="_NotFoundPartial"/>
+                }
+            </div>
+        </div>
+    </div>
+</div>

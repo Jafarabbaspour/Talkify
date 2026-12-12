@@ -33,11 +33,10 @@ public class AdminSideCreateReportageViewModel
     [Required(ErrorMessage = ErrorMessages.RequiredError)]
     public IFormFile Image { get; set; }
 
-    [Display(Name = "نمایش در بخش ")]
-    public ReportageSection ReportageSection { get; set; }
-
-    [Display(Name = "محل قرارگیری")]
-    public ReportageLocation ReportageLocation { get; set; }
+    [Display(Name = "محل نمایش بنر")]
+    [Required(ErrorMessage = ErrorMessages.RequiredError)]
+    [EnumDataType(typeof(ReportagePlacement), ErrorMessage = ErrorMessages.RequiredError)]
+    public ReportagePlacement? Placement { get; set; }
 
     [Display(Name = "تاریخ شروع")]
     public string? FromDate { get; set; }

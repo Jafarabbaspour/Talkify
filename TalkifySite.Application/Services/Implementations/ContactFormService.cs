@@ -14,7 +14,8 @@ namespace TalkifySite.Application.Services.Implementations;
 
 public class ContactFormService(IContactFormRepository contactFormRepository,
     IEmailSenderService emailSenderService,
-    IViewRenderService viewRenderService):IContactFormService
+    IViewRenderService viewRenderService,
+    IAdminNotificationService adminNotifications):IContactFormService
 {
     #region Filter
 
@@ -82,7 +83,8 @@ public class ContactFormService(IContactFormRepository contactFormRepository,
 
         await contactFormRepository.InsertAsync(newContactUs);
         await contactFormRepository.SaveChangesAsync();
-        
+        await adminNotifications.ContactMessageReceivedAsync(newContactUs);
+
         return Result.Success(SuccessMessages.MessageSentSuccessfully);
     }
 

@@ -62,7 +62,7 @@
                 }
                 else
                 {
-                    <a class="btn @(plan.IsRecommended ? "btn-primary" : "btn-outline-secondary") w-100 mt-auto" asp-area="" asp-controller="Account" asp-action="Register">انتخاب طرح</a>
+                    <a class="btn @(plan.IsRecommended ? "btn-primary" : "btn-outline-secondary") w-100 mt-auto" asp-area="" asp-controller="Account" asp-action="Register" asp-route-returnUrl="/Userpanel/Home">انتخاب طرح</a>
                 }
             </article>
         </div>

@@ -30,7 +30,7 @@
             <button type="button" class="btn btn-outline-secondary" onclick="window.print()">
                 <i class="fa-solid fa-print me-1" aria-hidden="true"></i>چاپ
             </button>
-            <a class="btn btn-light" asp-area="Admin" asp-controller="Finance" asp-action="Index">بازگشت به گزارش‌ها</a>
+            <a invoke-permission="@PermissionName.FinancialReports" class="btn btn-light" asp-area="Admin" asp-controller="Finance" asp-action="Index">بازگشت به گزارش‌ها</a>
         </div>
     </div>
 </div>

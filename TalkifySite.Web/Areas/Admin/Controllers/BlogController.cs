@@ -128,6 +128,7 @@ public class BlogController(
     #region ُShowBlogInSoftwareFeaturesSectionInMainPage
 
     [HttpGet]
+    [InvokePermission(PermissionName.UpdateBlog)]
     public async Task<IActionResult> ShowBlogInSoftwareFeaturesSectionInMainPage(int id)
     {
         var result = await blogService.ShowRemoveBlogInSoftwareFeaturesSectionInMainPage(id);
@@ -139,6 +140,7 @@ public class BlogController(
     #region ShowBlogInHelpDeskSectionInMainPage
 
     [HttpGet]
+    [InvokePermission(PermissionName.UpdateBlog)]
     public async Task<IActionResult> ShowBlogInHelpDeskSectionInMainPage(int id)
     {
         var result = await blogService.ShowRemoveBlogInHelpDeskSectionInMainPage(id);

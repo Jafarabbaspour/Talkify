@@ -15,7 +15,7 @@ public class AccountController(IUserService userService, ILogger<AccountControll
     public IActionResult Register(string? returnUrl = null)
     {
         if (UserIsAuthenticated())
-            return RedirectToAction("Index", "Home");
+            return LocalRedirectOrHome(returnUrl);
 
         return View(new RegisterViewModel { ReturnUrl = returnUrl });
     }
@@ -50,7 +50,7 @@ public class AccountController(IUserService userService, ILogger<AccountControll
     public IActionResult Login(string? returnUrl = null)
     {
         if (UserIsAuthenticated())
-            return RedirectToAction("Index", "Home");
+            return LocalRedirectOrHome(returnUrl);
 
         return View(new LoginViewModel { ReturnUrl = returnUrl });
     }
@@ -159,6 +159,10 @@ public class AccountController(IUserService userService, ILogger<AccountControll
         return RedirectToAction(nameof(ConfirmOtpCode), new { returnUrl });
     }
 
+    [HttpGet("/account/access-denied")]
+    public IActionResult AccessDenied() =>
+        new ContentResult { StatusCode = StatusCodes.Status403Forbidden, ContentType = "text/plain; charset=utf-8", Content = "شما به این بخش دسترسی ندارید." };
+
     [HttpGet("/logout")]
     public async Task<IActionResult> Logout()
     {
@@ -211,9 +215,12 @@ public class AccountController(IUserService userService, ILogger<AccountControll
         await HttpContext.SignInUserAsync(user);
         ShowToasterSuccessMessage(SuccessMessages.WelcomeSuccessMessage);
 
-        if (!string.IsNullOrEmpty(returnUrl) && Url.IsLocalUrl(returnUrl))
-            return Redirect(returnUrl);
-
-        return RedirectToAction("Index", "Home", new { area = "" });
+        return LocalRedirectOrHome(returnUrl);
     }
+
+    // only a path on this site: anything else would let a link send a fresh login somewhere else
+    private IActionResult LocalRedirectOrHome(string? returnUrl) =>
+        !string.IsNullOrEmpty(returnUrl) && Url.IsLocalUrl(returnUrl)
+            ? LocalRedirect(returnUrl)
+            : RedirectToAction("Index", "Home", new { area = "" });
 }

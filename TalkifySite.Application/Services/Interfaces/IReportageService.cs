@@ -1,4 +1,6 @@
-﻿
+﻿using TalkifySite.Domain.Enums.Reportage;
+using TalkifySite.Domain.ViewModels.Reportage;
+
 
 using TalkifySite.Domain.Shared;
 using TalkifySite.Domain.ViewModels.Reportage;
@@ -16,4 +18,8 @@ public interface IReportageService
     Task<Result> UpdateReportageAsync(AdminSideUpdateReportageViewModel  model);
 
     Task<Result> DeleteOrRecoverReportageAsync(short id);
+
+    /// <summary>Banners that may be shown at this place right now.</summary>
+    Task<List<ClientReportageViewModel>> GetForPlacementAsync(ReportagePlacement placement,
+        CancellationToken cancellationToken = default);
 }

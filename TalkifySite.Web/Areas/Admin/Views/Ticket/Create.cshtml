@@ -44,7 +44,7 @@
                                     <input asp-for="UserId" data-select-input="User" type="hidden"/>
                                     <input asp-for="UserDisplay" class="form-control" data-select-display="User"
                                            readonly="readonly">
-                                    <a class="select-icon"
+                                    <a invoke-permission="@PermissionName.UserList" class="select-icon"
                                        asp-area="Admin"
                                        asp-controller="User"
                                        asp-action="ListPartial"
@@ -90,7 +90,7 @@
 
                             <div class="col-12 mt-4">
                                 <button class="btn btn-rounded btn-success" type="submit">ثبت</button>
-                                <a href="@(!referer.IsNullOrEmptyOrWhiteSpace() ? referer : Url.Action("List", "Ticket", new { area = "Admin" }))"
+                                <a invoke-permission="@PermissionName.TicketList" href="@(!referer.IsNullOrEmptyOrWhiteSpace() ? referer : Url.Action("List", "Ticket", new { area = "Admin" }))"
                                    class="btn btn-rounded btn-danger">انصراف</a>
                             </div>
                         </div>

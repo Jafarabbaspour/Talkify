@@ -1,4 +1,5 @@
-﻿using System.Text.Encodings.Web;
+﻿using Microsoft.AspNetCore.SignalR;
+using System.Text.Encodings.Web;
 using TalkifySite.Ioc;
 using System.Text.Unicode;
 using TalkifySite.Application.Cache;
@@ -137,6 +138,9 @@ internal static class HostingExtensions
 
         #endregion
 
+        builder.Services.AddSignalR(options => HubOptionsExtensions.AddFilter<TalkifySite.Web.Hubs.HubRateLimitFilter>(options));
+        builder.Services.AddScoped<TalkifySite.Application.Services.Interfaces.IAdminNotifier, TalkifySite.Web.Hubs.AdminHub.Notifier>();
+        builder.Services.AddScoped<TalkifySite.Application.Services.Interfaces.ISupportChatNotifier, TalkifySite.Web.Hubs.SupportHub.Notifier>();
         builder.Services.AddCookiePolicy(options => { options.Secure = CookieSecurePolicy.Always; });
 
         builder.Services.AddSession();
@@ -190,19 +194,14 @@ internal static class HostingExtensions
         // after authentication, so a signed-in user is counted by id
         app.UseRateLimiter();
 
-        app.UseTusChunkUpload(cfg =>
-        {
-            cfg.ExpirationType = TusChunkConfigurationStatic.TusChunkConfigurations.ExpirationType;
-            cfg.ChunksExpirationDuration = TusChunkConfigurationStatic.TusChunkConfigurations.ChunksExpirationDuration;
-            cfg.EndpointPath = TusChunkConfigurationStatic.TusChunkConfigurations.EndpointPath;
-            cfg.DefaultUploadPath = TusChunkConfigurationStatic.TusChunkConfigurations.DefaultUploadPath;
-            cfg.UploadChunksPath = TusChunkConfigurationStatic.TusChunkConfigurations.UploadChunksPath;
-            cfg.MaxAllowedUploadSizeInMegaByte =
-                TusChunkConfigurationStatic.TusChunkConfigurations.MaxAllowedUploadSizeInMegaByte;
-        });
+        // the resumable upload endpoint (/chunked-files) is not mapped: nothing on the site calls it, and it let
+        // anonymous visitors write a file to any path. to bring it back, require a permission and build the
+        // target path on the server (see TusChunkUploadExtensions)
 
         // Enables attribute routing
         app.MapControllers();
+        app.MapHub<TalkifySite.Web.Hubs.AdminHub>("/hubs/admin");
+        app.MapHub<TalkifySite.Web.Hubs.SupportHub>("/hubs/support");
 
         app.MapControllerRoute(
             name: "areas",

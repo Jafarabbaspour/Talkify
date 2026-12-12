@@ -24,7 +24,7 @@
                 </div>
                 <div>
                     <form asp-area="Admin"
-                          asp-controller="SocialNetwork"
+                          asp-controller="SocialMedia"
                           asp-action="List"
                           id="filter-search"
                           method="get" 
@@ -53,9 +53,9 @@
                                 @if (Model.HasFilters())
                                 {
                                     <div class="col-12 col-md-2 p-0 mt-3 mt-md-0">
-                                        <a class="btn btn-rounded btn-danger w-100 text-nowrap"
+                                        <a invoke-permission="@PermissionName.SocialMediaList" class="btn btn-rounded btn-danger w-100 text-nowrap"
                                            asp-area="Admin"
-                                           asp-controller="SocialNetwork"
+                                           asp-controller="SocialMedia"
                                            asp-action="List">حذف فیلتر ها
                                         </a>
                                     </div>
@@ -75,7 +75,7 @@
                         <h2 class="card-title">@ViewData["Title"]</h2>
                     </div>
                     <div invoke-permission="@PermissionName.CreateSocialMedia">
-                        <a class="btn btn-rounded btn-success"
+                        <a invoke-permission="@PermissionName.CreateSocialMedia" class="btn btn-rounded btn-success"
                            asp-area="Admin"
                            asp-controller="SocialMedia"
                            asp-ajax="true"

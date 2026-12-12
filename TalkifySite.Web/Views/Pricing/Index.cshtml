@@ -9,6 +9,7 @@
          ?? plan.PlanItems.FirstOrDefault())?.PlanItemOptions.ToList() ?? []).ToList();
     var features = columns.SelectMany(x => x).GroupBy(x => x.Id).Select(x => x.First()).OrderBy(x => x.Id).ToList();
 }
+@await Component.InvokeAsync("SiteAlerts", new { destination = TalkifySite.Domain.Enums.SiteAlerts.SiteAlertDestination.Pricing })
 <div class="page-hero"><h1>تعرفه‌های ساده</h1><p>طرح مناسب تیم خود را انتخاب کنید.</p></div>
 
 @if (plans.Count == 0)

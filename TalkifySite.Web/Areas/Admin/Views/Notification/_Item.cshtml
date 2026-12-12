@@ -1,0 +1,36 @@
+﻿@using TalkifySite.Application.Extensions
+@using TalkifySite.Domain.Enums.Notification
+@model TalkifySite.Domain.Models.Notification.AdminNotification
+@{
+    var (icon, color, place) = Model.Type switch
+    {
+        AdminNotificationType.NewSupportTicket => ("fa-headset", "warning", "پشتیبانی"),
+        AdminNotificationType.NewContactMessage => ("fa-envelope", "secondary", "تماس با ما"),
+        AdminNotificationType.NewSupportChatMessage => ("fa-comments", "info", "گفت‌وگوی پشتیبانی"),
+        _ => ("fa-cart-shopping", "success", "سفارش‌ها")
+    };
+}
+
+<a invoke-permission="@PermissionName.NotificationList" class="py-6 px-7 d-flex align-items-start dropdown-item gap-3 border-bottom text-wrap @(Model.IsRead ? "" : "bg-primary-subtle")"
+   href="@Url.Action("Open", "Notification", new { area = "Admin", id = Model.Id })"
+   data-notification-id="@Model.Id">
+    <span class="flex-shrink-0 bg-@color-subtle rounded-circle round d-flex align-items-center justify-content-center fs-5 text-@color">
+        <i class="fa-regular @icon" aria-hidden="true"></i>
+    </span>
+    <span class="d-block flex-grow-1 overflow-hidden">
+        <span class="d-flex align-items-center justify-content-between gap-2">
+            <span class="badge bg-@color-subtle text-@color">@place</span>
+            <span class="fs-2 text-muted text-nowrap">@Model.CreatedDate.ToShamsiDateTime()</span>
+        </span>
+        <span class="d-block fw-semibold text-dark mt-1 text-truncate" data-notification-title>@Model.Title</span>
+        <span class="d-block fs-2 text-dark text-truncate" data-notification-sender>
+            <i class="fa-regular fa-user" aria-hidden="true"></i> @Model.Sender
+        </span>
+        <span class="d-block fs-2 text-muted text-break"
+              style="display: -webkit-box !important; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden;">@Model.Message</span>
+        @if (!Model.IsRead)
+        {
+            <span class="visually-hidden">خوانده‌نشده</span>
+        }
+    </span>
+</a>

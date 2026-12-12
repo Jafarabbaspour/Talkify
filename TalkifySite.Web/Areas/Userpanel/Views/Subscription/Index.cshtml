@@ -21,7 +21,7 @@
         <strong class="fs-3">@Model.WalletBalance.ToString("N0")</strong> <span class="text-secondary">تومان</span></section></div>
     <div class="col-12"><section class="tk-card"><div class="card-head"><h2>آخرین سفارش‌ها</h2><a asp-action="Orders">همه</a></div>
         <ul class="rows">
-        @foreach (var o in Model.Orders) { <li><div class="grow"><strong>@o.TrackingCode</strong><small>@o.PlanTitle · @o.LengthTitle · <bdi>@o.CreatedDate.ToShamsi()</bdi></small></div><span>@o.FinalAmount.ToString("N0") تومان</span><a class="btn btn-outline-secondary" asp-action="Order" asp-route-id="@o.Id">مشاهده</a></li> }
+        @foreach (var o in Model.Orders) { <li><div class="grow"><strong data-no-persian>@o.TrackingCode</strong><small>@o.PlanTitle · @o.LengthTitle · <bdi>@o.CreatedDate.ToShamsi()</bdi></small></div><span>@o.FinalAmount.ToString("N0") تومان</span><a class="btn btn-outline-secondary" asp-action="Order" asp-route-id="@o.Id">مشاهده</a></li> }
         @if (Model.Orders.Count == 0) { <li class="text-secondary">هنوز سفارشی ندارید.</li> }
         </ul></section></div>
 </div>

@@ -44,6 +44,7 @@
                 var on = ViewContext.RouteData.Values["controller"]?.ToString() == ctl;
                 <li><a class="side-link @(on ? "active" : "")" asp-area="Userpanel" asp-controller="@ctl" asp-action="Index" title="@text" aria-current="@(on ? "page" : null)"><svg class="ico" aria-hidden="true"><use href="#@icon"/></svg><span>@text</span></a></li>
             }
+            <li><a class="side-link" href="#" role="button" data-support-open data-bs-dismiss="offcanvas" data-bs-target="#side" title="گفت‌وگوی آنلاین"><svg class="ico" aria-hidden="true"><use href="#i-chat"/></svg><span>گفت‌وگوی آنلاین</span></a></li>
         </ul>
         <div class="side-plan"><strong>طرح @usage.PlanName</strong>
             @if (usage.QuotaMb > 0)
@@ -85,11 +86,13 @@
       </div>
     </header>
         <main id="main" class="app-content">
+            @await Component.InvokeAsync("SiteAlerts")
             @RenderBody()
         </main>
     </div>
 </div>
 <partial name="_Scripts"/>
+<partial name="~/Views/Shared/_SupportChatWidget.cshtml" model="false"/>
 @await RenderSectionAsync("Scripts", required: false)
 <script src="~/talkify/panel/js/panel.js" asp-append-version="true"></script>
 </body>

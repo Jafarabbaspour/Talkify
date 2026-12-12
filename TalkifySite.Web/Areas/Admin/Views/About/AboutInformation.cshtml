@@ -57,7 +57,7 @@
 
                             <div class="col-12 mt-5">
                                 <button class="btn btn-rounded btn-warning" type="submit">ویرایش</button>
-                                <a asp-area="Admin" asp-controller="About" asp-action="AboutInformation"
+                                <a invoke-permission="@PermissionName.UpdateAboutUs" asp-area="Admin" asp-controller="About" asp-action="AboutInformation"
                                    class="btn btn-rounded btn-danger">انصراف</a>
                             </div>
                         </div>

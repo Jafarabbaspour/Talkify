@@ -75,7 +75,7 @@
                             
                             <div class="col-12 mt-4">
                                 <button class="btn btn-rounded btn-success" type="submit">افزودن</button>
-                                <a asp-area="Admin" asp-controller="User" asp-action="List" class="btn btn-rounded btn-danger">انصراف</a>
+                                <a invoke-permission="@PermissionName.UserList" asp-area="Admin" asp-controller="User" asp-action="List" class="btn btn-rounded btn-danger">انصراف</a>
                             </div>
                         </div>
                     </form>

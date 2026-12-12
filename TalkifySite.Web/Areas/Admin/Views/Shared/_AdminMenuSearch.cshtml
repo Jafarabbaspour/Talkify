@@ -1,0 +1,17 @@
+﻿@* The template's "quick page links" search; admin-menu-search.js fills it from the sidebar. *@
+<div class="modal fade" id="adminMenuSearch" tabindex="-1" aria-label="جستجو در بخش‌ها" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-scrollable modal-lg modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header border-bottom gap-3">
+                <input type="search" class="form-control" placeholder="نام بخش را بنویسید…"
+                       aria-label="نام بخش" autocomplete="off" data-menu-search-input/>
+                <button type="button" class="btn-close m-0" data-bs-dismiss="modal" aria-label="بستن"></button>
+            </div>
+            <div class="modal-body" style="min-height: 50vh">
+                <ul class="list-unstyled row g-1 mb-0" data-menu-search-list></ul>
+                <p class="text-center text-muted py-4 mb-0" role="status" data-menu-search-empty hidden>بخشی پیدا نشد.</p>
+            </div>
+        </div>
+    </div>
+</div>
+<script src="/Admin/js/admin-menu-search.js" asp-append-version="true" defer></script>

@@ -1,4 +1,5 @@
-﻿using TalkifySite.Application.Services.Interfaces;
+﻿using TalkifySite.Application.Extensions;
+using TalkifySite.Application.Services.Interfaces;
 using TalkifySite.Domain.ViewModels.Admin.Role;
 using TalkifySite.Web.Extensions;
 using Microsoft.AspNetCore.Mvc;
@@ -108,7 +109,7 @@ public class RoleController(IRoleService roleService, IPermissionService permiss
             return View(model);
         }
         
-        var result = await roleService.SetPermissionToRoleAsync(model);
+        var result = await roleService.SetPermissionToRoleAsync(model, User.GetUserId());
 
         if (result.IsFailure)
         {
@@ -148,7 +149,7 @@ public class RoleController(IRoleService roleService, IPermissionService permiss
         if (!ModelState.IsValid) 
             return BadRequest(ModelState.GetModelErrorsAsString());
 
-        var result = await roleService.SetRoleToUserAsync(model);
+        var result = await roleService.SetRoleToUserAsync(model, User.GetUserId());
         
         return result.IsFailure ? BadRequest(result.Message) : Ok(result.Message);
     } 

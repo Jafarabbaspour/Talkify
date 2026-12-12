@@ -73,7 +73,7 @@
                             </div>
                             <div class="col-12 mt-5">
                                 <button class="btn btn-rounded btn-success" type="submit">پاسخ</button>
-                                <a href="@Url.Action("List", "Contact", new { area = "Admin", page = ViewBag.Page })"
+                                <a invoke-permission="@PermissionName.ContactUsList" href="@Url.Action("List", "Contact", new { area = "Admin", page = ViewBag.Page })"
                                    class="btn btn-rounded btn-danger">انصراف</a>
                             </div>
                         </div>

@@ -91,6 +91,9 @@ public static class ErrorMessages
 
     public const string TitleExistError = "عنوان از قبل موجود است";
 
+    public const string CannotGrantMoreThanOwnError =
+        "فقط مدیر کل می‌تواند مدیر کل را تغییر دهد، و دسترسی‌ای که خودتان ندارید قابل واگذاری نیست.";
+
     public const string OperationFailedError = "عملیات شکست خورد";
 
     public const string MinLengthError = "کاراکترهای {0} نمیتواند کمتر از {1} باشد";

@@ -50,6 +50,13 @@ public static class DependencyContainer
         services.AddSingleton<AsyncKeyedLock.AsyncKeyedLocker<Guid>>();
         services.AddScoped<IPaymentRequestService, PaymentRequestService>();
         services.AddScoped<IWalletService, WalletService>();
+        services.AddScoped<TalkifySite.Domain.Contracts.ISupportConversationRepository, TalkifySite.Data.Repositories.SupportConversationRepository>();
+        services.AddScoped<TalkifySite.Domain.Contracts.ISupportMessageRepository, TalkifySite.Data.Repositories.SupportMessageRepository>();
+        services.AddScoped<TalkifySite.Domain.Contracts.IAdminNotificationRepository, TalkifySite.Data.Repositories.AdminNotificationRepository>();
+        services.AddScoped<TalkifySite.Application.Services.Interfaces.ISupportChatService, TalkifySite.Application.Services.Implementations.SupportChatService>();
+        services.AddScoped<TalkifySite.Domain.Contracts.ISiteAlertRepository, TalkifySite.Data.Repositories.SiteAlertRepository>();
+        services.AddScoped<TalkifySite.Application.Services.Interfaces.ISiteAlertService, TalkifySite.Application.Services.Implementations.SiteAlertService>();
+        services.AddScoped<TalkifySite.Application.Services.Interfaces.IAdminNotificationService, TalkifySite.Application.Services.Implementations.AdminNotificationService>();
         services.AddScoped<IOrderService, OrderService>();
         services.AddScoped<ISubscriptionService, SubscriptionService>();
         services.AddScoped<IFinancialReportRepository, FinancialReportRepository>();

@@ -28,7 +28,8 @@ public class OrderService(
     IPaymentGatewayRepository gateways,
     IDiscountService discounts,
     INotificationService notifications,
-    IPaymentSmsService paymentSms) : IOrderService
+    IPaymentSmsService paymentSms,
+    IAdminNotificationService adminNotifications) : IOrderService
 {
     #region Admin
 
@@ -238,6 +239,8 @@ public class OrderService(
         if (price > 0 && !await wallets.TryDebitAsync(wallet.Id, price))
             return Result.Failure("موجودی کیف پول کافی نیست.");
 
+        OrderEntity order;
+        UserPlan plan;
         try
         {
             // the last use of a code goes to whoever takes it first; the money goes back when this buyer lost
@@ -248,9 +251,9 @@ public class OrderService(
             }
 
             var now = DateTime.Now;
-            var plan = await StartPlanAsync(userId, item, now);
+            plan = await StartPlanAsync(userId, item, now);
 
-            var order = new OrderEntity
+            order = new OrderEntity
             {
                 UserId = userId, PlanItemId = item.Id, TrackingCode = ShortLinkGenerators.GenerateBuyPlanTrackingCode(),
                 PlanTitle = item.Plan.Title, LengthTitle = item.PlanLength.GetEnumName(), PlanPrice = calc.PlanPrice,
@@ -277,16 +280,17 @@ public class OrderService(
             }
 
             await orders.SaveChangesAsync();
-
-            await notifications.CreateAsync(userId, Domain.Enums.Meeting.NotificationType.System, "طرح شما فعال شد",
-                $"{item.Plan.Title} ({order.LengthTitle}) تا {(plan.EndDate is { } end ? end.ToShamsi() : "بدون محدودیت زمانی")} فعال است.", "/Userpanel/Orders");
-            return Result.Success(SuccessMessages.SuccessfullyDone);
         }
         catch (Exception)
         {
             if (price > 0) await wallets.CreditAsync(wallet.Id, price);
             throw;
         }
+
+        await adminNotifications.PurchaseCompletedAsync(order);
+        await notifications.CreateAsync(userId, Domain.Enums.Meeting.NotificationType.System, "طرح شما فعال شد",
+            $"{item.Plan.Title} ({order.LengthTitle}) تا {(plan.EndDate is { } end ? end.ToShamsi() : "بدون محدودیت زمانی")} فعال است.", "/Userpanel/Subscription/Orders");
+        return Result.Success(SuccessMessages.SuccessfullyDone);
     }
 
     /// <summary>The same plan item again extends it from where it ends; a different one replaces the current plan from now (no proration).</summary>

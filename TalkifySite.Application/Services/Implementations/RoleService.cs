@@ -18,6 +18,8 @@ public class RoleService(
     IMemoryCacheService memoryCacheService,
     IUserRepository userRepository) : IRoleService
 {
+    private const short AdminRoleId = 1;
+
     public async Task<AdminFilterRolesViewModel> FilterAsync(AdminFilterRolesViewModel filter)
     {
         filter ??= new();
@@ -112,10 +114,40 @@ public class RoleService(
         return Result.Success(SuccessMessages.SuccessfullyDone);
     }
 
-    public async Task<Result> SetPermissionToRoleAsync(AdminSetPermissionToRoleViewModel model)
+    private Task<bool> IsFullAdminAsync(int userId) =>
+        userRoleMappingRepository.AnyAsync(m => m.UserId == userId && m.RoleId == AdminRoleId && !m.Role.IsDeleted);
+
+    private async Task<HashSet<short>> GetPermissionIdsOfRolesAsync(IEnumerable<short> roleIds)
     {
-        if (model.RoleId < 1)
+        var permissions = new HashSet<short>();
+        foreach (var roleId in roleIds)
+            permissions.UnionWith(await roleRepository.GetSelectedPermission(roleId));
+
+        return permissions;
+    }
+
+    private async Task<List<short>> GetActiveRoleIdsAsync(int userId) =>
+        await userRoleMappingRepository.GetAllAsync(s => s.RoleId, s => s.UserId == userId && !s.Role.IsDeleted);
+
+    private async Task<HashSet<short>> GetPermissionIdsOfUserAsync(int userId) =>
+        await GetPermissionIdsOfRolesAsync(await GetActiveRoleIdsAsync(userId));
+
+    public async Task<bool> CanManageUserAsync(int actorId, int targetUserId) =>
+        await IsFullAdminAsync(actorId) || !await IsFullAdminAsync(targetUserId);
+
+    public async Task<Result> SetPermissionToRoleAsync(AdminSetPermissionToRoleViewModel model, int actorId)
+    {
+        if (model.RoleId < 2)
             return Result.Failure(ErrorMessages.OperationFailedError);
+
+        // nobody hands out a permission they do not hold themself
+        if (!await IsFullAdminAsync(actorId))
+        {
+            var current = await roleRepository.GetSelectedPermission(model.RoleId);
+            var added = model.PermissionIds?.Select(id => (short)id).Except(current).ToList() ?? [];
+            if (!added.All((await GetPermissionIdsOfUserAsync(actorId)).Contains))
+                return Result.Failure(ErrorMessages.CannotGrantMoreThanOwnError);
+        }
 
         await roleRepository.DeleteRolePermissionsByIdAsync(model.RoleId);
         var rolePermission = new List<RolePermissionMapping>();
@@ -141,7 +173,7 @@ public class RoleService(
         await roleRepository.GetSelectedPermission(roleId);
 
     public async Task<bool> IsUserAdminAsync(int userId) =>
-        await roleRepository.AnyAsync(s => s.UserRoleMappings.Any(item => item.UserId == userId));
+        await roleRepository.AnyAsync(s => !s.IsDeleted && s.UserRoleMappings.Any(item => item.UserId == userId));
 
     public async Task<string> GetRoleIdsJoinByCommaAsync(int userId)
     {
@@ -154,7 +186,7 @@ public class RoleService(
         return string.Join(",", roleIds);
     }
 
-    public async Task<Result> SetRoleToUserAsync(AdminSetRoleToUserViewModel model)
+    public async Task<Result> SetRoleToUserAsync(AdminSetRoleToUserViewModel model, int actorId)
     {
         if (model.UserId < 1) return Result.Failure(ErrorMessages.SomethingWentWrong);
 
@@ -162,9 +194,31 @@ public class RoleService(
 
         if (user is null) return Result.Failure(ErrorMessages.UserNotFoundError);
 
-        await userRoleMappingRepository.ExecuteDeleteRange(s => s.UserId == model.UserId);
-
         var roleIds = model.RoleIds?.ConvertStringToShortList();
+
+        // only a full admin gives or takes the full admin role; others give only what they hold
+        if (!await IsFullAdminAsync(actorId))
+        {
+            if (roleIds?.Contains(AdminRoleId) == true || await IsFullAdminAsync(model.UserId))
+                return Result.Failure(ErrorMessages.CannotGrantMoreThanOwnError);
+
+            var added = roleIds?.Except(await GetActiveRoleIdsAsync(model.UserId)).ToList() ?? [];
+            var addedPermissions = await GetPermissionIdsOfRolesAsync(added);
+            if (!addedPermissions.IsSubsetOf(await GetPermissionIdsOfUserAsync(actorId)))
+                return Result.Failure(ErrorMessages.CannotGrantMoreThanOwnError);
+        }
+
+        // without one admin left nobody could give roles again
+        if (roleIds?.Contains(AdminRoleId) != true)
+        {
+            var adminIds = await userRoleMappingRepository.GetAllAsync(s => s.UserId,
+                s => s.RoleId == AdminRoleId && !s.User.IsDeleted);
+
+            if (adminIds.Count == 1 && adminIds.Contains(model.UserId))
+                return Result.Failure("این کاربر تنها مدیر سایت است و نقش ادمین او حذف نمی‌شود.");
+        }
+
+        await userRoleMappingRepository.ExecuteDeleteRange(s => s.UserId == model.UserId);
 
         if (roleIds is not null && roleIds.Any())
         {

@@ -119,7 +119,7 @@
 
             <div class="mb-3 col-12 d-flex my-3">
                 <button type="submit" class="btn btn-outline-success">ثبت</button>
-                <a asp-area="Admin" asp-controller="Role" asp-action="List"
+                <a invoke-permission="@PermissionName.RoleList" asp-area="Admin" asp-controller="Role" asp-action="List"
                    class="btn btn-outline-primary ms-auto">بازگشت</a>
             </div>
 

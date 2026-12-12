@@ -1430,6 +1430,62 @@ namespace TalkifySite.Data.Migrations
                     b.ToTable("WebinarRegistrations");
                 });
 
+            modelBuilder.Entity("TalkifySite.Domain.Models.Notification.AdminNotification", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTime>("CreatedDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime?>("DeletedDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("IsRead")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("Message")
+                        .IsRequired()
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
+
+                    b.Property<DateTime?>("ReadAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("Sender")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
+
+                    b.Property<string>("SourceId")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("nvarchar(64)");
+
+                    b.Property<string>("Title")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
+
+                    b.Property<int>("Type")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("IsRead");
+
+                    b.HasIndex("Type", "SourceId")
+                        .IsUnique();
+
+                    b.ToTable("AdminNotifications", (string)null);
+                });
+
             modelBuilder.Entity("TalkifySite.Domain.Models.Order.Order", b =>
                 {
                     b.Property<int>("Id")
@@ -1706,6 +1762,1315 @@ namespace TalkifySite.Data.Migrations
                     b.HasIndex("ParentId");
 
                     b.ToTable("Permissions");
+
+                    b.HasData(
+                        new
+                        {
+                            Id = (short)1,
+                            CreatedDate = new DateTime(1988, 11, 23, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            DisplayName = "ورود به پنل مدیریت",
+                            IsDeleted = false,
+                            UniqueName = "Admin"
+                        },
+                        new
+                        {
+                            Id = (short)11,
+                            CreatedDate = new DateTime(1988, 11, 23, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            DisplayName = "مدیریت کاربران",
+                            IsDeleted = false,
+                            UniqueName = "UserManagement"
+                        },
+                        new
+                        {
+                            Id = (short)12,
+                            CreatedDate = new DateTime(1988, 11, 23, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            DisplayName = "لیست کاربران",
+                            IsDeleted = false,
+                            ParentId = (short)11,
+                            UniqueName = "UserList"
+                        },
+                        new
+                        {
+                            Id = (short)13,
+                            CreatedDate = new DateTime(1988, 11, 23, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            DisplayName = "افزودن کاربران",
+                            IsDeleted = false,
+                            ParentId = (short)11,
+                            UniqueName = "CreateUser"
+                        },
+                        new
+                        {
+                            Id = (short)14,
+                            CreatedDate = new DateTime(1988, 11, 23, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            DisplayName = "ویرایش کاربران",
+                            IsDeleted = false,
+                            ParentId = (short)11,
+                            UniqueName = "UpdateUser"
+                        },
+                        new
+                        {
+                            Id = (short)15,
+                            CreatedDate = new DateTime(1988, 11, 23, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            DisplayName = "حذف و بازیابی کاربران",
+                            IsDeleted = false,
+                            ParentId = (short)11,
+                            UniqueName = "DeleteOrRecoverUser"
+                        },
+                        new
+                        {
+                            Id = (short)16,
+                            CreatedDate = new DateTime(1988, 11, 23, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            DisplayName = "جزئیات کاربر",
+                            IsDeleted = false,
+                            ParentId = (short)11,
+                            UniqueName = "UserDetails"
+                        },
+                        new
+                        {
+                            Id = (short)21,
+                            CreatedDate = new DateTime(1988, 11, 23, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            DisplayName = "مدیریت نقش و دسترسی",
+                            IsDeleted = false,
+                            UniqueName = "RoleManagement"
+                        },
+                        new
+                        {
+                            Id = (short)22,
+                            CreatedDate = new DateTime(1988, 11, 23, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            DisplayName = "لیست نقش",
+                            IsDeleted = false,
+                            ParentId = (short)21,
+                            UniqueName = "RoleList"
+                        },
+                        new
+                        {
+                            Id = (short)23,
+                            CreatedDate = new DateTime(1988, 11, 23, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            DisplayName = "افزودن نقش",
+                            IsDeleted = false,
+                            ParentId = (short)21,
+                            UniqueName = "CreateRole"
+                        },
+                        new
+                        {
+                            Id = (short)24,
+                            CreatedDate = new DateTime(1988, 11, 23, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            DisplayName = "ویرایش نقش",
+                            IsDeleted = false,
+                            ParentId = (short)21,
+                            UniqueName = "UpdateRole"
+                        },
+                        new
+                        {
+                            Id = (short)25,
+                            CreatedDate = new DateTime(1988, 11, 23, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            DisplayName = "حذف و بازیابی نقش",
+                            IsDeleted = false,
+                            ParentId = (short)21,
+                            UniqueName = "DeleteOrRecoverRole"
+                        },
+                        new
+                        {
+                            Id = (short)26,
+                            CreatedDate = new DateTime(1988, 11, 23, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            DisplayName = "تعیین دسترسی نقش",
+                            IsDeleted = false,
+                            ParentId = (short)21,
+                            UniqueName = "SetPermissionToRole"
+                        },
+                        new
+                        {
+                            Id = (short)27,
+                            CreatedDate = new DateTime(1988, 11, 23, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            DisplayName = "تعیین نقش کاربر",
+                            IsDeleted = false,
+                            ParentId = (short)21,
+                            UniqueName = "SetUserToRole"
+                        },
+                        new
+                        {
+                            Id = (short)31,
+                            CreatedDate = new DateTime(1988, 11, 23, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            DisplayName = "مدیریت تیکت",
+                            IsDeleted = false,
+                            UniqueName = "TicketManagement"
+                        },
+                        new
+                        {
+                            Id = (short)32,
+                            CreatedDate = new DateTime(1988, 11, 23, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            DisplayName = "لیست تیکت",
+                            IsDeleted = false,
+                            ParentId = (short)31,
+                            UniqueName = "TicketList"
+                        },
+                        new
+                        {
+                            Id = (short)33,
+                            CreatedDate = new DateTime(1988, 11, 23, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            DisplayName = "افزودن تیکت",
+                            IsDeleted = false,
+                            ParentId = (short)31,
+                            UniqueName = "CreateTicket"
+                        },
+                        new
+                        {
+                            Id = (short)34,
+                            CreatedDate = new DateTime(1988, 11, 23, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            DisplayName = "ویرایش تیکت",
+                            IsDeleted = false,
+                            ParentId = (short)31,
+                            UniqueName = "UpdateTicket"
+                        },
+                        new
+                        {
+                            Id = (short)35,
+                            CreatedDate = new DateTime(1988, 11, 23, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            DisplayName = "حذف و بازیابی تیکت",
+                            IsDeleted = false,
+                            ParentId = (short)31,
+                            UniqueName = "DeleteOrRecoverTicket"
+                        },
+                        new
+                        {
+                            Id = (short)36,
+                            CreatedDate = new DateTime(1988, 11, 23, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            DisplayName = "جزئیات تیکت",
+                            IsDeleted = false,
+                            ParentId = (short)31,
+                            UniqueName = "TicketDetails"
+                        },
+                        new
+                        {
+                            Id = (short)37,
+                            CreatedDate = new DateTime(1988, 11, 23, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            DisplayName = "بستن و بازکردن تیکت",
+                            IsDeleted = false,
+                            ParentId = (short)31,
+                            UniqueName = "ToggleCloseTicket"
+                        },
+                        new
+                        {
+                            Id = (short)38,
+                            CreatedDate = new DateTime(1988, 11, 23, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            DisplayName = "مدیریت پیام تیکت",
+                            IsDeleted = false,
+                            ParentId = (short)31,
+                            UniqueName = "TicketMessageManagement"
+                        },
+                        new
+                        {
+                            Id = (short)39,
+                            CreatedDate = new DateTime(1988, 11, 23, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            DisplayName = "ارسال پیام تیکت",
+                            IsDeleted = false,
+                            ParentId = (short)31,
+                            UniqueName = "CreateTicketMessage"
+                        },
+                        new
+                        {
+                            Id = (short)41,
+                            CreatedDate = new DateTime(1988, 11, 23, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            DisplayName = "مدیریت اولویت تیکت",
+                            IsDeleted = false,
+                            UniqueName = "TicketPriorityManagement"
+                        },
+                        new
+                        {
+                            Id = (short)42,
+                            CreatedDate = new DateTime(1988, 11, 23, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            DisplayName = "لیست اولویت تیکت",
+                            IsDeleted = false,
+                            ParentId = (short)41,
+                            UniqueName = "TicketPriorityList"
+                        },
+                        new
+                        {
+                            Id = (short)43,
+                            CreatedDate = new DateTime(1988, 11, 23, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            DisplayName = "افزودن اولویت تیکت",
+                            IsDeleted = false,
+                            ParentId = (short)41,
+                            UniqueName = "CreateTicketPriority"
+                        },
+                        new
+                        {
+                            Id = (short)44,
+                            CreatedDate = new DateTime(1988, 11, 23, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            DisplayName = "ویرایش اولویت تیکت",
+                            IsDeleted = false,
+                            ParentId = (short)41,
+                            UniqueName = "UpdateTicketPriority"
+                        },
+                        new
+                        {
+                            Id = (short)45,
+                            CreatedDate = new DateTime(1988, 11, 23, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            DisplayName = "حذف و بازیابی اولویت تیکت",
+                            IsDeleted = false,
+                            ParentId = (short)41,
+                            UniqueName = "DeleteOrRecoverTicketPriority"
+                        },
+                        new
+                        {
+                            Id = (short)51,
+                            CreatedDate = new DateTime(1988, 11, 23, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            DisplayName = "مدیریت بلاگ",
+                            IsDeleted = false,
+                            UniqueName = "BlogManagement"
+                        },
+                        new
+                        {
+                            Id = (short)52,
+                            CreatedDate = new DateTime(1988, 11, 23, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            DisplayName = "لیست بلاگ",
+                            IsDeleted = false,
+                            ParentId = (short)51,
+                            UniqueName = "BlogList"
+                        },
+                        new
+                        {
+                            Id = (short)53,
+                            CreatedDate = new DateTime(1988, 11, 23, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            DisplayName = "افزودن بلاگ",
+                            IsDeleted = false,
+                            ParentId = (short)51,
+                            UniqueName = "CreateBlog"
+                        },
+                        new
+                        {
+                            Id = (short)54,
+                            CreatedDate = new DateTime(1988, 11, 23, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            DisplayName = "ویرایش بلاگ",
+                            IsDeleted = false,
+                            ParentId = (short)51,
+                            UniqueName = "UpdateBlog"
+                        },
+                        new
+                        {
+                            Id = (short)55,
+                            CreatedDate = new DateTime(1988, 11, 23, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            DisplayName = "حذف و بازیابی بلاگ",
+                            IsDeleted = false,
+                            ParentId = (short)51,
+                            UniqueName = "DeleteOrRecoverBlog"
+                        },
+                        new
+                        {
+                            Id = (short)61,
+                            CreatedDate = new DateTime(1988, 11, 23, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            DisplayName = "مدیریت دسته‌بندی بلاگ",
+                            IsDeleted = false,
+                            UniqueName = "BlogCategoryManagement"
+                        },
+                        new
+                        {
+                            Id = (short)62,
+                            CreatedDate = new DateTime(1988, 11, 23, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            DisplayName = "لیست دسته‌بندی بلاگ",
+                            IsDeleted = false,
+                            ParentId = (short)61,
+                            UniqueName = "BlogCategoryList"
+                        },
+                        new
+                        {
+                            Id = (short)63,
+                            CreatedDate = new DateTime(1988, 11, 23, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            DisplayName = "افزودن دسته‌بندی بلاگ",
+                            IsDeleted = false,
+                            ParentId = (short)61,
+                            UniqueName = "CreateBlogCategory"
+                        },
+                        new
+                        {
+                            Id = (short)64,
+                            CreatedDate = new DateTime(1988, 11, 23, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            DisplayName = "ویرایش دسته‌بندی بلاگ",
+                            IsDeleted = false,
+                            ParentId = (short)61,
+                            UniqueName = "UpdateBlogCategory"
+                        },
+                        new
+                        {
+                            Id = (short)65,
+                            CreatedDate = new DateTime(1988, 11, 23, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            DisplayName = "حذف و بازیابی دسته‌بندی بلاگ",
+                            IsDeleted = false,
+                            ParentId = (short)61,
+                            UniqueName = "DeleteOrRecoverBlogCategory"
+                        },
+                        new
+                        {
+                            Id = (short)71,
+                            CreatedDate = new DateTime(1988, 11, 23, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            DisplayName = "مدیریت سوالات متداول",
+                            IsDeleted = false,
+                            UniqueName = "FaqManagement"
+                        },
+                        new
+                        {
+                            Id = (short)72,
+                            CreatedDate = new DateTime(1988, 11, 23, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            DisplayName = "لیست سوالات متداول",
+                            IsDeleted = false,
+                            ParentId = (short)71,
+                            UniqueName = "FaqList"
+                        },
+                        new
+                        {
+                            Id = (short)73,
+                            CreatedDate = new DateTime(1988, 11, 23, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            DisplayName = "افزودن سوالات متداول",
+                            IsDeleted = false,
+                            ParentId = (short)71,
+                            UniqueName = "CreateFaq"
+                        },
+                        new
+                        {
+                            Id = (short)74,
+                            CreatedDate = new DateTime(1988, 11, 23, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            DisplayName = "ویرایش سوالات متداول",
+                            IsDeleted = false,
+                            ParentId = (short)71,
+                            UniqueName = "UpdateFaq"
+                        },
+                        new
+                        {
+                            Id = (short)75,
+                            CreatedDate = new DateTime(1988, 11, 23, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            DisplayName = "حذف و بازیابی سوالات متداول",
+                            IsDeleted = false,
+                            ParentId = (short)71,
+                            UniqueName = "DeleteOrRecoverFaq"
+                        },
+                        new
+                        {
+                            Id = (short)81,
+                            CreatedDate = new DateTime(1988, 11, 23, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            DisplayName = "مدیریت تماس با ما",
+                            IsDeleted = false,
+                            UniqueName = "ContactUsManagement"
+                        },
+                        new
+                        {
+                            Id = (short)82,
+                            CreatedDate = new DateTime(1988, 11, 23, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            DisplayName = "لیست پیام‌های تماس",
+                            IsDeleted = false,
+                            ParentId = (short)81,
+                            UniqueName = "ContactUsList"
+                        },
+                        new
+                        {
+                            Id = (short)83,
+                            CreatedDate = new DateTime(1988, 11, 23, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            DisplayName = "ویرایش اطلاعات تماس",
+                            IsDeleted = false,
+                            ParentId = (short)81,
+                            UniqueName = "UpdateContactUsInformation"
+                        },
+                        new
+                        {
+                            Id = (short)84,
+                            CreatedDate = new DateTime(1988, 11, 23, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            DisplayName = "پاسخ به پیام",
+                            IsDeleted = false,
+                            ParentId = (short)81,
+                            UniqueName = "AnswerContactUs"
+                        },
+                        new
+                        {
+                            Id = (short)85,
+                            CreatedDate = new DateTime(1988, 11, 23, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            DisplayName = "حذف و بازیابی پیام",
+                            IsDeleted = false,
+                            ParentId = (short)81,
+                            UniqueName = "DeleteOrRecoverContactUs"
+                        },
+                        new
+                        {
+                            Id = (short)91,
+                            CreatedDate = new DateTime(1988, 11, 23, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            DisplayName = "مدیریت شغل",
+                            IsDeleted = false,
+                            UniqueName = "JobManagement"
+                        },
+                        new
+                        {
+                            Id = (short)92,
+                            CreatedDate = new DateTime(1988, 11, 23, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            DisplayName = "لیست شغل",
+                            IsDeleted = false,
+                            ParentId = (short)91,
+                            UniqueName = "JobList"
+                        },
+                        new
+                        {
+                            Id = (short)93,
+                            CreatedDate = new DateTime(1988, 11, 23, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            DisplayName = "افزودن شغل",
+                            IsDeleted = false,
+                            ParentId = (short)91,
+                            UniqueName = "CreateJob"
+                        },
+                        new
+                        {
+                            Id = (short)94,
+                            CreatedDate = new DateTime(1988, 11, 23, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            DisplayName = "ویرایش شغل",
+                            IsDeleted = false,
+                            ParentId = (short)91,
+                            UniqueName = "UpdateJob"
+                        },
+                        new
+                        {
+                            Id = (short)95,
+                            CreatedDate = new DateTime(1988, 11, 23, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            DisplayName = "حذف و بازیابی شغل",
+                            IsDeleted = false,
+                            ParentId = (short)91,
+                            UniqueName = "DeleteOrRecoverJob"
+                        },
+                        new
+                        {
+                            Id = (short)101,
+                            CreatedDate = new DateTime(1988, 11, 23, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            DisplayName = "مدیریت شبکه اجتماعی",
+                            IsDeleted = false,
+                            UniqueName = "SocialMediaManagement"
+                        },
+                        new
+                        {
+                            Id = (short)102,
+                            CreatedDate = new DateTime(1988, 11, 23, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            DisplayName = "لیست شبکه اجتماعی",
+                            IsDeleted = false,
+                            ParentId = (short)101,
+                            UniqueName = "SocialMediaList"
+                        },
+                        new
+                        {
+                            Id = (short)103,
+                            CreatedDate = new DateTime(1988, 11, 23, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            DisplayName = "افزودن شبکه اجتماعی",
+                            IsDeleted = false,
+                            ParentId = (short)101,
+                            UniqueName = "CreateSocialMedia"
+                        },
+                        new
+                        {
+                            Id = (short)104,
+                            CreatedDate = new DateTime(1988, 11, 23, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            DisplayName = "ویرایش شبکه اجتماعی",
+                            IsDeleted = false,
+                            ParentId = (short)101,
+                            UniqueName = "UpdateSocialMedia"
+                        },
+                        new
+                        {
+                            Id = (short)105,
+                            CreatedDate = new DateTime(1988, 11, 23, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            DisplayName = "حذف و بازیابی شبکه اجتماعی",
+                            IsDeleted = false,
+                            ParentId = (short)101,
+                            UniqueName = "DeleteOrRecoverSocialMedia"
+                        },
+                        new
+                        {
+                            Id = (short)111,
+                            CreatedDate = new DateTime(1988, 11, 23, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            DisplayName = "مدیریت پلن",
+                            IsDeleted = false,
+                            UniqueName = "PlanManagement"
+                        },
+                        new
+                        {
+                            Id = (short)112,
+                            CreatedDate = new DateTime(1988, 11, 23, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            DisplayName = "لیست پلن",
+                            IsDeleted = false,
+                            ParentId = (short)111,
+                            UniqueName = "PlanList"
+                        },
+                        new
+                        {
+                            Id = (short)113,
+                            CreatedDate = new DateTime(1988, 11, 23, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            DisplayName = "افزودن پلن",
+                            IsDeleted = false,
+                            ParentId = (short)111,
+                            UniqueName = "CreatePlan"
+                        },
+                        new
+                        {
+                            Id = (short)114,
+                            CreatedDate = new DateTime(1988, 11, 23, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            DisplayName = "ویرایش پلن",
+                            IsDeleted = false,
+                            ParentId = (short)111,
+                            UniqueName = "UpdatePlan"
+                        },
+                        new
+                        {
+                            Id = (short)115,
+                            CreatedDate = new DateTime(1988, 11, 23, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            DisplayName = "حذف و بازیابی پلن",
+                            IsDeleted = false,
+                            ParentId = (short)111,
+                            UniqueName = "DeleteOrRecoverPlan"
+                        },
+                        new
+                        {
+                            Id = (short)121,
+                            CreatedDate = new DateTime(1988, 11, 23, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            DisplayName = "مدیریت آیتم پلن",
+                            IsDeleted = false,
+                            UniqueName = "PlanItemManagement"
+                        },
+                        new
+                        {
+                            Id = (short)122,
+                            CreatedDate = new DateTime(1988, 11, 23, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            DisplayName = "لیست آیتم پلن",
+                            IsDeleted = false,
+                            ParentId = (short)121,
+                            UniqueName = "PlanItemList"
+                        },
+                        new
+                        {
+                            Id = (short)123,
+                            CreatedDate = new DateTime(1988, 11, 23, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            DisplayName = "افزودن آیتم پلن",
+                            IsDeleted = false,
+                            ParentId = (short)121,
+                            UniqueName = "CreatePlanItem"
+                        },
+                        new
+                        {
+                            Id = (short)124,
+                            CreatedDate = new DateTime(1988, 11, 23, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            DisplayName = "ویرایش آیتم پلن",
+                            IsDeleted = false,
+                            ParentId = (short)121,
+                            UniqueName = "UpdatePlanItem"
+                        },
+                        new
+                        {
+                            Id = (short)125,
+                            CreatedDate = new DateTime(1988, 11, 23, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            DisplayName = "حذف و بازیابی آیتم پلن",
+                            IsDeleted = false,
+                            ParentId = (short)121,
+                            UniqueName = "DeleteOrRecoverPlanItem"
+                        },
+                        new
+                        {
+                            Id = (short)126,
+                            CreatedDate = new DateTime(1988, 11, 23, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            DisplayName = "لیست ویژگی‌های آیتم",
+                            IsDeleted = false,
+                            ParentId = (short)121,
+                            UniqueName = "OptionOfPlanItemList"
+                        },
+                        new
+                        {
+                            Id = (short)127,
+                            CreatedDate = new DateTime(1988, 11, 23, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            DisplayName = "افزودن ویژگی به آیتم",
+                            IsDeleted = false,
+                            ParentId = (short)121,
+                            UniqueName = "CreateOptionOfPlanItem"
+                        },
+                        new
+                        {
+                            Id = (short)128,
+                            CreatedDate = new DateTime(1988, 11, 23, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            DisplayName = "ویرایش ویژگی آیتم",
+                            IsDeleted = false,
+                            ParentId = (short)121,
+                            UniqueName = "UpdateOptionOfPlanItem"
+                        },
+                        new
+                        {
+                            Id = (short)129,
+                            CreatedDate = new DateTime(1988, 11, 23, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            DisplayName = "حذف و بازیابی ویژگی آیتم",
+                            IsDeleted = false,
+                            ParentId = (short)121,
+                            UniqueName = "DeleteOrRecoverOptionOfPlanItem"
+                        },
+                        new
+                        {
+                            Id = (short)131,
+                            CreatedDate = new DateTime(1988, 11, 23, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            DisplayName = "مدیریت ویژگی نرم‌افزار",
+                            IsDeleted = false,
+                            UniqueName = "OptionOfSoftwareManagement"
+                        },
+                        new
+                        {
+                            Id = (short)132,
+                            CreatedDate = new DateTime(1988, 11, 23, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            DisplayName = "لیست ویژگی نرم‌افزار",
+                            IsDeleted = false,
+                            ParentId = (short)131,
+                            UniqueName = "OptionOfSoftwareList"
+                        },
+                        new
+                        {
+                            Id = (short)133,
+                            CreatedDate = new DateTime(1988, 11, 23, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            DisplayName = "افزودن ویژگی نرم‌افزار",
+                            IsDeleted = false,
+                            ParentId = (short)131,
+                            UniqueName = "CreateOptionOfSoftware"
+                        },
+                        new
+                        {
+                            Id = (short)134,
+                            CreatedDate = new DateTime(1988, 11, 23, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            DisplayName = "ویرایش ویژگی نرم‌افزار",
+                            IsDeleted = false,
+                            ParentId = (short)131,
+                            UniqueName = "UpdateOptionOfSoftware"
+                        },
+                        new
+                        {
+                            Id = (short)135,
+                            CreatedDate = new DateTime(1988, 11, 23, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            DisplayName = "حذف و بازیابی ویژگی نرم‌افزار",
+                            IsDeleted = false,
+                            ParentId = (short)131,
+                            UniqueName = "DeleteOrRecoverOptionOfSoftware"
+                        },
+                        new
+                        {
+                            Id = (short)141,
+                            CreatedDate = new DateTime(1988, 11, 23, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            DisplayName = "مدیریت مشتریان",
+                            IsDeleted = false,
+                            UniqueName = "CustomerManagement"
+                        },
+                        new
+                        {
+                            Id = (short)142,
+                            CreatedDate = new DateTime(1988, 11, 23, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            DisplayName = "لیست مشتریان",
+                            IsDeleted = false,
+                            ParentId = (short)141,
+                            UniqueName = "CustomerList"
+                        },
+                        new
+                        {
+                            Id = (short)143,
+                            CreatedDate = new DateTime(1988, 11, 23, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            DisplayName = "افزودن مشتریان",
+                            IsDeleted = false,
+                            ParentId = (short)141,
+                            UniqueName = "CreateCustomer"
+                        },
+                        new
+                        {
+                            Id = (short)144,
+                            CreatedDate = new DateTime(1988, 11, 23, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            DisplayName = "ویرایش مشتریان",
+                            IsDeleted = false,
+                            ParentId = (short)141,
+                            UniqueName = "UpdateCustomer"
+                        },
+                        new
+                        {
+                            Id = (short)145,
+                            CreatedDate = new DateTime(1988, 11, 23, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            DisplayName = "حذف و بازیابی مشتریان",
+                            IsDeleted = false,
+                            ParentId = (short)141,
+                            UniqueName = "DeleteOrRecoverCustomer"
+                        },
+                        new
+                        {
+                            Id = (short)151,
+                            CreatedDate = new DateTime(1988, 11, 23, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            DisplayName = "مدیریت نظر مشتریان",
+                            IsDeleted = false,
+                            UniqueName = "CustomerReviewManagement"
+                        },
+                        new
+                        {
+                            Id = (short)152,
+                            CreatedDate = new DateTime(1988, 11, 23, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            DisplayName = "لیست نظر مشتریان",
+                            IsDeleted = false,
+                            ParentId = (short)151,
+                            UniqueName = "CustomerReviewList"
+                        },
+                        new
+                        {
+                            Id = (short)153,
+                            CreatedDate = new DateTime(1988, 11, 23, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            DisplayName = "افزودن نظر مشتریان",
+                            IsDeleted = false,
+                            ParentId = (short)151,
+                            UniqueName = "CreateCustomerReview"
+                        },
+                        new
+                        {
+                            Id = (short)154,
+                            CreatedDate = new DateTime(1988, 11, 23, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            DisplayName = "ویرایش نظر مشتریان",
+                            IsDeleted = false,
+                            ParentId = (short)151,
+                            UniqueName = "UpdateCustomerReview"
+                        },
+                        new
+                        {
+                            Id = (short)155,
+                            CreatedDate = new DateTime(1988, 11, 23, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            DisplayName = "حذف و بازیابی نظر مشتریان",
+                            IsDeleted = false,
+                            ParentId = (short)151,
+                            UniqueName = "DeleteOrRecoverCustomerReview"
+                        },
+                        new
+                        {
+                            Id = (short)161,
+                            CreatedDate = new DateTime(1988, 11, 23, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            DisplayName = "مدیریت مجوزها",
+                            IsDeleted = false,
+                            UniqueName = "LicenseManagement"
+                        },
+                        new
+                        {
+                            Id = (short)162,
+                            CreatedDate = new DateTime(1988, 11, 23, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            DisplayName = "لیست مجوزها",
+                            IsDeleted = false,
+                            ParentId = (short)161,
+                            UniqueName = "LicenseList"
+                        },
+                        new
+                        {
+                            Id = (short)163,
+                            CreatedDate = new DateTime(1988, 11, 23, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            DisplayName = "افزودن مجوزها",
+                            IsDeleted = false,
+                            ParentId = (short)161,
+                            UniqueName = "CreateLicense"
+                        },
+                        new
+                        {
+                            Id = (short)164,
+                            CreatedDate = new DateTime(1988, 11, 23, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            DisplayName = "ویرایش مجوزها",
+                            IsDeleted = false,
+                            ParentId = (short)161,
+                            UniqueName = "UpdateLicense"
+                        },
+                        new
+                        {
+                            Id = (short)165,
+                            CreatedDate = new DateTime(1988, 11, 23, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            DisplayName = "حذف و بازیابی مجوزها",
+                            IsDeleted = false,
+                            ParentId = (short)161,
+                            UniqueName = "DeleteOrRecoverLicense"
+                        },
+                        new
+                        {
+                            Id = (short)171,
+                            CreatedDate = new DateTime(1988, 11, 23, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            DisplayName = "مدیریت مخاطبان هدف",
+                            IsDeleted = false,
+                            UniqueName = "TargetAudienceManagement"
+                        },
+                        new
+                        {
+                            Id = (short)172,
+                            CreatedDate = new DateTime(1988, 11, 23, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            DisplayName = "لیست مخاطبان هدف",
+                            IsDeleted = false,
+                            ParentId = (short)171,
+                            UniqueName = "TargetAudienceList"
+                        },
+                        new
+                        {
+                            Id = (short)173,
+                            CreatedDate = new DateTime(1988, 11, 23, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            DisplayName = "افزودن مخاطبان هدف",
+                            IsDeleted = false,
+                            ParentId = (short)171,
+                            UniqueName = "CreateTargetAudience"
+                        },
+                        new
+                        {
+                            Id = (short)174,
+                            CreatedDate = new DateTime(1988, 11, 23, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            DisplayName = "ویرایش مخاطبان هدف",
+                            IsDeleted = false,
+                            ParentId = (short)171,
+                            UniqueName = "UpdateTargetAudience"
+                        },
+                        new
+                        {
+                            Id = (short)175,
+                            CreatedDate = new DateTime(1988, 11, 23, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            DisplayName = "حذف و بازیابی مخاطبان هدف",
+                            IsDeleted = false,
+                            ParentId = (short)171,
+                            UniqueName = "DeleteOrRecoverTargetAudience"
+                        },
+                        new
+                        {
+                            Id = (short)181,
+                            CreatedDate = new DateTime(1988, 11, 23, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            DisplayName = "مدیریت چرا ما",
+                            IsDeleted = false,
+                            UniqueName = "WhyUsManagement"
+                        },
+                        new
+                        {
+                            Id = (short)182,
+                            CreatedDate = new DateTime(1988, 11, 23, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            DisplayName = "لیست چرا ما",
+                            IsDeleted = false,
+                            ParentId = (short)181,
+                            UniqueName = "WhyUsList"
+                        },
+                        new
+                        {
+                            Id = (short)183,
+                            CreatedDate = new DateTime(1988, 11, 23, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            DisplayName = "افزودن چرا ما",
+                            IsDeleted = false,
+                            ParentId = (short)181,
+                            UniqueName = "CreateWhyUs"
+                        },
+                        new
+                        {
+                            Id = (short)184,
+                            CreatedDate = new DateTime(1988, 11, 23, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            DisplayName = "ویرایش چرا ما",
+                            IsDeleted = false,
+                            ParentId = (short)181,
+                            UniqueName = "UpdateWhyUs"
+                        },
+                        new
+                        {
+                            Id = (short)185,
+                            CreatedDate = new DateTime(1988, 11, 23, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            DisplayName = "حذف و بازیابی چرا ما",
+                            IsDeleted = false,
+                            ParentId = (short)181,
+                            UniqueName = "DeleteOrRecoverWhyUs"
+                        },
+                        new
+                        {
+                            Id = (short)191,
+                            CreatedDate = new DateTime(1988, 11, 23, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            DisplayName = "مدیریت امکانات",
+                            IsDeleted = false,
+                            UniqueName = "FeatureManagement"
+                        },
+                        new
+                        {
+                            Id = (short)192,
+                            CreatedDate = new DateTime(1988, 11, 23, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            DisplayName = "لیست امکانات",
+                            IsDeleted = false,
+                            ParentId = (short)191,
+                            UniqueName = "FeatureList"
+                        },
+                        new
+                        {
+                            Id = (short)193,
+                            CreatedDate = new DateTime(1988, 11, 23, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            DisplayName = "افزودن امکانات",
+                            IsDeleted = false,
+                            ParentId = (short)191,
+                            UniqueName = "CreateFeature"
+                        },
+                        new
+                        {
+                            Id = (short)194,
+                            CreatedDate = new DateTime(1988, 11, 23, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            DisplayName = "ویرایش امکانات",
+                            IsDeleted = false,
+                            ParentId = (short)191,
+                            UniqueName = "UpdateFeature"
+                        },
+                        new
+                        {
+                            Id = (short)195,
+                            CreatedDate = new DateTime(1988, 11, 23, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            DisplayName = "حذف و بازیابی امکانات",
+                            IsDeleted = false,
+                            ParentId = (short)191,
+                            UniqueName = "DeleteOrRecoverFeature"
+                        },
+                        new
+                        {
+                            Id = (short)201,
+                            CreatedDate = new DateTime(1988, 11, 23, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            DisplayName = "مدیریت تخفیف",
+                            IsDeleted = false,
+                            UniqueName = "DiscountManagement"
+                        },
+                        new
+                        {
+                            Id = (short)202,
+                            CreatedDate = new DateTime(1988, 11, 23, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            DisplayName = "لیست تخفیف",
+                            IsDeleted = false,
+                            ParentId = (short)201,
+                            UniqueName = "DiscountList"
+                        },
+                        new
+                        {
+                            Id = (short)203,
+                            CreatedDate = new DateTime(1988, 11, 23, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            DisplayName = "افزودن تخفیف",
+                            IsDeleted = false,
+                            ParentId = (short)201,
+                            UniqueName = "CreateDiscount"
+                        },
+                        new
+                        {
+                            Id = (short)204,
+                            CreatedDate = new DateTime(1988, 11, 23, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            DisplayName = "ویرایش تخفیف",
+                            IsDeleted = false,
+                            ParentId = (short)201,
+                            UniqueName = "UpdateDiscount"
+                        },
+                        new
+                        {
+                            Id = (short)205,
+                            CreatedDate = new DateTime(1988, 11, 23, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            DisplayName = "حذف و بازیابی تخفیف",
+                            IsDeleted = false,
+                            ParentId = (short)201,
+                            UniqueName = "DeleteOrRecoverDiscount"
+                        },
+                        new
+                        {
+                            Id = (short)211,
+                            CreatedDate = new DateTime(1988, 11, 23, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            DisplayName = "مدیریت رپورتاژ",
+                            IsDeleted = false,
+                            UniqueName = "ReportageManagement"
+                        },
+                        new
+                        {
+                            Id = (short)212,
+                            CreatedDate = new DateTime(1988, 11, 23, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            DisplayName = "لیست رپورتاژ",
+                            IsDeleted = false,
+                            ParentId = (short)211,
+                            UniqueName = "ReportageList"
+                        },
+                        new
+                        {
+                            Id = (short)213,
+                            CreatedDate = new DateTime(1988, 11, 23, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            DisplayName = "افزودن رپورتاژ",
+                            IsDeleted = false,
+                            ParentId = (short)211,
+                            UniqueName = "CreateReportage"
+                        },
+                        new
+                        {
+                            Id = (short)214,
+                            CreatedDate = new DateTime(1988, 11, 23, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            DisplayName = "ویرایش رپورتاژ",
+                            IsDeleted = false,
+                            ParentId = (short)211,
+                            UniqueName = "UpdateReportage"
+                        },
+                        new
+                        {
+                            Id = (short)215,
+                            CreatedDate = new DateTime(1988, 11, 23, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            DisplayName = "حذف و بازیابی رپورتاژ",
+                            IsDeleted = false,
+                            ParentId = (short)211,
+                            UniqueName = "DeleteOrRecoverReportage"
+                        },
+                        new
+                        {
+                            Id = (short)221,
+                            CreatedDate = new DateTime(1988, 11, 23, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            DisplayName = "مدیریت سرویس پیامک",
+                            IsDeleted = false,
+                            UniqueName = "SmsProviderManagement"
+                        },
+                        new
+                        {
+                            Id = (short)222,
+                            CreatedDate = new DateTime(1988, 11, 23, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            DisplayName = "لیست سرویس پیامک",
+                            IsDeleted = false,
+                            ParentId = (short)221,
+                            UniqueName = "SmsProviderList"
+                        },
+                        new
+                        {
+                            Id = (short)223,
+                            CreatedDate = new DateTime(1988, 11, 23, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            DisplayName = "افزودن سرویس پیامک",
+                            IsDeleted = false,
+                            ParentId = (short)221,
+                            UniqueName = "CreateSmsProvider"
+                        },
+                        new
+                        {
+                            Id = (short)224,
+                            CreatedDate = new DateTime(1988, 11, 23, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            DisplayName = "ویرایش سرویس پیامک",
+                            IsDeleted = false,
+                            ParentId = (short)221,
+                            UniqueName = "UpdateSmsProvider"
+                        },
+                        new
+                        {
+                            Id = (short)225,
+                            CreatedDate = new DateTime(1988, 11, 23, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            DisplayName = "حذف و بازیابی سرویس پیامک",
+                            IsDeleted = false,
+                            ParentId = (short)221,
+                            UniqueName = "DeleteOrRecoverSmsProvider"
+                        },
+                        new
+                        {
+                            Id = (short)231,
+                            CreatedDate = new DateTime(1988, 11, 23, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            DisplayName = "مدیریت درگاه پرداخت",
+                            IsDeleted = false,
+                            UniqueName = "PaymentGatewayManagement"
+                        },
+                        new
+                        {
+                            Id = (short)232,
+                            CreatedDate = new DateTime(1988, 11, 23, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            DisplayName = "لیست درگاه پرداخت",
+                            IsDeleted = false,
+                            ParentId = (short)231,
+                            UniqueName = "PaymentGatewayList"
+                        },
+                        new
+                        {
+                            Id = (short)233,
+                            CreatedDate = new DateTime(1988, 11, 23, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            DisplayName = "افزودن درگاه پرداخت",
+                            IsDeleted = false,
+                            ParentId = (short)231,
+                            UniqueName = "CreatePaymentGateway"
+                        },
+                        new
+                        {
+                            Id = (short)234,
+                            CreatedDate = new DateTime(1988, 11, 23, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            DisplayName = "ویرایش درگاه پرداخت",
+                            IsDeleted = false,
+                            ParentId = (short)231,
+                            UniqueName = "UpdatePaymentGateway"
+                        },
+                        new
+                        {
+                            Id = (short)235,
+                            CreatedDate = new DateTime(1988, 11, 23, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            DisplayName = "حذف و بازیابی درگاه پرداخت",
+                            IsDeleted = false,
+                            ParentId = (short)231,
+                            UniqueName = "DeleteOrRecoverPaymentGateway"
+                        },
+                        new
+                        {
+                            Id = (short)241,
+                            CreatedDate = new DateTime(1988, 11, 23, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            DisplayName = "مدیریت نماد الکترونیک",
+                            IsDeleted = false,
+                            UniqueName = "ElectronicSymbolManagement"
+                        },
+                        new
+                        {
+                            Id = (short)242,
+                            CreatedDate = new DateTime(1988, 11, 23, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            DisplayName = "لیست نماد الکترونیک",
+                            IsDeleted = false,
+                            ParentId = (short)241,
+                            UniqueName = "ElectronicSymbolList"
+                        },
+                        new
+                        {
+                            Id = (short)243,
+                            CreatedDate = new DateTime(1988, 11, 23, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            DisplayName = "افزودن نماد الکترونیک",
+                            IsDeleted = false,
+                            ParentId = (short)241,
+                            UniqueName = "CreateElectronicSymbol"
+                        },
+                        new
+                        {
+                            Id = (short)244,
+                            CreatedDate = new DateTime(1988, 11, 23, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            DisplayName = "ویرایش نماد الکترونیک",
+                            IsDeleted = false,
+                            ParentId = (short)241,
+                            UniqueName = "UpdateElectronicSymbol"
+                        },
+                        new
+                        {
+                            Id = (short)245,
+                            CreatedDate = new DateTime(1988, 11, 23, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            DisplayName = "حذف و بازیابی نماد الکترونیک",
+                            IsDeleted = false,
+                            ParentId = (short)241,
+                            UniqueName = "DeleteOrRecoverElectronicSymbol"
+                        },
+                        new
+                        {
+                            Id = (short)251,
+                            CreatedDate = new DateTime(1988, 11, 23, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            DisplayName = "مدیریت هشدار سایت",
+                            IsDeleted = false,
+                            UniqueName = "SiteAlertManagement"
+                        },
+                        new
+                        {
+                            Id = (short)252,
+                            CreatedDate = new DateTime(1988, 11, 23, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            DisplayName = "لیست هشدار سایت",
+                            IsDeleted = false,
+                            ParentId = (short)251,
+                            UniqueName = "SiteAlertList"
+                        },
+                        new
+                        {
+                            Id = (short)253,
+                            CreatedDate = new DateTime(1988, 11, 23, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            DisplayName = "افزودن هشدار سایت",
+                            IsDeleted = false,
+                            ParentId = (short)251,
+                            UniqueName = "CreateSiteAlert"
+                        },
+                        new
+                        {
+                            Id = (short)254,
+                            CreatedDate = new DateTime(1988, 11, 23, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            DisplayName = "ویرایش هشدار سایت",
+                            IsDeleted = false,
+                            ParentId = (short)251,
+                            UniqueName = "UpdateSiteAlert"
+                        },
+                        new
+                        {
+                            Id = (short)255,
+                            CreatedDate = new DateTime(1988, 11, 23, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            DisplayName = "حذف و بازیابی هشدار سایت",
+                            IsDeleted = false,
+                            ParentId = (short)251,
+                            UniqueName = "DeleteOrRecoverSiteAlert"
+                        },
+                        new
+                        {
+                            Id = (short)261,
+                            CreatedDate = new DateTime(1988, 11, 23, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            DisplayName = "مدیریت سفارش‌ها",
+                            IsDeleted = false,
+                            UniqueName = "OrderManagement"
+                        },
+                        new
+                        {
+                            Id = (short)262,
+                            CreatedDate = new DateTime(1988, 11, 23, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            DisplayName = "لیست و جزئیات سفارش",
+                            IsDeleted = false,
+                            ParentId = (short)261,
+                            UniqueName = "OrderList"
+                        },
+                        new
+                        {
+                            Id = (short)271,
+                            CreatedDate = new DateTime(1988, 11, 23, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            DisplayName = "مدیریت کیف پول",
+                            IsDeleted = false,
+                            UniqueName = "WalletManagement"
+                        },
+                        new
+                        {
+                            Id = (short)272,
+                            CreatedDate = new DateTime(1988, 11, 23, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            DisplayName = "لیست تراکنش‌ها",
+                            IsDeleted = false,
+                            ParentId = (short)271,
+                            UniqueName = "WalletTransactionList"
+                        },
+                        new
+                        {
+                            Id = (short)273,
+                            CreatedDate = new DateTime(1988, 11, 23, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            DisplayName = "ثبت تراکنش دستی",
+                            IsDeleted = false,
+                            ParentId = (short)271,
+                            UniqueName = "CreateWalletTransaction"
+                        },
+                        new
+                        {
+                            Id = (short)274,
+                            CreatedDate = new DateTime(1988, 11, 23, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            DisplayName = "تغییر وضعیت تراکنش",
+                            IsDeleted = false,
+                            ParentId = (short)271,
+                            UniqueName = "ChangeWalletTransactionStatus"
+                        },
+                        new
+                        {
+                            Id = (short)281,
+                            CreatedDate = new DateTime(1988, 11, 23, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            DisplayName = "گزارش‌های مالی",
+                            IsDeleted = false,
+                            UniqueName = "FinancialReports"
+                        },
+                        new
+                        {
+                            Id = (short)291,
+                            CreatedDate = new DateTime(1988, 11, 23, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            DisplayName = "ویرایش درباره ما",
+                            IsDeleted = false,
+                            UniqueName = "UpdateAboutUs"
+                        },
+                        new
+                        {
+                            Id = (short)301,
+                            CreatedDate = new DateTime(1988, 11, 23, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            DisplayName = "تنظیمات سایت",
+                            IsDeleted = false,
+                            UniqueName = "UpdateSiteSettings"
+                        },
+                        new
+                        {
+                            Id = (short)311,
+                            CreatedDate = new DateTime(1988, 11, 23, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            DisplayName = "مشترکین خبرنامه",
+                            IsDeleted = false,
+                            UniqueName = "SubscribeList"
+                        },
+                        new
+                        {
+                            Id = (short)321,
+                            CreatedDate = new DateTime(1988, 11, 23, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            DisplayName = "گفت‌وگوی پشتیبانی",
+                            IsDeleted = false,
+                            UniqueName = "SupportChat"
+                        },
+                        new
+                        {
+                            Id = (short)331,
+                            CreatedDate = new DateTime(1988, 11, 23, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            DisplayName = "مرکز اعلان‌ها",
+                            IsDeleted = false,
+                            UniqueName = "NotificationList"
+                        });
                 });
 
             modelBuilder.Entity("TalkifySite.Domain.Models.Permission.RolePermissionMapping", b =>
@@ -1721,6 +3086,753 @@ namespace TalkifySite.Data.Migrations
                     b.HasIndex("RoleId");
 
                     b.ToTable("RolePermissionMappings");
+
+                    b.HasData(
+                        new
+                        {
+                            PermissionId = (short)1,
+                            RoleId = (short)1
+                        },
+                        new
+                        {
+                            PermissionId = (short)11,
+                            RoleId = (short)1
+                        },
+                        new
+                        {
+                            PermissionId = (short)12,
+                            RoleId = (short)1
+                        },
+                        new
+                        {
+                            PermissionId = (short)13,
+                            RoleId = (short)1
+                        },
+                        new
+                        {
+                            PermissionId = (short)14,
+                            RoleId = (short)1
+                        },
+                        new
+                        {
+                            PermissionId = (short)15,
+                            RoleId = (short)1
+                        },
+                        new
+                        {
+                            PermissionId = (short)16,
+                            RoleId = (short)1
+                        },
+                        new
+                        {
+                            PermissionId = (short)21,
+                            RoleId = (short)1
+                        },
+                        new
+                        {
+                            PermissionId = (short)22,
+                            RoleId = (short)1
+                        },
+                        new
+                        {
+                            PermissionId = (short)23,
+                            RoleId = (short)1
+                        },
+                        new
+                        {
+                            PermissionId = (short)24,
+                            RoleId = (short)1
+                        },
+                        new
+                        {
+                            PermissionId = (short)25,
+                            RoleId = (short)1
+                        },
+                        new
+                        {
+                            PermissionId = (short)26,
+                            RoleId = (short)1
+                        },
+                        new
+                        {
+                            PermissionId = (short)27,
+                            RoleId = (short)1
+                        },
+                        new
+                        {
+                            PermissionId = (short)31,
+                            RoleId = (short)1
+                        },
+                        new
+                        {
+                            PermissionId = (short)32,
+                            RoleId = (short)1
+                        },
+                        new
+                        {
+                            PermissionId = (short)33,
+                            RoleId = (short)1
+                        },
+                        new
+                        {
+                            PermissionId = (short)34,
+                            RoleId = (short)1
+                        },
+                        new
+                        {
+                            PermissionId = (short)35,
+                            RoleId = (short)1
+                        },
+                        new
+                        {
+                            PermissionId = (short)36,
+                            RoleId = (short)1
+                        },
+                        new
+                        {
+                            PermissionId = (short)37,
+                            RoleId = (short)1
+                        },
+                        new
+                        {
+                            PermissionId = (short)38,
+                            RoleId = (short)1
+                        },
+                        new
+                        {
+                            PermissionId = (short)39,
+                            RoleId = (short)1
+                        },
+                        new
+                        {
+                            PermissionId = (short)41,
+                            RoleId = (short)1
+                        },
+                        new
+                        {
+                            PermissionId = (short)42,
+                            RoleId = (short)1
+                        },
+                        new
+                        {
+                            PermissionId = (short)43,
+                            RoleId = (short)1
+                        },
+                        new
+                        {
+                            PermissionId = (short)44,
+                            RoleId = (short)1
+                        },
+                        new
+                        {
+                            PermissionId = (short)45,
+                            RoleId = (short)1
+                        },
+                        new
+                        {
+                            PermissionId = (short)51,
+                            RoleId = (short)1
+                        },
+                        new
+                        {
+                            PermissionId = (short)52,
+                            RoleId = (short)1
+                        },
+                        new
+                        {
+                            PermissionId = (short)53,
+                            RoleId = (short)1
+                        },
+                        new
+                        {
+                            PermissionId = (short)54,
+                            RoleId = (short)1
+                        },
+                        new
+                        {
+                            PermissionId = (short)55,
+                            RoleId = (short)1
+                        },
+                        new
+                        {
+                            PermissionId = (short)61,
+                            RoleId = (short)1
+                        },
+                        new
+                        {
+                            PermissionId = (short)62,
+                            RoleId = (short)1
+                        },
+                        new
+                        {
+                            PermissionId = (short)63,
+                            RoleId = (short)1
+                        },
+                        new
+                        {
+                            PermissionId = (short)64,
+                            RoleId = (short)1
+                        },
+                        new
+                        {
+                            PermissionId = (short)65,
+                            RoleId = (short)1
+                        },
+                        new
+                        {
+                            PermissionId = (short)71,
+                            RoleId = (short)1
+                        },
+                        new
+                        {
+                            PermissionId = (short)72,
+                            RoleId = (short)1
+                        },
+                        new
+                        {
+                            PermissionId = (short)73,
+                            RoleId = (short)1
+                        },
+                        new
+                        {
+                            PermissionId = (short)74,
+                            RoleId = (short)1
+                        },
+                        new
+                        {
+                            PermissionId = (short)75,
+                            RoleId = (short)1
+                        },
+                        new
+                        {
+                            PermissionId = (short)81,
+                            RoleId = (short)1
+                        },
+                        new
+                        {
+                            PermissionId = (short)82,
+                            RoleId = (short)1
+                        },
+                        new
+                        {
+                            PermissionId = (short)83,
+                            RoleId = (short)1
+                        },
+                        new
+                        {
+                            PermissionId = (short)84,
+                            RoleId = (short)1
+                        },
+                        new
+                        {
+                            PermissionId = (short)85,
+                            RoleId = (short)1
+                        },
+                        new
+                        {
+                            PermissionId = (short)91,
+                            RoleId = (short)1
+                        },
+                        new
+                        {
+                            PermissionId = (short)92,
+                            RoleId = (short)1
+                        },
+                        new
+                        {
+                            PermissionId = (short)93,
+                            RoleId = (short)1
+                        },
+                        new
+                        {
+                            PermissionId = (short)94,
+                            RoleId = (short)1
+                        },
+                        new
+                        {
+                            PermissionId = (short)95,
+                            RoleId = (short)1
+                        },
+                        new
+                        {
+                            PermissionId = (short)101,
+                            RoleId = (short)1
+                        },
+                        new
+                        {
+                            PermissionId = (short)102,
+                            RoleId = (short)1
+                        },
+                        new
+                        {
+                            PermissionId = (short)103,
+                            RoleId = (short)1
+                        },
+                        new
+                        {
+                            PermissionId = (short)104,
+                            RoleId = (short)1
+                        },
+                        new
+                        {
+                            PermissionId = (short)105,
+                            RoleId = (short)1
+                        },
+                        new
+                        {
+                            PermissionId = (short)111,
+                            RoleId = (short)1
+                        },
+                        new
+                        {
+                            PermissionId = (short)112,
+                            RoleId = (short)1
+                        },
+                        new
+                        {
+                            PermissionId = (short)113,
+                            RoleId = (short)1
+                        },
+                        new
+                        {
+                            PermissionId = (short)114,
+                            RoleId = (short)1
+                        },
+                        new
+                        {
+                            PermissionId = (short)115,
+                            RoleId = (short)1
+                        },
+                        new
+                        {
+                            PermissionId = (short)121,
+                            RoleId = (short)1
+                        },
+                        new
+                        {
+                            PermissionId = (short)122,
+                            RoleId = (short)1
+                        },
+                        new
+                        {
+                            PermissionId = (short)123,
+                            RoleId = (short)1
+                        },
+                        new
+                        {
+                            PermissionId = (short)124,
+                            RoleId = (short)1
+                        },
+                        new
+                        {
+                            PermissionId = (short)125,
+                            RoleId = (short)1
+                        },
+                        new
+                        {
+                            PermissionId = (short)126,
+                            RoleId = (short)1
+                        },
+                        new
+                        {
+                            PermissionId = (short)127,
+                            RoleId = (short)1
+                        },
+                        new
+                        {
+                            PermissionId = (short)128,
+                            RoleId = (short)1
+                        },
+                        new
+                        {
+                            PermissionId = (short)129,
+                            RoleId = (short)1
+                        },
+                        new
+                        {
+                            PermissionId = (short)131,
+                            RoleId = (short)1
+                        },
+                        new
+                        {
+                            PermissionId = (short)132,
+                            RoleId = (short)1
+                        },
+                        new
+                        {
+                            PermissionId = (short)133,
+                            RoleId = (short)1
+                        },
+                        new
+                        {
+                            PermissionId = (short)134,
+                            RoleId = (short)1
+                        },
+                        new
+                        {
+                            PermissionId = (short)135,
+                            RoleId = (short)1
+                        },
+                        new
+                        {
+                            PermissionId = (short)141,
+                            RoleId = (short)1
+                        },
+                        new
+                        {
+                            PermissionId = (short)142,
+                            RoleId = (short)1
+                        },
+                        new
+                        {
+                            PermissionId = (short)143,
+                            RoleId = (short)1
+                        },
+                        new
+                        {
+                            PermissionId = (short)144,
+                            RoleId = (short)1
+                        },
+                        new
+                        {
+                            PermissionId = (short)145,
+                            RoleId = (short)1
+                        },
+                        new
+                        {
+                            PermissionId = (short)151,
+                            RoleId = (short)1
+                        },
+                        new
+                        {
+                            PermissionId = (short)152,
+                            RoleId = (short)1
+                        },
+                        new
+                        {
+                            PermissionId = (short)153,
+                            RoleId = (short)1
+                        },
+                        new
+                        {
+                            PermissionId = (short)154,
+                            RoleId = (short)1
+                        },
+                        new
+                        {
+                            PermissionId = (short)155,
+                            RoleId = (short)1
+                        },
+                        new
+                        {
+                            PermissionId = (short)161,
+                            RoleId = (short)1
+                        },
+                        new
+                        {
+                            PermissionId = (short)162,
+                            RoleId = (short)1
+                        },
+                        new
+                        {
+                            PermissionId = (short)163,
+                            RoleId = (short)1
+                        },
+                        new
+                        {
+                            PermissionId = (short)164,
+                            RoleId = (short)1
+                        },
+                        new
+                        {
+                            PermissionId = (short)165,
+                            RoleId = (short)1
+                        },
+                        new
+                        {
+                            PermissionId = (short)171,
+                            RoleId = (short)1
+                        },
+                        new
+                        {
+                            PermissionId = (short)172,
+                            RoleId = (short)1
+                        },
+                        new
+                        {
+                            PermissionId = (short)173,
+                            RoleId = (short)1
+                        },
+                        new
+                        {
+                            PermissionId = (short)174,
+                            RoleId = (short)1
+                        },
+                        new
+                        {
+                            PermissionId = (short)175,
+                            RoleId = (short)1
+                        },
+                        new
+                        {
+                            PermissionId = (short)181,
+                            RoleId = (short)1
+                        },
+                        new
+                        {
+                            PermissionId = (short)182,
+                            RoleId = (short)1
+                        },
+                        new
+                        {
+                            PermissionId = (short)183,
+                            RoleId = (short)1
+                        },
+                        new
+                        {
+                            PermissionId = (short)184,
+                            RoleId = (short)1
+                        },
+                        new
+                        {
+                            PermissionId = (short)185,
+                            RoleId = (short)1
+                        },
+                        new
+                        {
+                            PermissionId = (short)191,
+                            RoleId = (short)1
+                        },
+                        new
+                        {
+                            PermissionId = (short)192,
+                            RoleId = (short)1
+                        },
+                        new
+                        {
+                            PermissionId = (short)193,
+                            RoleId = (short)1
+                        },
+                        new
+                        {
+                            PermissionId = (short)194,
+                            RoleId = (short)1
+                        },
+                        new
+                        {
+                            PermissionId = (short)195,
+                            RoleId = (short)1
+                        },
+                        new
+                        {
+                            PermissionId = (short)201,
+                            RoleId = (short)1
+                        },
+                        new
+                        {
+                            PermissionId = (short)202,
+                            RoleId = (short)1
+                        },
+                        new
+                        {
+                            PermissionId = (short)203,
+                            RoleId = (short)1
+                        },
+                        new
+                        {
+                            PermissionId = (short)204,
+                            RoleId = (short)1
+                        },
+                        new
+                        {
+                            PermissionId = (short)205,
+                            RoleId = (short)1
+                        },
+                        new
+                        {
+                            PermissionId = (short)211,
+                            RoleId = (short)1
+                        },
+                        new
+                        {
+                            PermissionId = (short)212,
+                            RoleId = (short)1
+                        },
+                        new
+                        {
+                            PermissionId = (short)213,
+                            RoleId = (short)1
+                        },
+                        new
+                        {
+                            PermissionId = (short)214,
+                            RoleId = (short)1
+                        },
+                        new
+                        {
+                            PermissionId = (short)215,
+                            RoleId = (short)1
+                        },
+                        new
+                        {
+                            PermissionId = (short)221,
+                            RoleId = (short)1
+                        },
+                        new
+                        {
+                            PermissionId = (short)222,
+                            RoleId = (short)1
+                        },
+                        new
+                        {
+                            PermissionId = (short)223,
+                            RoleId = (short)1
+                        },
+                        new
+                        {
+                            PermissionId = (short)224,
+                            RoleId = (short)1
+                        },
+                        new
+                        {
+                            PermissionId = (short)225,
+                            RoleId = (short)1
+                        },
+                        new
+                        {
+                            PermissionId = (short)231,
+                            RoleId = (short)1
+                        },
+                        new
+                        {
+                            PermissionId = (short)232,
+                            RoleId = (short)1
+                        },
+                        new
+                        {
+                            PermissionId = (short)233,
+                            RoleId = (short)1
+                        },
+                        new
+                        {
+                            PermissionId = (short)234,
+                            RoleId = (short)1
+                        },
+                        new
+                        {
+                            PermissionId = (short)235,
+                            RoleId = (short)1
+                        },
+                        new
+                        {
+                            PermissionId = (short)241,
+                            RoleId = (short)1
+                        },
+                        new
+                        {
+                            PermissionId = (short)242,
+                            RoleId = (short)1
+                        },
+                        new
+                        {
+                            PermissionId = (short)243,
+                            RoleId = (short)1
+                        },
+                        new
+                        {
+                            PermissionId = (short)244,
+                            RoleId = (short)1
+                        },
+                        new
+                        {
+                            PermissionId = (short)245,
+                            RoleId = (short)1
+                        },
+                        new
+                        {
+                            PermissionId = (short)251,
+                            RoleId = (short)1
+                        },
+                        new
+                        {
+                            PermissionId = (short)252,
+                            RoleId = (short)1
+                        },
+                        new
+                        {
+                            PermissionId = (short)253,
+                            RoleId = (short)1
+                        },
+                        new
+                        {
+                            PermissionId = (short)254,
+                            RoleId = (short)1
+                        },
+                        new
+                        {
+                            PermissionId = (short)255,
+                            RoleId = (short)1
+                        },
+                        new
+                        {
+                            PermissionId = (short)261,
+                            RoleId = (short)1
+                        },
+                        new
+                        {
+                            PermissionId = (short)262,
+                            RoleId = (short)1
+                        },
+                        new
+                        {
+                            PermissionId = (short)271,
+                            RoleId = (short)1
+                        },
+                        new
+                        {
+                            PermissionId = (short)272,
+                            RoleId = (short)1
+                        },
+                        new
+                        {
+                            PermissionId = (short)273,
+                            RoleId = (short)1
+                        },
+                        new
+                        {
+                            PermissionId = (short)274,
+                            RoleId = (short)1
+                        },
+                        new
+                        {
+                            PermissionId = (short)281,
+                            RoleId = (short)1
+                        },
+                        new
+                        {
+                            PermissionId = (short)291,
+                            RoleId = (short)1
+                        },
+                        new
+                        {
+                            PermissionId = (short)301,
+                            RoleId = (short)1
+                        },
+                        new
+                        {
+                            PermissionId = (short)311,
+                            RoleId = (short)1
+                        },
+                        new
+                        {
+                            PermissionId = (short)321,
+                            RoleId = (short)1
+                        },
+                        new
+                        {
+                            PermissionId = (short)331,
+                            RoleId = (short)1
+                        });
                 });
 
             modelBuilder.Entity("TalkifySite.Domain.Models.Plan.OptionOfSoftware", b =>
@@ -1973,10 +4085,7 @@ namespace TalkifySite.Data.Migrations
                         .HasMaxLength(400)
                         .HasColumnType("nvarchar(400)");
 
-                    b.Property<byte>("ReportageLocation")
-                        .HasColumnType("tinyint");
-
-                    b.Property<byte>("ReportageSection")
+                    b.Property<byte>("Placement")
                         .HasColumnType("tinyint");
 
                     b.Property<string>("Title")
@@ -2137,6 +4246,47 @@ namespace TalkifySite.Data.Migrations
                         });
                 });
 
+            modelBuilder.Entity("TalkifySite.Domain.Models.SiteAlerts.SiteAlert", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTime>("CreatedDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime?>("DeletedDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<short?>("Destination")
+                        .HasColumnType("smallint");
+
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("ShowInAllSitePages")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("ShowInAllUserpanelPages")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("Text")
+                        .IsRequired()
+                        .HasMaxLength(2000)
+                        .HasColumnType("nvarchar(2000)");
+
+                    b.Property<byte>("Type")
+                        .HasColumnType("tinyint");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("Destination");
+
+                    b.ToTable("SiteAlert");
+                });
+
             modelBuilder.Entity("TalkifySite.Domain.Models.SmsProvider.SmsProvider", b =>
                 {
                     b.Property<byte>("Id")
@@ -2274,6 +4424,112 @@ namespace TalkifySite.Data.Migrations
                     b.HasKey("Id");
 
                     b.ToTable("Subscribes");
+                });
+
+            modelBuilder.Entity("TalkifySite.Domain.Models.Support.SupportConversation", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTime>("CreatedDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime?>("DeletedDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("bit");
+
+                    b.Property<DateTime>("LastMessageAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int?>("UserId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("VisitorKeyHash")
+                        .HasMaxLength(64)
+                        .HasColumnType("nvarchar(64)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("UserId")
+                        .IsUnique()
+                        .HasFilter("[UserId] IS NOT NULL");
+
+                    b.HasIndex("VisitorKeyHash")
+                        .IsUnique()
+                        .HasFilter("[VisitorKeyHash] IS NOT NULL");
+
+                    b.HasIndex("LastMessageAt", "Id");
+
+                    b.ToTable("SupportConversations", (string)null);
+                });
+
+            modelBuilder.Entity("TalkifySite.Domain.Models.Support.SupportMessage", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("ConversationId")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("CreatedDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime?>("DeletedDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<long>("FileSize")
+                        .HasColumnType("bigint");
+
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("IsFromAdmin")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("IsImage")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("IsVoice")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("OriginalFileName")
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
+
+                    b.Property<DateTime?>("ReadAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int?>("SenderUserId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("StoredFileName")
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<string>("Text")
+                        .HasMaxLength(2000)
+                        .HasColumnType("nvarchar(2000)");
+
+                    b.Property<int?>("VoiceSeconds")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("SenderUserId");
+
+                    b.HasIndex("ConversationId", "Id");
+
+                    b.HasIndex("ConversationId", "IsFromAdmin", "ReadAt");
+
+                    b.ToTable("SupportMessages", (string)null);
                 });
 
             modelBuilder.Entity("TalkifySite.Domain.Models.TargetAudience.TargetAudience", b =>
@@ -3193,6 +5449,34 @@ namespace TalkifySite.Data.Migrations
                     b.Navigation("User");
                 });
 
+            modelBuilder.Entity("TalkifySite.Domain.Models.Support.SupportConversation", b =>
+                {
+                    b.HasOne("TalkifySite.Domain.Models.User.User", "User")
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.Navigation("User");
+                });
+
+            modelBuilder.Entity("TalkifySite.Domain.Models.Support.SupportMessage", b =>
+                {
+                    b.HasOne("TalkifySite.Domain.Models.Support.SupportConversation", "Conversation")
+                        .WithMany("Messages")
+                        .HasForeignKey("ConversationId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("TalkifySite.Domain.Models.User.User", "SenderUser")
+                        .WithMany()
+                        .HasForeignKey("SenderUserId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.Navigation("Conversation");
+
+                    b.Navigation("SenderUser");
+                });
+
             modelBuilder.Entity("TalkifySite.Domain.Models.Ticket.Ticket", b =>
                 {
                     b.HasOne("TalkifySite.Domain.Models.Ticket.TicketPriority", "Priority")
@@ -3387,6 +5671,11 @@ namespace TalkifySite.Data.Migrations
                     b.Navigation("RolePermissionMappings");
 
                     b.Navigation("UserRoleMappings");
+                });
+
+            modelBuilder.Entity("TalkifySite.Domain.Models.Support.SupportConversation", b =>
+                {
+                    b.Navigation("Messages");
                 });
 
             modelBuilder.Entity("TalkifySite.Domain.Models.Ticket.Ticket", b =>

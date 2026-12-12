@@ -1,4 +1,4 @@
-@using TalkifySite.Application.Extensions
+﻿@using TalkifySite.Application.Extensions
 @using TalkifySite.Domain.Enums.Meeting
 @using TalkifySite.Domain.ViewModels.Meeting
 @model RoomFormViewModel
@@ -13,7 +13,7 @@
     <div class="row g-3">
         <div class="col-12"><label class="form-label" asp-for="Name">نام اتاق</label><input class="form-control" asp-for="Name" maxlength="100" required><span class="text-danger" asp-validation-for="Name"></span></div>
         <div class="col-12"><label class="form-label" asp-for="Description">توضیحات</label><textarea class="form-control" asp-for="Description" rows="2" maxlength="500"></textarea></div>
-        <div class="col-md-6"><label class="form-label" asp-for="Capacity">ظرفیت</label><input class="form-control" asp-for="Capacity" type="number" min="2" max="@limits.Capacity" dir="ltr" required>
+        <div class="col-md-6"><label class="form-label" asp-for="Capacity">ظرفیت</label><input class="persian-number form-control" asp-for="Capacity" type="text" inputmode="numeric" min="2" max="@limits.Capacity" dir="ltr" required>
             <div class="form-text">سقف طرح «@limits.PlanName»: @limits.Capacity نفر.</div><span class="text-danger" asp-validation-for="Capacity"></span></div>
         <div class="col-md-6"><label class="form-label" asp-for="Access">چه کسی وارد شود؟</label>
             <select class="form-select" asp-for="Access" id="access">

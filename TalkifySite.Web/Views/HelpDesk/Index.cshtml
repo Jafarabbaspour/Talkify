@@ -5,6 +5,8 @@
     ViewData["Title"] = "مرکز راهنما";
     var categories = ViewBag.Categories as List<HelpDeskCategoryViewModel> ?? [];
 }
+@await Component.InvokeAsync("ReportageBanner", new { placement = TalkifySite.Domain.Enums.Reportage.ReportagePlacement.HelpList })
+@await Component.InvokeAsync("SiteAlerts", new { destination = TalkifySite.Domain.Enums.SiteAlerts.SiteAlertDestination.HelpList })
 <div data-filter>
     <div class="page-hero"><h1>چطور کمکتان کنیم؟</h1><p>جستجو کنید یا یک دسته را انتخاب کنید.</p></div>
     <form class="big-search" asp-area="" asp-controller="HelpDesk" asp-action="Index" method="post">

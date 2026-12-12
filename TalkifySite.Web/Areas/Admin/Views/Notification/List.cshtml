@@ -1,0 +1,41 @@
+﻿@model TalkifySite.Domain.ViewModels.Notification.AdminFilterNotificationsViewModel
+@{
+    ViewData["Title"] = "مرکز اعلان‌ها";
+}
+
+@section Breadcrumb
+{
+    <breadcrumb page-title="@ViewData["Title"]">
+        <breadcrumb-item last-active-item="true">@ViewData["Title"]</breadcrumb-item>
+    </breadcrumb>
+}
+
+<div class="card">
+    <div class="card-body" data-notification-list>
+        <div class="mb-3 d-flex justify-content-between align-items-center gap-2">
+            <h2 class="card-title mb-0">@ViewData["Title"]</h2>
+            <form asp-area="Admin" asp-controller="Notification" asp-action="MarkAllRead" method="post" data-notification-read-all>
+                <button type="submit" class="btn btn-rounded btn-outline-primary">خواندن همه</button>
+            </form>
+        </div>
+        @if (Model.Entities.Count > 0)
+        {
+            <div class="border rounded-1">
+                @foreach (var notification in Model.Entities)
+                {
+                    <partial name="~/Areas/Admin/Views/Notification/_Item.cshtml" model="notification"/>
+                }
+            </div>
+            <partial name="_PagingPartial" model="@Model.GetCurrentPaging()"/>
+        }
+        else
+        {
+            <partial name="_NotFoundPartial"/>
+        }
+    </div>
+</div>
+
+@* _PagingPartial changes pages through this form *@
+<form id="filter-search" asp-area="Admin" asp-controller="Notification" asp-action="List" method="get">
+    <input asp-for="Page" type="hidden"/>
+</form>

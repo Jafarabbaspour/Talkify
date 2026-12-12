@@ -1,0 +1,125 @@
+﻿/* Support chat: visitor widget and admin room. */
+.sc-root {
+  --sc-bg: #fff;
+  --sc-soft: #f4f6f8;
+  --sc-text: #17242d;
+  --sc-muted: #67757f;
+  --sc-border: #e1e6ea;
+  --sc-accent: #173b4f;
+  --sc-on-accent: #fff;
+}
+[data-theme="dark"] .sc-root,
+[data-bs-theme="dark"] .sc-root {
+  --sc-bg: #16222b;
+  --sc-soft: #1e2c36;
+  --sc-text: #e8eef2;
+  --sc-muted: #9aabb6;
+  --sc-border: #2c3c47;
+  --sc-accent: #2f7ea3;
+}
+.sc-root [hidden] { display: none !important; }
+.sc-visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+/* ---------- thread ---------- */
+.sc-thread { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 12px; display: flex; flex-direction: column; gap: 8px; background: var(--sc-soft); }
+.sc-msg { max-width: 82%; padding: 8px 11px; border-radius: 14px; font-size: 13px; line-height: 1.8; overflow-wrap: anywhere; }
+.sc-msg p { margin: 0; white-space: pre-wrap; color: inherit; font-size: inherit; line-height: inherit; text-align: start; }
+.sc-msg.is-mine { align-self: flex-start; background: var(--sc-accent); color: var(--sc-on-accent); border-start-start-radius: 4px; }
+.sc-msg.is-theirs { align-self: flex-end; background: var(--sc-bg); color: var(--sc-text); border: 1px solid var(--sc-border); border-start-end-radius: 4px; }
+.sc-image-link img { display: block; max-width: 100%; max-height: 220px; border-radius: 9px; margin-bottom: 3px; }
+.sc-file { display: flex; align-items: center; gap: 6px; color: inherit !important; text-decoration: underline; }
+.sc-file small { flex-shrink: 0; opacity: .75; }
+.sc-meta { display: flex; justify-content: flex-end; gap: 5px; font-size: 10px; opacity: .7; }
+.sc-tick.is-read { font-weight: 700; opacity: 1; }
+.sc-day { align-self: center; font-size: 11px; color: var(--sc-muted); background: var(--sc-bg); border: 1px solid var(--sc-border); border-radius: 20px; padding: 1px 10px; }
+.sc-empty { margin: auto; text-align: center; color: var(--sc-muted); font-size: 13px; }
+.sc-older { align-self: center; border: 0; background: transparent; color: var(--sc-muted); font: inherit; font-size: 12px; text-decoration: underline; cursor: pointer; }
+
+/* ---------- composer ---------- */
+.sc-compose { margin: 0; padding: 8px 10px; background: var(--sc-bg); border-top: 1px solid var(--sc-border); }
+.sc-compose-row { display: flex; align-items: flex-end; gap: 8px; }
+.sc-compose textarea { box-sizing: border-box; flex: 1; min-width: 0; width: auto; height: 38px; min-height: 38px; max-height: 110px; margin: 0; overflow-y: auto; resize: none; scrollbar-width: none; border: 1px solid var(--sc-border); border-radius: 12px; padding: 7px 11px; background: var(--sc-soft); color: var(--sc-text); font: inherit; font-size: 13px; line-height: 1.7; }
+.sc-compose textarea::-webkit-scrollbar { display: none; }
+.sc-attach, .sc-send { flex-shrink: 0; width: 38px; height: 38px; margin: 0; display: grid; place-items: center; border-radius: 12px; cursor: pointer; }
+.sc-attach { border: 1px solid var(--sc-border); color: var(--sc-muted); }
+.sc-attach:focus-within { outline: 2px solid var(--sc-accent); outline-offset: 1px; }
+.sc-send { border: 0; padding: 0; background: var(--sc-accent); color: var(--sc-on-accent); }
+.sc-send:disabled { opacity: .5; cursor: wait; }
+.sc-root svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.sc-chip { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 6px; padding: 4px 10px; border-radius: 10px; background: var(--sc-soft); color: var(--sc-text); font-size: 12px; }
+.sc-chip span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sc-chip button { border: 0; background: transparent; color: var(--sc-muted); cursor: pointer; }
+.sc-error { margin: 0 0 6px; color: #c62f3b; font-size: 12px; }
+
+/* ---------- visitor widget, bottom-left ---------- */
+.sc-widget { position: fixed; left: 18px; bottom: 18px; z-index: 1045; direction: rtl; }
+.sc-launcher { position: relative; width: 56px; height: 56px; display: grid; place-items: center; border: 0; border-radius: 50%; background: var(--sc-accent); color: var(--sc-on-accent); box-shadow: 0 8px 24px rgb(0 0 0 / 25%); cursor: pointer; }
+.sc-launcher svg { width: 27px !important; height: 27px !important; }
+.sc-badge { position: absolute; top: -4px; right: -4px; min-width: 21px; height: 21px; padding: 0 5px; display: grid; place-items: center; border-radius: 12px; background: #d6333f; color: #fff; font-size: 11px; }
+.sc-panel { position: absolute; left: 0; bottom: 68px; width: 360px; height: min(540px, calc(100dvh - 110px)); display: flex; flex-direction: column; overflow: hidden; border-radius: 16px; border: 1px solid var(--sc-border); background: var(--sc-bg); box-shadow: 0 18px 50px rgb(0 0 0 / 28%); text-align: right; }
+/* no launcher (user panel): the panel sits in the corner itself */
+.sc-widget[data-launcher="false"] .sc-panel { bottom: 0; }
+.sc-header { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 12px 14px; background: var(--sc-accent); color: var(--sc-on-accent); }
+.sc-header strong { display: block; font-size: 14px; color: inherit; }
+.sc-header small { display: block; font-size: 11px; opacity: .85; }
+.sc-close { width: 32px; height: 32px; border: 0; border-radius: 8px; background: rgb(255 255 255 / 14%); color: inherit; cursor: pointer; }
+
+@media (max-width: 480px) {
+  .sc-widget { left: 12px; bottom: 12px; }
+  .sc-widget .sc-panel, .sc-widget[data-launcher="false"] .sc-panel { position: fixed; inset: 0; width: auto; height: 100dvh; border: 0; border-radius: 0; }
+  .sc-widget.is-open .sc-launcher { display: none; }
+  /* 16px stops iOS from zooming into the text box */
+  .sc-widget .sc-compose textarea { height: 46px; font-size: 16px; }
+}
+
+/* ---------- admin room (RTL: the list, first in the markup, is on the right) ---------- */
+/* two classes: the template's .card sets a column */
+.sc-room.sc-root { display: flex; flex-direction: row; height: calc(100dvh - 230px); min-height: 480px; overflow: hidden; }
+.sc-sidebar { width: 320px; flex-shrink: 0; display: flex; flex-direction: column; border-inline-end: 1px solid var(--sc-border); background: var(--sc-bg); }
+.sc-sidebar h2 { margin: 0; padding: 14px 16px; font-size: 15px; border-bottom: 1px solid var(--sc-border); color: var(--sc-text); }
+.sc-list { flex: 1; min-height: 0; overflow-y: auto; }
+.sc-list-state { margin: 0; padding: 12px; text-align: center; font-size: 12px; color: var(--sc-muted); }
+.sc-row { display: flex; flex-direction: column; gap: 3px; width: 100%; padding: 11px 14px; border: 0; border-bottom: 1px solid var(--sc-border); background: transparent; color: var(--sc-text); text-align: start; cursor: pointer; }
+.sc-row:hover, .sc-row.is-active { background: var(--sc-soft); }
+.sc-row.is-active { box-shadow: inset -3px 0 0 var(--sc-accent); }
+.sc-row-line { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.sc-row-line time, .sc-row-info { font-size: 11px; color: var(--sc-muted); }
+.sc-row-preview { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 12px; color: var(--sc-muted); }
+.sc-main { flex: 1; min-width: 0; display: flex; flex-direction: column; background: var(--sc-bg); }
+.sc-main-chat { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+.sc-main-header { padding: 10px 16px; border-bottom: 1px solid var(--sc-border); color: var(--sc-text); }
+.sc-main-header strong { display: block; }
+.sc-main-header small { color: var(--sc-muted); }
+
+/* the template's floating settings button would cover the send button (the header has the same control) */
+body:has(#supportRoom) .customizer-btn { display: none !important; }
+
+@media (max-width: 768px) {
+  .sc-room.sc-root { flex-direction: column; height: auto; }
+  .sc-sidebar { width: auto; height: 260px; border-inline-end: 0; border-bottom: 1px solid var(--sc-border); }
+  .sc-main { height: 70dvh; }
+}
+
+/* ---------- voice messages in the support template's colours (the player itself is shared with the user panel) ---------- */
+.sc-root .cv-play, .sc-root .cv-send { color: var(--sc-on-accent); background: var(--sc-accent); }
+.sc-root .cv-seek { accent-color: var(--sc-accent); }
+.sc-root .is-mine .cv-play { color: var(--sc-accent); background: var(--sc-on-accent); }
+.sc-root .is-mine .cv-seek { accent-color: var(--sc-on-accent); }
+.sc-root .cv-mic { color: var(--sc-accent); background: transparent; border-radius: 12px; }
+.sc-root .cv-mic:hover { background: var(--sc-soft); }
+.sc-root .cv-recording { background: var(--sc-soft); border-color: var(--sc-border); margin: 8px 10px; }
+.sc-root .cv-rec-hint, .sc-root .cv-error { color: var(--sc-muted); }
+.sc-root .cv-error { color: #c0392b; margin: 0 10px 6px; }
+
+/* ---------- Talkify palette: the page's own tokens (Emerald on the site, Navy in the panel) ---------- */
+.sc-widget.sc-root {
+  --sc-bg: var(--tk-surface, #fff);
+  --sc-soft: var(--tk-bg, #f4f6f8);
+  --sc-text: var(--tk-text, #171c19);
+  --sc-muted: var(--tk-muted, #59615c);
+  --sc-border: var(--tk-border, #e4e7e2);
+  --sc-accent: var(--tk-primary, #047857);
+  --sc-on-accent: var(--tk-on-primary, #fff);
+}
+.sc-room.sc-root { --sc-accent: var(--bs-primary); }
+.sc-widget .sc-panel { padding: 0; } /* the site pads every <section> */

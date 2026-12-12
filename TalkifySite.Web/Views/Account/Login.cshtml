@@ -16,7 +16,7 @@
             <input type="hidden" name="UsePassword" value="false">
             <div class="mb-3">
                 <label class="form-label" for="otp-phone">شماره همراه</label>
-                <input class="form-control" id="otp-phone" name="PhoneNumber" value="@Model.PhoneNumber" type="tel" inputmode="numeric" dir="ltr" autocomplete="tel-national" placeholder="09xxxxxxxxx" maxlength="11" required>
+                <input class="persian-number form-control" id="otp-phone" name="PhoneNumber" value="@Model.PhoneNumber" type="tel" inputmode="numeric" dir="ltr" autocomplete="tel-national" placeholder="09xxxxxxxxx" maxlength="11" required>
                 <span class="text-danger small" asp-validation-for="PhoneNumber"></span>
             </div>
             <button class="btn btn-primary w-100" type="submit">دریافت کد</button>
@@ -28,7 +28,7 @@
             <input type="hidden" name="UsePassword" value="true">
             <div class="mb-3">
                 <label class="form-label" for="password-phone">شماره همراه</label>
-                <input class="form-control" id="password-phone" name="PhoneNumber" value="@Model.PhoneNumber" type="tel" inputmode="numeric" dir="ltr" autocomplete="tel-national" placeholder="09xxxxxxxxx" maxlength="11" required>
+                <input class="persian-number form-control" id="password-phone" name="PhoneNumber" value="@Model.PhoneNumber" type="tel" inputmode="numeric" dir="ltr" autocomplete="tel-national" placeholder="09xxxxxxxxx" maxlength="11" required>
                 <span class="text-danger small" asp-validation-for="PhoneNumber"></span>
             </div>
             <div class="mb-3">

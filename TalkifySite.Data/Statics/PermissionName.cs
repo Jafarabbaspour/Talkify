@@ -171,11 +171,11 @@ public static class PermissionName
     
     #region Customer
 
-    public const string CustomerManagement = "OptionOfSoftwareManagement";    
-    public const string CustomerList = "OptionOfSoftwareList";    
-    public const string CreateCustomer = "CreateOptionOfSoftware";      
-    public const string UpdateCustomer = "UpdateOptionOfSoftware";      
-    public const string DeleteOrRecoverCustomer = "DeleteOrRecoverOptionOfSoftware"; 
+    public const string CustomerManagement = "CustomerManagement";    
+    public const string CustomerList = "CustomerList";    
+    public const string CreateCustomer = "CreateCustomer";      
+    public const string UpdateCustomer = "UpdateCustomer";      
+    public const string DeleteOrRecoverCustomer = "DeleteOrRecoverCustomer"; 
 
     #endregion
     
@@ -290,5 +290,18 @@ public static class PermissionName
     public const string DeleteOrRecoverElectronicSymbol = "DeleteOrRecoverElectronicSymbol"; 
 
     #endregion
-    
+
+    #region Site alerts, subscribers, support chat, notifications
+
+    public const string SiteAlertManagement = "SiteAlertManagement";
+    public const string SiteAlertList = "SiteAlertList";
+    public const string CreateSiteAlert = "CreateSiteAlert";
+    public const string UpdateSiteAlert = "UpdateSiteAlert";
+    public const string DeleteOrRecoverSiteAlert = "DeleteOrRecoverSiteAlert";
+    public const string SubscribeList = "SubscribeList";
+    public const string SupportChat = "SupportChat";
+    public const string NotificationList = "NotificationList";
+
+    #endregion
+
 }

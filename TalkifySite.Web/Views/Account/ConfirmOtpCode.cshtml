@@ -12,7 +12,7 @@
     <input type="hidden" asp-for="ReturnUrl">
     <div class="mb-3">
         <label class="form-label" asp-for="Code">کد تایید</label>
-        <input class="form-control code otp-input" asp-for="Code" inputmode="numeric" dir="ltr" maxlength="6" autocomplete="one-time-code" autofocus>
+        <input class="persian-number form-control code otp-input" asp-for="Code" inputmode="numeric" dir="ltr" maxlength="6" autocomplete="one-time-code" autofocus>
         <span class="text-danger small" asp-validation-for="Code"></span>
     </div>
     <button class="btn btn-primary w-100" type="submit">تایید و ورود</button>

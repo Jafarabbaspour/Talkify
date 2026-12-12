@@ -1,4 +1,5 @@
 ﻿@using TalkifySite.Application.Statics
+@using TalkifySite.Web.Extensions
 @model TalkifySite.Domain.ViewModels.Client.User.ClientUserViewModel
 @{
     var siteLogoName = ViewData["SiteLogo"] as string;
@@ -6,6 +7,12 @@
     var action = ViewContext.RouteData.Values["action"] as string;
     string Active(string name) => string.Equals(controller, name, StringComparison.OrdinalIgnoreCase) ? "nav-link active" : "nav-link";
     var signedIn = User.Identity?.IsAuthenticated == true;
+    var isAdmin = signedIn && await Context.IsSiteAdminAsync();
+    // login and register bring the visitor back to the page they were reading
+    var back = string.Equals(controller, "Account", StringComparison.OrdinalIgnoreCase)
+        ? Context.Request.Query["returnUrl"].ToString()
+        : Context.Request.Path + Context.Request.QueryString;
+    back = back is "" or "/" ? null : back;
 }
 <header class="top">
     <nav class="navbar navbar-expand-lg" aria-label="ناوبری اصلی">
@@ -29,8 +36,8 @@
                 }
                 else
                 {
-                    <a class="btn btn-outline-secondary d-none d-md-inline-flex" asp-area="" asp-controller="Account" asp-action="Login">ورود</a>
-                    <a class="btn btn-primary d-none d-sm-inline-flex" asp-area="" asp-controller="Account" asp-action="Register">شروع رایگان</a>
+                    <a class="btn btn-outline-secondary d-none d-md-inline-flex" asp-area="" asp-controller="Account" asp-action="Login" asp-route-returnUrl="@back">ورود</a>
+                    <a class="btn btn-primary d-none d-sm-inline-flex" asp-area="" asp-controller="Account" asp-action="Register" asp-route-returnUrl="@back">شروع رایگان</a>
                 }
                 <button class="btn btn-outline-secondary btn-icon d-lg-none" type="button" data-bs-toggle="collapse" data-bs-target="#menu" aria-controls="menu" aria-expanded="false" aria-label="منو"><svg class="ico" aria-hidden="true"><use href="#i-menu"/></svg></button>
             </div>
@@ -44,13 +51,16 @@
                     <li><a class="@(action == "ContactUs" ? "nav-link active" : "nav-link")" asp-area="" asp-controller="Home" asp-action="ContactUs">تماس</a></li>
                     @if (signedIn)
                     {
-                        <li><a class="nav-link" asp-area="Admin" asp-controller="Home" asp-action="Index">پنل مدیریت</a></li>
+                        @if (isAdmin)
+                        {
+                            <li><a class="nav-link" asp-area="Admin" asp-controller="Home" asp-action="Index">پنل مدیریت</a></li>
+                        }
                         <li class="d-sm-none"><a class="nav-link" asp-area="Userpanel" asp-controller="Home" asp-action="Index">پنل کاربری</a></li>
                         <li class="d-md-none"><a class="nav-link" asp-area="" asp-controller="Account" asp-action="Logout">خروج</a></li>
                     }
                     else
                     {
-                        <li class="d-md-none"><a class="nav-link" asp-area="" asp-controller="Account" asp-action="Login">ورود</a></li>
+                        <li class="d-md-none"><a class="nav-link" asp-area="" asp-controller="Account" asp-action="Login" asp-route-returnUrl="@back">ورود</a></li>
                     }
                 </ul>
             </div>

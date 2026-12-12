@@ -1,0 +1,22 @@
+﻿@* Left side of both header layouts (rendered twice, so no ids). *@
+@* margin-left: this header overhangs the left edge of the page *@
+<ul class="navbar-nav flex-row mx-auto ms-lg-auto align-items-center justify-content-center" style="margin-left: 24px">
+    <li class="nav-item">
+        <a class="nav-link nav-icon-hover-bg rounded-circle moon dark-layout" href="javascript:void(0)" role="button"
+           aria-label="حالت تیره">
+            <i class="fa-regular fa-moon fs-6" aria-hidden="true"></i>
+        </a>
+        <a class="nav-link nav-icon-hover-bg rounded-circle sun light-layout" href="javascript:void(0)" role="button"
+           aria-label="حالت روشن" style="display: none">
+            <i class="fa-regular fa-sun fs-6" aria-hidden="true"></i>
+        </a>
+    </li>
+    <li class="nav-item">
+        <a invoke-permission="@PermissionName.Admin" class="nav-link nav-icon-hover-bg rounded-circle" asp-area="" asp-controller="Home" asp-action="Index"
+           target="_blank" aria-label="مشاهده سایت" title="مشاهده سایت">
+            <i class="fa-regular fa-globe fs-6" aria-hidden="true"></i>
+        </a>
+    </li>
+    <partial name="~/Areas/Admin/Views/Shared/_NotificationBell.cshtml"/>
+    @await Component.InvokeAsync("ProfileDropdown")
+</ul>

@@ -53,7 +53,7 @@
                             <button class="btn btn-outline-primary" type="submit">جستجو</button>
                             @if (Model.HasFilters())
                             {
-                                <a class="btn btn-danger" asp-area="Admin" asp-controller="Order" asp-action="List">حذف فیلتر ها</a>
+                                <a invoke-permission="@PermissionName.OrderList" class="btn btn-danger" asp-area="Admin" asp-controller="Order" asp-action="List">حذف فیلتر ها</a>
                             }
                         </div>
                     </div>
@@ -95,7 +95,7 @@
                                     <td>@item.FinalAmount.ToToman()</td>
                                     <td>@item.CreatedDate.ToShamsiDateTime()</td>
                                     <td>
-                                        <a class="text-primary" asp-area="Admin" asp-controller="Order" asp-action="Detail" asp-route-id="@item.Id" title="جزئیات">
+                                        <a invoke-permission="@PermissionName.OrderList" class="text-primary" asp-area="Admin" asp-controller="Order" asp-action="Detail" asp-route-id="@item.Id" title="جزئیات">
                                             <i class="fa-regular fa-eye" style="width:22px;height:22px;"></i>
                                         </a>
                                     </td>

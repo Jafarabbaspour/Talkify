@@ -97,7 +97,7 @@
                                 @if (Model.HasFilters())
                                 {
                                     <div class="col-12 col-md-2 p-0 mt-3 mt-md-0">
-                                        <a class="btn btn-rounded btn-danger w-100 text-nowrap"
+                                        <a invoke-permission="@PermissionName.PlanItemList" class="btn btn-rounded btn-danger w-100 text-nowrap"
                                            asp-area="Admin"
                                            asp-controller="PlanItem"
                                            asp-route-PlanId="@Model.PlanId"
@@ -120,7 +120,7 @@
                         <h2 class="card-title">@ViewData["Title"]</h2>
                     </div>
                     <div invoke-permission="@PermissionName.CreateRole">
-                        <a class="btn btn-rounded btn-success"
+                        <a invoke-permission="@PermissionName.CreatePlanItem" class="btn btn-rounded btn-success"
                            asp-area="Admin"
                            asp-controller="PlanItem"
                            asp-action="Create"
@@ -196,7 +196,7 @@
                                             <i class="fa-regular fa-list-check" width="25" height="25"></i>
                                         </a>
                                         
-                                        <a invoke-permission="@PermissionName.UpdateRole"
+                                        <a invoke-permission="@PermissionName.UpdatePlanItem"
                                            asp-area="Admin"
                                            asp-controller="PlanItem"
                                            asp-action="Update"
@@ -213,7 +213,7 @@
                                         </a>
                                         @if (item.IsDeleted)
                                         {
-                                            <a invoke-permission="@PermissionName.DeleteOrRecoverRole"
+                                            <a invoke-permission="@PermissionName.DeleteOrRecoverPlanItem"
                                                class="text-info"
                                                onclick="ConfirmRecover(this, '@Url.Action("DeleteOrRecover", "PlanItem", new { area = "Admin", id = item.Id })')"
                                                title="بازگردانی">
@@ -223,7 +223,7 @@
                                         }
                                         else
                                         {
-                                            <a invoke-permission="@PermissionName.DeleteOrRecoverRole"
+                                            <a invoke-permission="@PermissionName.DeleteOrRecoverPlanItem"
                                                class="text-danger"
                                                onclick="ConfirmDelete(this, '@Url.Action("DeleteOrRecover", "PlanItem", new { area = "Admin", id = item.Id })')"
                                                title="حذف">

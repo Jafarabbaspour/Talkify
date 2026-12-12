@@ -97,6 +97,7 @@ public class CustomerReviewController(ICustomerReviewService customerReviewServi
     #region ShowInMainPage
 
     [HttpGet]
+    [InvokePermission(PermissionName.UpdateCustomerReview)]
     public async Task<IActionResult> ShowInMainPage(short id)
     {
         var result = await customerReviewService.ShowRemoveInMainPage(id);

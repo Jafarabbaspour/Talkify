@@ -6,9 +6,11 @@
     ViewData["Title"] = Model.Title;
     var categories = ViewBag.Categories as List<AdminSideBlogCategoryViewModel> ?? [];
 }
+@await Component.InvokeAsync("ReportageBanner", new { placement = TalkifySite.Domain.Enums.Reportage.ReportagePlacement.BlogDetail })
 @section Styles {
     <link rel="stylesheet" href="~/Common/lib/ckeditor5/ckeditor5.css">
 }
+@await Component.InvokeAsync("SiteAlerts", new { destination = TalkifySite.Domain.Enums.SiteAlerts.SiteAlertDestination.BlogDetail })
 <nav aria-label="مسیر صفحه" class="mt-4">
     <ol class="breadcrumb">
         <li class="breadcrumb-item"><a asp-area="" asp-controller="Blog" asp-action="Index">وبلاگ</a></li>

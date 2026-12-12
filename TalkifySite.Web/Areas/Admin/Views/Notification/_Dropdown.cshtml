@@ -1,0 +1,28 @@
+﻿@model TalkifySite.Domain.ViewModels.Notification.AdminNotificationDropdownViewModel
+
+<div class="d-flex align-items-center justify-content-between py-3 px-7" data-unread-count="@Model.UnreadCount">
+    <h5 class="mb-0 fs-5 fw-semibold">اعلان‌ها</h5>
+    @if (Model.UnreadCount > 0)
+    {
+        <span class="badge text-bg-primary rounded-4 px-3 py-1 lh-sm">@Model.UnreadCount جدید</span>
+    }
+</div>
+<div class="overflow-auto" style="max-height: 60vh">
+    @foreach (var notification in Model.Items)
+    {
+        <partial name="~/Areas/Admin/Views/Notification/_Item.cshtml" model="notification"/>
+    }
+    @if (Model.Items.Count == 0)
+    {
+        <p class="text-center text-muted py-4 mb-0">اعلانی وجود ندارد.</p>
+    }
+</div>
+<div class="py-6 px-7 d-flex gap-2">
+    <a invoke-permission="@PermissionName.NotificationList" class="btn btn-primary flex-grow-1" asp-area="Admin" asp-controller="Notification" asp-action="List">همه اعلان‌ها</a>
+    @if (Model.UnreadCount > 0)
+    {
+        <form asp-area="Admin" asp-controller="Notification" asp-action="MarkAllRead" method="post" data-notification-read-all>
+            <button type="submit" class="btn btn-outline-primary">خواندن همه</button>
+        </form>
+    }
+</div>

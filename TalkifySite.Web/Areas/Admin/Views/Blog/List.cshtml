@@ -104,7 +104,7 @@
                                 @if (Model.HasFilters())
                                 {
                                     <div class="col-12 col-md-2 p-0 mt-3 mt-md-0">
-                                        <a class="btn btn-rounded btn-danger w-100 text-nowrap"
+                                        <a invoke-permission="@PermissionName.BlogList" class="btn btn-rounded btn-danger w-100 text-nowrap"
                                            asp-area="Admin"
                                            asp-controller="Blog"
                                            asp-action="List">حذف فیلتر ها
@@ -191,7 +191,7 @@
                                     <td>
                                         @if (blog.ShowBlogInHelpDeskSectionInMainPage)
                                         {
-                                            <a class="text-success"
+                                            <a invoke-permission="@PermissionName.UpdateBlog" class="text-success"
                                                onclick="RemoveBlogInHelpDeskSectionInMainPage(this,'@Url.Action("ShowBlogInHelpDeskSectionInMainPage","Blog",new { area="Admin", id=blog.Id })')"
                                                title="حذف از بخش راهنمای نرم افزار صفحه اصلی">
 
@@ -200,7 +200,7 @@
                                         }
                                         else
                                         {
-                                            <a class="text-danger"
+                                            <a invoke-permission="@PermissionName.UpdateBlog" class="text-danger"
                                                onclick="ShowBlogInHelpDeskSectionInMainPage(this,'@Url.Action("ShowBlogInHelpDeskSectionInMainPage","Blog",new { area="Admin", id=blog.Id })')"
                                                title="نمایش در بخش راهنمای نرم افزار صفحه اصلی">
 
@@ -210,7 +210,7 @@
                                         
                                         @if (blog.ShowBlogInSoftwareFeaturesSectionInMainPage)
                                         {
-                                            <a class="text-danger"
+                                            <a invoke-permission="@PermissionName.UpdateBlog" class="text-danger"
                                                onclick="RemoveBlogInSoftwareFeaturesSectionInMainPage(this,'@Url.Action("ShowBlogInSoftwareFeaturesSectionInMainPage","Blog",new { area="Admin", id=blog.Id })')"
                                                title="حذف از بخش امکانات سامانه صفحه اصلی">
 
@@ -220,7 +220,7 @@
                                         }
                                         else
                                         {
-                                            <a class="text-success"
+                                            <a invoke-permission="@PermissionName.UpdateBlog" class="text-success"
                                                onclick="ShowBlogInSoftwareFeaturesSectionInMainPage(this,'@Url.Action("ShowBlogInSoftwareFeaturesSectionInMainPage","Blog",new { area="Admin", id=blog.Id })')"
                                                title="نمایش در بخش امکانات سامانه صفحه اصلی">
 

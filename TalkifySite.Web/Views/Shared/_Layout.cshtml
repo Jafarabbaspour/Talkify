@@ -25,12 +25,14 @@
 @await Component.InvokeAsync("Header")
 
 <main id="main" class="container">
+    @await Component.InvokeAsync("SiteAlerts")
     @RenderBody()
 </main>
 
 @await Component.InvokeAsync("Footer")
 
 <partial name="_Scripts"/>
+<partial name="_SupportChatWidget" model="true"/>
 <script src="~/talkify/js/effects.js" asp-append-version="true"></script>
 @await RenderSectionAsync("Scripts", false)
 </body>
