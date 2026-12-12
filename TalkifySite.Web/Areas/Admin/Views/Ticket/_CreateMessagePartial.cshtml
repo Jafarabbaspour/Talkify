@@ -39,13 +39,10 @@
                     <div>
                         @if (Model.TicketStatus is not TicketStatus.Closed)
                         {
-                            <a invoke-permission="@PermissionName.ToggleCloseTicket" class="btn btn-danger"
-                               asp-area="Admin"
-                               asp-controller="Ticket"
-                               asp-action="ToggleClose"
-                               asp-route-id="@Model.TicketId">
+                            <button invoke-permission="@PermissionName.ToggleCloseTicket" type="submit" class="btn btn-danger" formmethod="post" formnovalidate
+                                    formaction="@Url.Action("ToggleClose", "Ticket", new { area = "Admin", id = Model.TicketId })">
                                 بستن تیکت
-                            </a>
+                            </button>
                         }
                     </div>
                 </div>
@@ -58,13 +55,10 @@
                     </div>
                 </div>
                 <div>
-                    <a invoke-permission="@PermissionName.ToggleCloseTicket" class="btn btn-success"
-                       asp-area="Admin"
-                       asp-controller="Ticket"
-                       asp-action="ToggleClose"
-                       asp-route-id="@Model.TicketId">
+                    <button invoke-permission="@PermissionName.ToggleCloseTicket" type="submit" class="btn btn-success" formmethod="post" formnovalidate
+                                    formaction="@Url.Action("ToggleClose", "Ticket", new { area = "Admin", id = Model.TicketId })">
                         بازکردن تیکت
-                    </a>
+                            </button>
                 </div>
             }
         </div>

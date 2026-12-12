@@ -101,6 +101,7 @@ public class SiteAlertController(ISiteAlertService siteAlertService) : AdminBase
 
     [HttpGet]
     [InvokePermission(PermissionName.DeleteOrRecoverSiteAlert)]
+    [RequireAjaxRequest]
     public async Task<IActionResult> DeleteOrRecover(int id)
     {
         var result = await siteAlertService.DeleteOrRecoverAsync(id);

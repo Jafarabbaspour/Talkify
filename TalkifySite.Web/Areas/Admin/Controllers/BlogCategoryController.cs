@@ -1,4 +1,5 @@
-﻿using TalkifySite.Application.Services.Interfaces;
+﻿using TalkifySite.Web.ActionFilters;
+using TalkifySite.Application.Services.Interfaces;
 using TalkifySite.Web.Extensions;
 using Microsoft.AspNetCore.Mvc;
 using TalkifySite.Data.Statics;
@@ -89,6 +90,7 @@ public class BlogCategoryController(IBlogCategoryService blogCategoryService) : 
 
     [HttpGet]
     [InvokePermission(PermissionName.DeleteOrRecoverBlogCategory)]
+    [RequireAjaxRequest]
     public async Task<IActionResult> DeleteOrRecover(byte id)
     {
         var result = await blogCategoryService.DeleteOrRecoverAsync(id);

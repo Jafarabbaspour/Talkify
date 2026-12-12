@@ -177,8 +177,11 @@ public class AccountController(IUserService userService, ILogger<AccountControll
     }
 
     [HttpGet("/account/access-denied")]
-    public IActionResult AccessDenied() =>
-        new ContentResult { StatusCode = StatusCodes.Status403Forbidden, ContentType = "text/plain; charset=utf-8", Content = "شما به این بخش دسترسی ندارید." };
+    public IActionResult AccessDenied()
+    {
+        Response.StatusCode = StatusCodes.Status403Forbidden;
+        return View("~/Views/Error/Status.cshtml", StatusCodes.Status403Forbidden);
+    }
 
     [HttpGet("/logout")]
     public async Task<IActionResult> Logout()

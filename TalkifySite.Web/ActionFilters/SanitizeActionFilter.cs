@@ -9,7 +9,7 @@ public sealed class SanitizeActionFilter : IActionFilter
 {
     public void OnActionExecuting(ActionExecutingContext context)
     {
-        if(context.HttpContext.Request.Path.ToString().ToLower().Contains("/admin"))
+        if (context.HttpContext.Request.Path.StartsWithSegments("/admin"))
             return;
         var actionParameters = context.ActionDescriptor.Parameters;
 

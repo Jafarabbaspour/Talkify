@@ -37,6 +37,10 @@ public class SeoMiddleware(RequestDelegate next, ILogger<SeoMiddleware> logger)
         if (NeverIndexed.Any(x => path.StartsWithSegments(x)))
             headers["X-Robots-Tag"] = "noindex, nofollow";
 
+        // an uploaded svg opened on its own must not run scripts on this site
+        if (path.StartsWithSegments("/content") && path.Value!.EndsWith(".svg", StringComparison.OrdinalIgnoreCase))
+            headers.ContentSecurityPolicy = "default-src 'none'; style-src 'unsafe-inline'; sandbox";
+
         SeoRoute? route = null;
         try
         {

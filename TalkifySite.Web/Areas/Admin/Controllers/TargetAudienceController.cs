@@ -1,4 +1,5 @@
-﻿using TalkifySite.Application.Services.Interfaces;
+﻿using TalkifySite.Web.ActionFilters;
+using TalkifySite.Application.Services.Interfaces;
 using TalkifySite.Web.Extensions;
 using Microsoft.AspNetCore.Mvc;
 using TalkifySite.Data.Statics;
@@ -86,6 +87,7 @@ public class TargetAudienceController(ITargetAudienceService targetAudienceServi
 
     [HttpGet]
     [InvokePermission(PermissionName.DeleteOrRecoverTargetAudience)]
+    [RequireAjaxRequest]
     public async Task<IActionResult> DeleteOrRecover(short id)
     {
         var result = await targetAudienceService.DeleteOrRecoverAsync(id);

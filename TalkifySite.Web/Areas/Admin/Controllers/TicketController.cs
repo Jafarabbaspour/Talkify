@@ -1,4 +1,5 @@
-﻿using TalkifySite.Application.Extensions;
+﻿using TalkifySite.Web.ActionFilters;
+using TalkifySite.Application.Extensions;
 using TalkifySite.Application.Services.Interfaces;
 using TalkifySite.Domain.ViewModels.Admin.Ticket;
 using TalkifySite.Domain.ViewModels.Admin.TicketMessage;
@@ -133,6 +134,7 @@ public class TicketController(
 
     [HttpGet]
     [InvokePermission(PermissionName.DeleteOrRecoverTicket)]
+    [RequireAjaxRequest]
     public async Task<IActionResult> DeleteOrRecover(int id)
     {
         var result = await ticketService.DeleteOrRecoverAsync(id);
@@ -143,7 +145,8 @@ public class TicketController(
 
     #region Toggle Close
 
-    [HttpGet]
+    [HttpPost]
+    [ValidateAntiForgeryToken]
     [InvokePermission(PermissionName.ToggleCloseTicket)]
     public async Task<IActionResult> ToggleClose(int id)
     {

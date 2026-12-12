@@ -1,4 +1,5 @@
-﻿using TalkifySite.Application.Services.Interfaces;
+﻿using TalkifySite.Web.ActionFilters;
+using TalkifySite.Application.Services.Interfaces;
 using TalkifySite.Domain.ViewModels.Admin.Job;
 using TalkifySite.Web.Extensions;
 using Microsoft.AspNetCore.Mvc;
@@ -104,6 +105,7 @@ public class JobController
 
     [HttpGet]
     [InvokePermission(PermissionName.DeleteOrRecoverJob)]
+    [RequireAjaxRequest]
     public async Task<IActionResult> DeleteOrRecover(int id)
     {
         var result = await jobService.DeleteOrRecoverAsync(id);

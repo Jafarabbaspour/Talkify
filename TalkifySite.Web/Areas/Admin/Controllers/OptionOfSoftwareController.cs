@@ -1,4 +1,5 @@
-﻿using Microsoft.AspNetCore.Mvc;
+﻿using TalkifySite.Web.ActionFilters;
+using Microsoft.AspNetCore.Mvc;
 using TalkifySite.Application.Services.Interfaces;
 using TalkifySite.Data.Statics;
 using TalkifySite.Domain.ViewModels.Admin.Role;
@@ -70,6 +71,7 @@ public class OptionOfSoftwareController(IOptionOfSoftwareService optionOfSoftwar
 
     [HttpGet]
     [InvokePermission(PermissionName.DeleteOrRecoverOptionOfSoftware)]
+    [RequireAjaxRequest]
     public async Task<IActionResult> DeleteOrRecover(short id)
     {
         var result = await optionOfSoftwareService.DeleteOrRecoverAsync(id);

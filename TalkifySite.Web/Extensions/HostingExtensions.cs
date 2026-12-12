@@ -141,9 +141,8 @@ internal static class HostingExtensions
         builder.Services.AddSignalR(options => HubOptionsExtensions.AddFilter<TalkifySite.Web.Hubs.HubRateLimitFilter>(options));
         builder.Services.AddScoped<TalkifySite.Application.Services.Interfaces.IAdminNotifier, TalkifySite.Web.Hubs.AdminHub.Notifier>();
         builder.Services.AddScoped<TalkifySite.Application.Services.Interfaces.ISupportChatNotifier, TalkifySite.Web.Hubs.SupportHub.Notifier>();
-        builder.Services.AddCookiePolicy(options => { options.Secure = CookieSecurePolicy.Always; });
-
-        builder.Services.AddSession();
+        builder.Services.AddSession(options => options.Cookie.SecurePolicy = CookieSecurePolicy.Always);
+        builder.WebHost.ConfigureKestrel(options => options.AddServerHeader = false);
         builder.Services
             .AddApplicationRateLimiting(builder.Configuration)
             .AddApplicationForwardedHeaders(builder.Configuration);

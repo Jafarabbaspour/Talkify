@@ -1,4 +1,5 @@
-﻿using TalkifySite.Application.Services.Interfaces;
+﻿using TalkifySite.Web.ActionFilters;
+using TalkifySite.Application.Services.Interfaces;
 using TalkifySite.Web.Extensions;
 using Microsoft.AspNetCore.Mvc;
 using TalkifySite.Data.Statics;
@@ -88,6 +89,7 @@ public class FeatureController(IFeatureService featureService) : AdminBaseContro
 
     [HttpGet]
     [InvokePermission(PermissionName.DeleteOrRecoverFeature)]
+    [RequireAjaxRequest]
     public async Task<IActionResult> DeleteOrRecover(short id)
     {
         var result = await featureService.DeleteOrRecoverAsync(id);

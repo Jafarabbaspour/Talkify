@@ -1,4 +1,5 @@
-﻿using TalkifySite.Application.Services.Interfaces;
+﻿using TalkifySite.Web.ActionFilters;
+using TalkifySite.Application.Services.Interfaces;
 using TalkifySite.Domain.ViewModels.Admin.TicketPriority;
 using TalkifySite.Web.Extensions;
 using Microsoft.AspNetCore.Mvc;
@@ -76,6 +77,7 @@ public class TicketPriorityController(ITicketPriorityService ticketPriorityServi
 
     [HttpGet]
     [InvokePermission(PermissionName.DeleteOrRecoverTicketPriority)]
+    [RequireAjaxRequest]
     public async Task<IActionResult> DeleteOrRecover(short id)
     {
         var result = await ticketPriorityService.DeleteOrRecoverAsync(id);

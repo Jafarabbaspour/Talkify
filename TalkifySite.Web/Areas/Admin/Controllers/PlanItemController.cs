@@ -1,4 +1,5 @@
-﻿using Microsoft.AspNetCore.Mvc;
+﻿using TalkifySite.Web.ActionFilters;
+using Microsoft.AspNetCore.Mvc;
 using TalkifySite.Application.Services.Interfaces;
 using TalkifySite.Data.Statics;
 using TalkifySite.Domain.ViewModels.Admin.Role;
@@ -71,6 +72,7 @@ public class PlanItemController(IPlanItemService planItemService , IOptionOfSoft
 
     [HttpGet]
     [InvokePermission(PermissionName.DeleteOrRecoverPlanItem)]
+    [RequireAjaxRequest]
     public async Task<IActionResult> DeleteOrRecover(short id)
     {
         var result = await planItemService.DeleteOrRecoverAsync(id);
@@ -94,6 +96,7 @@ public class PlanItemController(IPlanItemService planItemService , IOptionOfSoft
 
     [InvokePermission(PermissionName.CreateOptionOfPlanItem)]
     [HttpPost]
+    [ValidateAntiForgeryToken]
     public async Task<IActionResult> SetOptionToPlanItem(SetOptionToPlanItemViewModel model)
     {
         if (!ModelState.IsValid) return BadRequest(ModelState.GetModelErrorsAsString());

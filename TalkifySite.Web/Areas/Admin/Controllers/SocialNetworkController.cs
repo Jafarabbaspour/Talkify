@@ -1,4 +1,5 @@
-﻿using TalkifySite.Application.Services.Interfaces;
+﻿using TalkifySite.Web.ActionFilters;
+using TalkifySite.Application.Services.Interfaces;
 using TalkifySite.Web.Extensions;
 using Microsoft.AspNetCore.Mvc;
 using TalkifySite.Data.Statics;
@@ -86,6 +87,7 @@ public class SocialMediaController(ISocialMediaService socialMediaService) : Adm
 
     [HttpGet]
     [InvokePermission(PermissionName.DeleteOrRecoverSocialMedia)]
+    [RequireAjaxRequest]
     public async Task<IActionResult> Delete(byte id)
     {
         var result = await socialMediaService.DeleteAsync(id);

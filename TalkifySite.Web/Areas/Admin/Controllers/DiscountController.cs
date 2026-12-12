@@ -1,4 +1,5 @@
-﻿using TalkifySite.Application.Services.Interfaces;
+﻿using TalkifySite.Web.ActionFilters;
+using TalkifySite.Application.Services.Interfaces;
 using TalkifySite.Web.Extensions;
 using Microsoft.AspNetCore.Mvc;
 using TalkifySite.Data.Statics;
@@ -93,6 +94,7 @@ public class DiscountController(
 
     [HttpGet]
     [InvokePermission(PermissionName.DeleteOrRecoverDiscount)]
+    [RequireAjaxRequest]
     public async Task<IActionResult> DeleteOrRecover(short id)
     {
         var result = await discountService.DeleteOrRecoverAsync(id);
@@ -117,6 +119,7 @@ public class DiscountController(
     }
 
     [HttpPost]
+    [ValidateAntiForgeryToken]
     [InvokePermission(PermissionName.UpdateDiscount)]
     public async Task<IActionResult> SetUserToDiscount(SetUserToDiscountViewModel model)
     {
@@ -142,6 +145,7 @@ public class DiscountController(
     }
 
     [HttpPost]
+    [ValidateAntiForgeryToken]
     [InvokePermission(PermissionName.UpdateDiscount)]
     public async Task<IActionResult> SetPlanToDiscount(SetPlanToDiscountViewModel model)
     {
@@ -167,6 +171,7 @@ public class DiscountController(
     }
 
     [HttpPost]
+    [ValidateAntiForgeryToken]
     [InvokePermission(PermissionName.UpdateDiscount)]
     public async Task<IActionResult> SetPlanItemToDiscount(SetPlanItemToDiscountViewModel model)
     {

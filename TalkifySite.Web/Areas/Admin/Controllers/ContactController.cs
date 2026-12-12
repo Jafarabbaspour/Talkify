@@ -1,4 +1,5 @@
-﻿using TalkifySite.Application.Services.Interfaces;
+﻿using TalkifySite.Web.ActionFilters;
+using TalkifySite.Application.Services.Interfaces;
 using TalkifySite.Domain.ViewModels.Admin.ContactUs;
 using TalkifySite.Web.Extensions;
 using Microsoft.AspNetCore.Mvc;
@@ -70,6 +71,7 @@ public class ContactController(IContactFormService contactUsService) : AdminBase
 
     [HttpGet]
     [InvokePermission(PermissionName.DeleteOrRecoverContactUs)]
+    [RequireAjaxRequest]
     public async Task<IActionResult> DeleteOrRecover(short id)
     {
         var result = await contactUsService.DeleteOrRecoverAsync(id);

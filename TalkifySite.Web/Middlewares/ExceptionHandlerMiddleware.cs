@@ -1,4 +1,4 @@
-namespace TalkifySite;
+﻿namespace TalkifySite;
 
 public class ExceptionHandlerMiddleware(
     ILogger<ExceptionHandlerMiddleware> logger,
@@ -10,26 +10,6 @@ public class ExceptionHandlerMiddleware(
         try
         {
             await requestDelegate(httpContext);
-            if (!httpContext.Response.HasStarted)
-            {
-                switch (httpContext.Response.StatusCode)
-                {
-                    case 400:
-                        httpContext.Request.Path = "/bad-request";
-                        await requestDelegate(httpContext);
-                        break;
-
-                    case 404:
-                        httpContext.Request.Path = "/not-found";
-                        await requestDelegate(httpContext);
-                        break;
-
-                    case 500:
-                        httpContext.Request.Path = "/server-error";
-                        await requestDelegate(httpContext);
-                        break;
-                }
-            }
         }
         catch (Exception ex)
         {

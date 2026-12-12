@@ -203,7 +203,7 @@ public class TicketService(
         if (model.TicketMessage.Attachment is not null)
         {
             var fileName = Guid.NewGuid().ToString("N") + Path.GetExtension(model.TicketMessage.Attachment.FileName);
-            var result = await model.TicketMessage.Attachment.AddFilesToServer(fileName, FilePaths.TicketMessageAttachmentFile);
+            var result = await model.TicketMessage.Attachment.AddFilesToServer(fileName, FilePaths.TicketMessageAttachmentFile, customFolderPath: "/App_Data");
             if (result.IsFailure)
                 return Result.Failure<int>(result.Message);
 
@@ -282,7 +282,7 @@ public class TicketService(
         if (model.Message.Attachment is not null)
         {
             var fileName = Guid.NewGuid().ToString("N") + Path.GetExtension(model.Message.Attachment.FileName);
-            var result = await model.Message.Attachment.AddFilesToServer(fileName, FilePaths.TicketMessageAttachmentFile);
+            var result = await model.Message.Attachment.AddFilesToServer(fileName, FilePaths.TicketMessageAttachmentFile, customFolderPath: "/App_Data");
             if (result.IsFailure)
                 return Result.Failure<int>(result.Message);
 

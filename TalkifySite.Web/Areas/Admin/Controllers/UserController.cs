@@ -1,4 +1,5 @@
-﻿using TalkifySite.Application.Extensions;
+﻿using TalkifySite.Web.ActionFilters;
+using TalkifySite.Application.Extensions;
 using TalkifySite.Domain.Shared;
 using TalkifySite.Application.Services.Interfaces;
 using TalkifySite.Domain.ViewModels.Admin.User;
@@ -140,6 +141,7 @@ public class UserController(IUserService userService, IRoleService roleService) 
 
     [HttpGet]
     [InvokePermission(PermissionName.DeleteOrRecoverUser)]
+    [RequireAjaxRequest]
     public async Task<IActionResult> DeleteOrRecover(int id)
     {
         if (!await roleService.CanManageUserAsync(User.GetUserId(), id))

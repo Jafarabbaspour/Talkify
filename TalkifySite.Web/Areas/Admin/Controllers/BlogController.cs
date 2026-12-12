@@ -1,4 +1,5 @@
-﻿using TalkifySite.Application.Services.Interfaces;
+﻿using TalkifySite.Web.ActionFilters;
+using TalkifySite.Application.Services.Interfaces;
 using TalkifySite.Domain.ViewModels.Admin.Blog;
 using TalkifySite.Web.Extensions;
 using Microsoft.AspNetCore.Mvc;
@@ -117,6 +118,7 @@ public class BlogController(
 
     [HttpGet]
     [InvokePermission(PermissionName.DeleteOrRecoverBlog)]
+    [RequireAjaxRequest]
     public async Task<IActionResult> DeleteOrRecover(int id)
     {
         var result = await blogService.DeleteOrRecoverAsync(id);

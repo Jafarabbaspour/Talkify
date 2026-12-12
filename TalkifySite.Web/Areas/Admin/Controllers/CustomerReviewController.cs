@@ -1,4 +1,5 @@
-﻿using TalkifySite.Application.Services.Interfaces;
+﻿using TalkifySite.Web.ActionFilters;
+using TalkifySite.Application.Services.Interfaces;
 using TalkifySite.Web.Extensions;
 using Microsoft.AspNetCore.Mvc;
 using TalkifySite.Data.Statics;
@@ -86,6 +87,7 @@ public class CustomerReviewController(ICustomerReviewService customerReviewServi
 
     [HttpGet]
     [InvokePermission(PermissionName.DeleteOrRecoverCustomerReview)]
+    [RequireAjaxRequest]
     public async Task<IActionResult> DeleteOrRecover(short id)
     {
         var result = await customerReviewService.DeleteOrRecoverAsync(id);

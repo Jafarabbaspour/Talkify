@@ -33,6 +33,7 @@ public static class FileExtensions
     bool justForThumb = false,
     bool checkImageFormat = true)
 {
+        deleteFileName = Path.GetFileName(deleteFileName); // never outside the folder
     if (checkImageFormat)
     {
         if (image == null || !image.IsImage())
@@ -134,6 +135,7 @@ public static class FileExtensions
         string? deleteFileName = null,
         bool checkFormat = true)
     {
+        deleteFileName = Path.GetFileName(deleteFileName); // never outside the folder
         // 1. Validate file
         if (checkFormat)
         {
@@ -202,6 +204,7 @@ public static class FileExtensions
         string? deleteFileName = null,
         bool checkSvgFormat = true)
     {
+        deleteFileName = Path.GetFileName(deleteFileName); // never outside the folder
         if (svg == null)
             return Result.Failure<string>(ErrorMessages.FileNotFound);
 
@@ -305,6 +308,7 @@ public static class FileExtensions
     public static async Task<Result<string>> AddFilesToServer(this IFormFile file, string fileName, string originalPath,
         string deleteFileName = null, bool checkFileExtension = true, string customFolderPath = null)
     {
+        deleteFileName = Path.GetFileName(deleteFileName); // never outside the folder
         if (file != null)
         {
             if (file.IsFile(checkFileExtension))
@@ -361,6 +365,7 @@ public static class FileExtensions
         public static async Task<Result<string>> AddArchiveFilesToServer(this IFormFile file, string fileName, string originalPath,
         string deleteFileName = null, bool checkFileExtension = true, string customFolderPath = null)
     {
+        deleteFileName = Path.GetFileName(deleteFileName); // never outside the folder
         if (file != null)
         {
             if (file.IsArchiveFile(checkFileExtension))
@@ -457,6 +462,7 @@ public static class FileExtensions
     public static async Task AddVideoToServer(this IFormFile video, string fileName, string originalPath,
         string deleteFileName = null, bool checkFileExtension = true)
     {
+        deleteFileName = Path.GetFileName(deleteFileName); // never outside the folder
         if (video != null && video.IsVideo())
         {
             originalPath = Directory.GetCurrentDirectory() + "/wwwroot" + originalPath;

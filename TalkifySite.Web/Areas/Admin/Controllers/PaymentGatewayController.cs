@@ -112,6 +112,7 @@ public class PaymentGatewayController(IPaymentGatewayService paymentGatewayServi
 
     [HttpGet]
     [InvokePermission(PermissionName.DeleteOrRecoverPaymentGateway)]
+    [RequireAjaxRequest]
     public async Task<IActionResult> DeleteOrRecover(short id)
     {
         var result = await paymentGatewayService.DeleteOrRecoverGatewayAsync(id);

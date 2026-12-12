@@ -1,4 +1,5 @@
-﻿using TalkifySite.Application.Extensions;
+﻿using TalkifySite.Web.ActionFilters;
+using TalkifySite.Application.Extensions;
 using TalkifySite.Application.Services.Interfaces;
 using TalkifySite.Domain.ViewModels.Admin.Role;
 using TalkifySite.Web.Extensions;
@@ -75,6 +76,7 @@ public class RoleController(IRoleService roleService, IPermissionService permiss
 
     [HttpGet]
     [InvokePermission(PermissionName.DeleteOrRecoverRole)]
+    [RequireAjaxRequest]
     public async Task<IActionResult> DeleteOrRecover(short id)
     {
         var result = await roleService.DeleteOrRecoverAsync(id);
