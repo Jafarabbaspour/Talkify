@@ -1,4 +1,4 @@
-using System.Security.Claims;
+﻿using System.Security.Claims;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.RateLimiting;
 using TalkifySite.Application.Services.Interfaces;
@@ -27,6 +27,7 @@ public class PasswordController(IUserService users) : UserpanelBaseController
     }
 
     [HttpPost]
+    [EnableRateLimiting(SecurityExtensions.PasswordChange)]
     public async Task<IActionResult> Change([IgnoreSanitize][Bind(Prefix = "Change")] ClientChangeCurrentPasswordViewModel model)
     {
         if (!ModelState.IsValid)

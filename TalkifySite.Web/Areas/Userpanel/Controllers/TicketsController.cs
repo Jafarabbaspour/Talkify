@@ -1,4 +1,6 @@
-﻿using TalkifySite.Domain.Enums.Captcha;
+﻿using TalkifySite.Web.Extensions;
+using Microsoft.AspNetCore.RateLimiting;
+using TalkifySite.Domain.Enums.Captcha;
 using System.Security.Claims;
 using Microsoft.AspNetCore.Mvc;
 using TalkifySite.Application.Services.Interfaces;
@@ -30,6 +32,7 @@ public class TicketsController(
     }
 
     [HttpPost]
+    [EnableRateLimiting(SecurityExtensions.Ticket)]
     public async Task<IActionResult> New(ClientCreateTicketViewModel model)
     {
         // owner and sender come from the sign-in, never from the form; files are not taken here
@@ -75,6 +78,7 @@ public class TicketsController(
     }
 
     [HttpPost]
+    [EnableRateLimiting(SecurityExtensions.Ticket)]
     public async Task<IActionResult> Reply(int id, [Bind(nameof(ClientCreateTicketMessageViewModel.Message))] ClientCreateTicketMessageViewModel model)
     {
         model.TicketId = id;

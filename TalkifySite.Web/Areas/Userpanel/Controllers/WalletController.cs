@@ -1,3 +1,5 @@
+﻿using TalkifySite.Web.Extensions;
+using Microsoft.AspNetCore.RateLimiting;
 using System.Security.Claims;
 using Microsoft.AspNetCore.Mvc;
 using TalkifySite.Application.Services.Interfaces;
@@ -20,6 +22,7 @@ public class WalletController(IWalletService wallet, IPaymentGatewayService gate
     }
 
     [HttpPost]
+    [EnableRateLimiting(SecurityExtensions.Payment)]
     public async Task<IActionResult> Charge(CreateWalletDepositViewModel model)
     {
         if (!ModelState.IsValid)

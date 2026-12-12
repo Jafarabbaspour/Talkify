@@ -1,3 +1,4 @@
+﻿using Microsoft.AspNetCore.RateLimiting;
 using System.Security.Claims;
 using Microsoft.AspNetCore.Mvc;
 using TalkifySite.Application.Services.Interfaces;
@@ -55,6 +56,7 @@ public class ProfileController(IUserService users, IMeetingService meetings) : U
     [HttpPost]
     [RequestSizeLimit(MaxAvatarBytes + 64 * 1024)]
     [RequestFormLimits(MultipartBodyLengthLimit = MaxAvatarBytes + 64 * 1024)]
+    [EnableRateLimiting(SecurityExtensions.Upload)]
     public async Task<IActionResult> Avatar(IFormFile? avatar)
     {
         if (avatar is null || avatar.Length == 0)

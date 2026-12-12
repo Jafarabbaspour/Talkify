@@ -42,6 +42,8 @@ public sealed class AppFixture : WebApplicationFactory<Program>, IAsyncLifetime
         // environment variables win over appsettings.json, which points at the real database
         Environment.SetEnvironmentVariable("ConnectionStrings__TalkifySiteConnectionString",
             $"Server={SqlServer};Database={_database};Trusted_Connection=true;TrustServerCertificate=true;");
+        // the "proxy" of the rate limit tests
+        Environment.SetEnvironmentVariable("ReverseProxy__KnownNetworks__0", "192.0.2.0/24");
     }
 
     protected override void ConfigureWebHost(IWebHostBuilder builder)

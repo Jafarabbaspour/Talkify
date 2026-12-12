@@ -17,7 +17,7 @@ public sealed partial class TestClient
 
     public HttpClient Http { get; }
 
-    public TestClient(AppFixture app)
+    public TestClient(AppFixture app, string? address = null)
     {
         _app = app;
         // https: the auth and antiforgery cookies are Secure
@@ -27,7 +27,7 @@ public sealed partial class TestClient
         });
 
         var number = Interlocked.Increment(ref _addresses);
-        Http.DefaultRequestHeaders.Add(AppFixture.ClientIpHeader, $"10.{number / 250 % 250}.{number % 250}.1");
+        Http.DefaultRequestHeaders.Add(AppFixture.ClientIpHeader, address ?? $"10.{number / 250 % 250}.{number % 250}.1");
     }
 
     /// <summary>The token belongs to the signed-in user, so it is read again before every post.</summary>

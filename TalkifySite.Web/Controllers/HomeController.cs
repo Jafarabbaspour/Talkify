@@ -62,6 +62,7 @@ public class HomeController(
 
     [HttpPost]
     [ValidateAntiForgeryToken]
+    [EnableRateLimiting(SecurityExtensions.ContactForm)]
     public async Task<IActionResult> ContactUsForm(ClientCreateContactViewModel contact)
     {
         var captcha = await captchaService.VerifyAsync(CaptchaSection.ContactUs, Request.Form);

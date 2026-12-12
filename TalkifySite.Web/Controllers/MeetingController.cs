@@ -84,6 +84,7 @@ public class MeetingController(IMeetingService meetings, IRecordingService recor
     }
 
     [HttpPost("token")]
+    [EnableRateLimiting(SecurityExtensions.MeetingToken)]
     public async Task<IActionResult> Token(string code)
     {
         if (Key(code) is not { } key) return Unauthorized();

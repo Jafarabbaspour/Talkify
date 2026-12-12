@@ -1,3 +1,5 @@
+﻿using TalkifySite.Web.Extensions;
+using Microsoft.AspNetCore.RateLimiting;
 using System.Security.Claims;
 using Microsoft.AspNetCore.Mvc;
 using TalkifySite.Application.Services.Interfaces;
@@ -22,6 +24,7 @@ public class MessagesController(IMessageService messages) : UserpanelBaseControl
     public async Task<IActionResult> Poll(int with, int after) => Json(await messages.NewSinceAsync(UserId, with, after));
 
     [HttpPost]
+    [EnableRateLimiting(SecurityExtensions.Message)]
     public async Task<IActionResult> Send(int with, string text)
     {
         var r = await messages.SendAsync(UserId, with, text);

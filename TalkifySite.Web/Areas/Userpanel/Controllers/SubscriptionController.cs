@@ -1,3 +1,5 @@
+﻿using TalkifySite.Web.Extensions;
+using Microsoft.AspNetCore.RateLimiting;
 using System.Security.Claims;
 using Microsoft.AspNetCore.Mvc;
 using TalkifySite.Application.Services.Interfaces;
@@ -30,6 +32,7 @@ public class SubscriptionController(ISubscriptionService subscription, IOrderSer
 
     /// <summary>method: "wallet" pays from the balance now; a gateway id sends the buyer to the bank.</summary>
     [HttpPost]
+    [EnableRateLimiting(SecurityExtensions.Payment)]
     public async Task<IActionResult> Pay(int id, string? code, string method)
     {
         if (method == "wallet")

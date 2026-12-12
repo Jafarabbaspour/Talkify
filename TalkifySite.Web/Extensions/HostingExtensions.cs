@@ -144,7 +144,9 @@ internal static class HostingExtensions
         builder.Services.AddCookiePolicy(options => { options.Secure = CookieSecurePolicy.Always; });
 
         builder.Services.AddSession();
-        builder.Services.AddApplicationRateLimiting();
+        builder.Services
+            .AddApplicationRateLimiting(builder.Configuration)
+            .AddApplicationForwardedHeaders(builder.Configuration);
         builder.Services.RegisterServices()
             .AddHttpClientFactories();
 
@@ -167,6 +169,9 @@ internal static class HostingExtensions
 
     internal static void UseApplicationPipelines(this WebApplication app)
     {
+        // first: everything after it must see the visitor's real address and scheme
+        app.UseForwardedHeaders();
+
         if (!app.Environment.IsDevelopment())
         {
             app.UseExceptionHandler("/server-error");
@@ -189,10 +194,10 @@ internal static class HostingExtensions
 
         app.UseAuthentication();
 
-        app.UseAuthorization();
-
         // after authentication, so a signed-in user is counted by id
         app.UseRateLimiter();
+
+        app.UseAuthorization();
 
         // the resumable upload endpoint (/chunked-files) is not mapped: nothing on the site calls it, and it let
         // anonymous visitors write a file to any path. to bring it back, require a permission and build the
