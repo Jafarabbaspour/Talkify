@@ -61,6 +61,8 @@ public static class PermissionSeeds
         Create(93, PermissionName.CreateJob, "افزودن شغل", 91),
         Create(94, PermissionName.UpdateJob, "ویرایش شغل", 91),
         Create(95, PermissionName.DeleteOrRecoverJob, "حذف و بازیابی شغل", 91),
+        Create(96, PermissionName.JobApplicationList, "لیست درخواست‌های همکاری", 91),
+        Create(97, PermissionName.DeleteOrRecoverJobApplication, "حذف و بازیابی درخواست همکاری", 91),
         Create(101, PermissionName.SocialMediaManagement, "مدیریت شبکه اجتماعی"),
         Create(102, PermissionName.SocialMediaList, "لیست شبکه اجتماعی", 101),
         Create(103, PermissionName.CreateSocialMedia, "افزودن شبکه اجتماعی", 101),

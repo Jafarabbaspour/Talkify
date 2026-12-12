@@ -104,6 +104,8 @@
                     <div>
                         <h2 class="card-title">@ViewData["Title"]</h2>
                     </div>
+                    <a invoke-permission="@PermissionName.JobApplicationList" class="btn btn-rounded btn-outline-primary ms-auto me-2"
+                       asp-area="Admin" asp-controller="Job" asp-action="Applications">درخواست‌های همکاری</a>
                     <div invoke-permission="@PermissionName.CreateJob">
                         <a invoke-permission="@PermissionName.CreateJob" class="btn btn-rounded btn-success"
                            asp-area="Admin"

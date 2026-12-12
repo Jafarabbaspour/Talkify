@@ -557,6 +557,14 @@ namespace TalkifySite.Data.Migrations
                             CaptchaType = 3,
                             CreatedDate = new DateTime(1988, 11, 23, 0, 0, 0, 0, DateTimeKind.Unspecified),
                             IsDeleted = false
+                        },
+                        new
+                        {
+                            Id = (short)6,
+                            CaptchaSection = 5,
+                            CaptchaType = 3,
+                            CreatedDate = new DateTime(1988, 11, 23, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            IsDeleted = false
                         });
                 });
 
@@ -992,7 +1000,9 @@ namespace TalkifySite.Data.Migrations
 
                     b.HasKey("Id");
 
-                    b.HasIndex("JobOpportunityId");
+                    b.HasIndex("JobOpportunityId", "PhoneNumber")
+                        .IsUnique()
+                        .HasFilter("[IsDeleted] = 0");
 
                     b.ToTable("JobForms");
                 });
@@ -2394,6 +2404,24 @@ namespace TalkifySite.Data.Migrations
                         },
                         new
                         {
+                            Id = (short)96,
+                            CreatedDate = new DateTime(1988, 11, 23, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            DisplayName = "لیست درخواست‌های همکاری",
+                            IsDeleted = false,
+                            ParentId = (short)91,
+                            UniqueName = "JobApplicationList"
+                        },
+                        new
+                        {
+                            Id = (short)97,
+                            CreatedDate = new DateTime(1988, 11, 23, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            DisplayName = "حذف و بازیابی درخواست همکاری",
+                            IsDeleted = false,
+                            ParentId = (short)91,
+                            UniqueName = "DeleteOrRecoverJobApplication"
+                        },
+                        new
+                        {
                             Id = (short)101,
                             CreatedDate = new DateTime(1988, 11, 23, 0, 0, 0, 0, DateTimeKind.Unspecified),
                             DisplayName = "مدیریت شبکه اجتماعی",
@@ -3555,6 +3583,16 @@ namespace TalkifySite.Data.Migrations
                         new
                         {
                             PermissionId = (short)95,
+                            RoleId = (short)1
+                        },
+                        new
+                        {
+                            PermissionId = (short)96,
+                            RoleId = (short)1
+                        },
+                        new
+                        {
+                            PermissionId = (short)97,
                             RoleId = (short)1
                         },
                         new

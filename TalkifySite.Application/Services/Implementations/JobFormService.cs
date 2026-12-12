@@ -1,4 +1,6 @@
-﻿using Microsoft.EntityFrameworkCore;
+﻿using System.Text.RegularExpressions;
+using Microsoft.EntityFrameworkCore;
+using TalkifySite.Application.Extensions;
 using TalkifySite.Application.Mappers.JobMappings;
 using TalkifySite.Application.Services.Interfaces;
 using TalkifySite.Domain.Contracts;
@@ -11,17 +13,58 @@ using TalkifySite.Domain.ViewModels.Admin.Job;
 
 namespace TalkifySite.Application.Services.Implementations;
 
-public class JobFormService(IJobFormRepository jobFormRepository):IJobFormService
+public partial class JobFormService(IJobFormRepository jobFormRepository, IJobRepository jobRepository) : IJobFormService
 {
-    public async Task<Result> FillJobFormAsync(ClientFillJobFormViewModel model)
+    [GeneratedRegex(@"^09\d{9}$")]
+    private static partial Regex Mobile();
+
+    public async Task<Result> FillJobFormAsync(string slug, ClientFillJobFormViewModel model)
     {
-        
-        var job = model.MapToJobForm();
+        model.PhoneNumber = model.PhoneNumber.Trim().ConvertToEnglishNumber();
+        if (!Mobile().IsMatch(model.PhoneNumber))
+            return Result.Failure("شماره موبایل معتبر نیست");
 
-        await jobFormRepository.InsertAsync(job);
-        await jobFormRepository.SaveChangesAsync();
+        var today = DateTime.Now.Date;
+        var job = await jobRepository.FirstOrDefaultAsync(x =>
+            x.Slug == slug && !x.IsDeleted && (x.ExpirationDate == null || x.ExpirationDate >= today));
+        if (job is null)
+            return Result.Failure(ErrorMessages.NotFoundError);
 
-        return Result.Success(SuccessMessages.SuccessfullyDone);    
+        if (await jobFormRepository.AnyAsync(x => x.JobOpportunityId == job.Id && x.PhoneNumber == model.PhoneNumber && !x.IsDeleted))
+            return AlreadySent();
+
+        await jobFormRepository.InsertAsync(model.MapToJobForm(job.Id));
+        try
+        {
+            await jobFormRepository.SaveChangesAsync();
+        }
+        catch (DbUpdateException)
+        {
+            return AlreadySent(); // the unique index: the same form was sent twice at the same moment
+        }
+
+        return Result.Success("درخواست شما ثبت شد");
+
+        static Result AlreadySent() => Result.Failure("برای این موقعیت قبلاً با این شماره درخواست ثبت شده است");
+    }
+
+    public async Task<Result> DeleteOrRecoverAsync(int id)
+    {
+        var form = await jobFormRepository.GetByIdAsync(id);
+        if (form is null)
+            return Result.Failure(ErrorMessages.NotFoundError);
+
+        var deleted = jobFormRepository.SoftDeleteOrRecover(form);
+        try
+        {
+            await jobFormRepository.SaveChangesAsync();
+        }
+        catch (DbUpdateException)
+        {
+            return Result.Failure("همین شماره درخواست فعال دیگری برای این موقعیت دارد");
+        }
+
+        return Result.Success(deleted ? SuccessMessages.DeleteSuccess : SuccessMessages.RecoverSuccess);
     }
 
     public async Task<Result<AdminFilterJobFormsViewModel>> FilterJobForm(AdminFilterJobFormsViewModel filter)
@@ -29,9 +72,7 @@ public class JobFormService(IJobFormRepository jobFormRepository):IJobFormServic
         filter ??= new();
 
         var conditions = Filter.GenerateConditions<JobForm>();
-        var orders = Filter.GenerateOrders<JobOpportunity>();
-
-        var currentDate = DateTime.Now;
+        var orders = Filter.GenerateOrders<JobForm>();
 
         #region Filter
 
@@ -63,7 +104,8 @@ public class JobFormService(IJobFormRepository jobFormRepository):IJobFormServic
 
         #endregion
 
-        await jobFormRepository.FilterAsync(filter, conditions, x => x.MapToAdminJobFormViewModel());
+        await jobFormRepository.FilterAsync(filter, conditions, x => x.MapToAdminJobFormViewModel(), orders,
+            includes: [nameof(JobForm.JobOpportunity)]);
         return filter;    
     }
 }

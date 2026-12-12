@@ -6,6 +6,9 @@ namespace TalkifySite.Application.Services.Interfaces;
 
 public interface IJobService
 {
+    Task<List<TalkifySite.Domain.ViewModels.Client.Job.ClientJobViewModel>> GetOpenJobsAsync();
+    Task<TalkifySite.Domain.ViewModels.Client.Job.ClientJobViewModel?> GetOpenJobAsync(string slug);
+
     #region Admin
     Task<Result<AdminFilterJobViewModel>> FilterAsync(AdminFilterJobViewModel filter);
 

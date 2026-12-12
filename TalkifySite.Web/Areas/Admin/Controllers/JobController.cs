@@ -10,7 +10,8 @@ namespace TalkifySite.Web.Areas.Admin.Controllers;
 [InvokePermission(PermissionName.JobManagement)]
 public class JobController
     (
-        IJobService jobService
+        IJobService jobService,
+        IJobFormService jobFormService
         ): AdminBaseController
 {
     #region List
@@ -22,6 +23,28 @@ public class JobController
         var result = await jobService.FilterAsync(filter);
 
         return View(result.Value);
+    }
+
+    #endregion
+
+    #region Applications
+
+    [HttpGet]
+    [InvokePermission(PermissionName.JobApplicationList)]
+    public async Task<IActionResult> Applications(AdminFilterJobFormsViewModel filter)
+    {
+        var result = await jobFormService.FilterJobForm(filter);
+
+        return View(result.Value);
+    }
+
+    [HttpGet]
+    [InvokePermission(PermissionName.DeleteOrRecoverJobApplication)]
+    [RequireAjaxRequest]
+    public async Task<IActionResult> DeleteOrRecoverApplication(int id)
+    {
+        var result = await jobFormService.DeleteOrRecoverAsync(id);
+        return result.IsFailure ? BadRequest(result.Message) : Ok(result.Message);
     }
 
     #endregion

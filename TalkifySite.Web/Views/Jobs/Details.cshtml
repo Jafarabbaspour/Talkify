@@ -1,0 +1,44 @@
+@using TalkifySite.Application.Extensions
+@using TalkifySite.Domain.ViewModels.Client.Job
+@model ClientFillJobFormViewModel
+@{
+    var job = (ClientJobViewModel)ViewData["Job"]!;
+    ViewData["Title"] = job.Title;
+}
+@section Styles {
+    <link rel="stylesheet" href="~/Common/lib/ckeditor5/ckeditor5.css">
+}
+<nav aria-label="مسیر صفحه" class="mt-4">
+    <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a asp-area="" asp-controller="Jobs" asp-action="Index">فرصت‌های همکاری</a></li>
+        <li class="breadcrumb-item active" aria-current="page">@job.Title</li>
+    </ol>
+</nav>
+<div class="row g-5">
+    <article class="col-lg-7 prose">
+        <h1>@job.Title</h1>
+        <div class="ck-content rich">@Html.Raw(job.Description.SanitizeText())</div>
+    </article>
+    <div class="col-lg-5">
+        <form class="tk-card" asp-area="" asp-controller="Jobs" asp-action="Apply" asp-route-slug="@job.Slug" method="post">
+            <h2 class="h5">ارسال درخواست همکاری</h2>
+            <div class="mb-3">
+                <label class="form-label" asp-for="Name">نام و نام خانوادگی</label>
+                <input class="form-control" asp-for="Name" autocomplete="name">
+                <span class="text-danger small" asp-validation-for="Name"></span>
+            </div>
+            <div class="mb-3">
+                <label class="form-label" asp-for="PhoneNumber">شماره موبایل</label>
+                <input class="persian-number form-control" asp-for="PhoneNumber" type="tel" dir="ltr" autocomplete="tel">
+                <span class="text-danger small" asp-validation-for="PhoneNumber"></span>
+            </div>
+            <div class="mb-3">
+                <label class="form-label" asp-for="Description">معرفی کوتاه و سابقه‌ی کار</label>
+                <textarea class="form-control" asp-for="Description" rows="5" maxlength="500"></textarea>
+                <span class="text-danger small" asp-validation-for="Description"></span>
+            </div>
+            @await Component.InvokeAsync("Captcha", new { section = TalkifySite.Domain.Enums.Captcha.CaptchaSection.JobApplication })
+            <button class="btn btn-primary" type="submit">ارسال درخواست</button>
+        </form>
+    </div>
+</div>

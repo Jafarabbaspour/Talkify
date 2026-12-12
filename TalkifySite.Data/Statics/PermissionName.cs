@@ -117,6 +117,8 @@ public static class PermissionName
     public const string CreateJob = "CreateJob";      
     public const string UpdateJob = "UpdateJob";      
     public const string DeleteOrRecoverJob = "DeleteOrRecoverJob";   
+    public const string JobApplicationList = "JobApplicationList";
+    public const string DeleteOrRecoverJobApplication = "DeleteOrRecoverJobApplication";
 
     #endregion
     

@@ -224,11 +224,27 @@ public class JobService(IJobRepository jobRepository):IJobService
 
     #endregion
 
+    public async Task<List<ClientJobViewModel>> GetOpenJobsAsync()
+    {
+        var today = DateTime.Now.Date;
+        var jobs = await jobRepository.GetAllAsync(x => !x.IsDeleted && (x.ExpirationDate == null || x.ExpirationDate >= today));
+        return jobs.OrderByDescending(x => x.CreatedDate).Select(x => x.MapToClientJobViewModel()).ToList();
+    }
+
+    public async Task<ClientJobViewModel?> GetOpenJobAsync(string slug)
+    {
+        var today = DateTime.Now.Date;
+        var job = await jobRepository.FirstOrDefaultAsync(x =>
+            x.Slug == slug && !x.IsDeleted && (x.ExpirationDate == null || x.ExpirationDate >= today));
+        return job?.MapToClientJobViewModel();
+    }
+
     #region IsActiveJobExistsAsync
 
     public async Task<bool> IsActiveJobExistsAsync()  
     {
-        return await jobRepository.AnyAsync(x => x.ExpirationDate >= DateTime.Now.Date && !x.IsDeleted);
+        var today = DateTime.Now.Date;
+        return await jobRepository.AnyAsync(x => !x.IsDeleted && (x.ExpirationDate == null || x.ExpirationDate >= today));
     }
 
     #endregion

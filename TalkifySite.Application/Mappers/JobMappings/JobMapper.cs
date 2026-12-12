@@ -57,7 +57,8 @@ public static class JobMapper
             Title = model.Title,
             Description = model.Description,
             Slug = model.Slug.Trim().ToLower(),
-            ExpireDate = model.ExpirationDate.GetValueOrDefault().ToShamsi()
+            // a job without an end date stays open; the Persian calendar cannot format DateTime.MinValue
+            ExpireDate = model.ExpirationDate?.ToShamsi() ?? ""
         };
 
     public static ClientJobDetailsViewModel MapToClientJobDetailsViewModel(this JobOpportunity model) =>

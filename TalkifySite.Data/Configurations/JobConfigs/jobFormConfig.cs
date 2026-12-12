@@ -27,5 +27,8 @@ public class JobFormConfig : IEntityTypeConfiguration<JobForm>
             .IsRequired();    
 
         #endregion
+
+        // one live application per job and phone number
+        builder.HasIndex(x => new { x.JobOpportunityId, x.PhoneNumber }).IsUnique().HasFilter("[IsDeleted] = 0");
     }
 }

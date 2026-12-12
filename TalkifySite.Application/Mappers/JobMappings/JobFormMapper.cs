@@ -1,4 +1,3 @@
-﻿using TalkifySite.Application.Extensions;
 using TalkifySite.Domain.Models.JobOpportunities;
 using TalkifySite.Domain.ViewModels.Admin.Job;
 using TalkifySite.Domain.ViewModels.Client.Job;
@@ -7,15 +6,14 @@ namespace TalkifySite.Application.Mappers.JobMappings;
 
 public static class JobFormMapper
 {
-    #region Admin
-
-    public static JobForm MapToJobForm(this ClientFillJobFormViewModel model) =>
+    public static JobForm MapToJobForm(this ClientFillJobFormViewModel model, int jobOpportunityId) =>
         new()
         {
-            Name = model.Name,
-            Description = model.Description,
+            Name = model.Name.Trim(),
+            Description = model.Description.Trim(),
             PhoneNumber = model.PhoneNumber,
-            JobOpportunityId = model.JobOpportunityId,
+            JobOpportunityId = jobOpportunityId,
+            CreatedDate = DateTime.Now
         };
 
     public static AdminJobFormViewModel MapToAdminJobFormViewModel(this JobForm model) =>
@@ -26,7 +24,8 @@ public static class JobFormMapper
             Description = model.Description,
             PhoneNumber = model.PhoneNumber,
             JobOpportunityId = model.JobOpportunityId,
+            JobTitle = model.JobOpportunity.Title,
+            CreatedDate = model.CreatedDate,
+            IsDeleted = model.IsDeleted
         };
-
-    #endregion
 }

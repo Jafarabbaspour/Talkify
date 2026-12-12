@@ -40,5 +40,8 @@ public enum CaptchaSection
     ContactUs,
 
     [Display(Name = "ثبت‌نام وبینار")]
-    Webinar
+    Webinar,
+
+    [Display(Name = "درخواست همکاری")]
+    JobApplication
 }

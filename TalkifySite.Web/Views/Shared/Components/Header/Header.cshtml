@@ -48,6 +48,10 @@
                     <li><a class="@Active("Pricing")" asp-area="" asp-controller="Pricing" asp-action="Index">تعرفه‌ها</a></li>
                     <li><a class="@Active("HelpDesk")" asp-area="" asp-controller="HelpDesk" asp-action="Index">راهنما</a></li>
                     <li><a class="@Active("Blog")" asp-area="" asp-controller="Blog" asp-action="Index">وبلاگ</a></li>
+                    @if (ViewData["IsActivejobExists"] is true)
+                    {
+                        <li><a class="@Active("Jobs")" asp-area="" asp-controller="Jobs" asp-action="Index">همکاری با ما</a></li>
+                    }
                     <li><a class="@(action == "ContactUs" ? "nav-link active" : "nav-link")" asp-area="" asp-controller="Home" asp-action="ContactUs">تماس</a></li>
                     @if (signedIn)
                     {
