@@ -1,0 +1,56 @@
+﻿@model TalkifySite.Domain.ViewModels.Seo.SeoSitemapViewModel
+@{
+    ViewData["Title"] = "مدیریت سئو: نقشه‌ی سایت و Robots";
+}
+
+@section Breadcrumb
+{
+    <breadcrumb page-title="@ViewData["Title"]">
+        <breadcrumb-item last-active-item="true">@ViewData["Title"]</breadcrumb-item>
+    </breadcrumb>
+}
+
+<partial name="_SeoTabs" />
+
+<form asp-area="Admin" asp-controller="Seo" asp-action="Sitemap" method="post">
+    <div class="card">
+        <div class="card-body">
+            <div class="d-flex justify-content-between flex-wrap gap-2 mb-3">
+                <h2 class="card-title mb-0">نقشه‌ی سایت XML</h2>
+                <a href="/sitemap.xml" target="_blank" rel="noopener" class="btn btn-sm btn-outline-primary">مشاهده‌ی sitemap.xml</a>
+            </div>
+            <p class="text-muted">
+                نقشه در هر درخواست از محتوای منتشرشده ساخته می‌شود. صفحه‌های noindex، تغییر مسیر داده‌شده و صفحه‌هایی که
+                canonical آن‌ها جای دیگری است خودکار حذف می‌شوند.
+            </p>
+            <div class="form-check form-switch mb-3">
+                <input asp-for="SitemapEnabled" class="form-check-input">
+                <label asp-for="SitemapEnabled" class="form-check-label"></label>
+            </div>
+            <div class="d-flex flex-wrap gap-4 mb-3">
+                <div class="form-check"><input asp-for="SitemapIncludePages" class="form-check-input"><label asp-for="SitemapIncludePages" class="form-check-label"></label></div>
+                <div class="form-check"><input asp-for="SitemapIncludeBlogs" class="form-check-input"><label asp-for="SitemapIncludeBlogs" class="form-check-label"></label></div>
+                <div class="form-check"><input asp-for="SitemapIncludeGuides" class="form-check-input"><label asp-for="SitemapIncludeGuides" class="form-check-label"></label></div>
+                <div class="form-check"><input asp-for="SitemapIncludeImages" class="form-check-input"><label asp-for="SitemapIncludeImages" class="form-check-label"></label></div>
+            </div>
+            <label asp-for="SitemapExcludedPaths" class="form-label"></label>
+            <textarea asp-for="SitemapExcludedPaths" class="form-control" dir="ltr" rows="4" placeholder="/about&#10;/help-desk/*"></textarea>
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="card-body">
+            <div class="d-flex justify-content-between flex-wrap gap-2 mb-3">
+                <h2 class="card-title mb-0">robots.txt</h2>
+                <a href="/robots.txt" target="_blank" rel="noopener" class="btn btn-sm btn-outline-primary">مشاهده‌ی robots.txt</a>
+            </div>
+            <textarea asp-for="RobotsTxt" class="form-control font-monospace" dir="ltr" rows="16"></textarea>
+            <small class="text-muted">
+                خط Sitemap خودکار اضافه می‌شود. <span dir="ltr">Disallow</span> جلوی خزیدن را می‌گیرد، نه ایندکس را؛
+                برای حذف از نتایج از noindex استفاده کنید.
+            </small>
+        </div>
+    </div>
+
+    <button type="submit" class="btn btn-rounded btn-success mb-4">ذخیره</button>
+</form>

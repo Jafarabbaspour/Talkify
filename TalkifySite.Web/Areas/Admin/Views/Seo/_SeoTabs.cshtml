@@ -1,0 +1,32 @@
+﻿@{
+    var current = (string)ViewContext.RouteData.Values["action"]!;
+    if (current == "EditPage") { current = "Pages"; }
+
+    var tabs = new[]
+    {
+        ("Global", "تنظیمات کلی", "fa-globe"),
+        ("Pages", "سئوی صفحه‌ها", "fa-file-lines"),
+        ("Templates", "قالب‌های پویا", "fa-wand-magic-sparkles"),
+        ("Technical", "سئوی فنی", "fa-gears"),
+        ("Sitemap", "نقشه‌ی سایت و Robots", "fa-sitemap"),
+        ("Redirects", "تغییر مسیرها", "fa-route"),
+        ("Audit", "بررسی و اعتبارسنجی", "fa-clipboard-check")
+    };
+}
+
+<nav class="card" aria-label="بخش‌های مدیریت سئو">
+    <div class="card-body py-2">
+        <ul class="nav nav-pills flex-wrap gap-1">
+            @foreach (var (action, title, icon) in tabs)
+            {
+                <li class="nav-item">
+                    <a class="nav-link @(current == action ? "active" : "")"
+                       aria-current="@(current == action ? "page" : null)"
+                       asp-area="Admin" asp-controller="Seo" asp-action="@action">
+                        <i class="fa-regular @icon ms-1" aria-hidden="true"></i> @title
+                    </a>
+                </li>
+            }
+        </ul>
+    </div>
+</nav>

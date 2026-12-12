@@ -67,6 +67,10 @@ namespace TalkifySite.Data.Context
         public DbSet<Role> Roles { get; set; }
         public DbSet<UserRoleMapping> UserRoleMappings { get; set; }
         public DbSet<Setting> Settings { get; set; }
+        public DbSet<TalkifySite.Domain.Models.Seo.SeoSetting> SeoSettings { get; set; }
+        public DbSet<TalkifySite.Domain.Models.Seo.SeoPage> SeoPages { get; set; }
+        public DbSet<TalkifySite.Domain.Models.Seo.SeoRedirect> SeoRedirects { get; set; }
+        public DbSet<TalkifySite.Domain.Models.Seo.SeoNotFoundLog> SeoNotFoundLogs { get; set; }
         public DbSet<SmsProvider> SmsProviders { get; set; }
         public DbSet<SocialMedia> SocialMedia { get; set; }
         public DbSet<Subscribe> Subscribes { get; set; }

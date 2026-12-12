@@ -4,6 +4,8 @@
 @model TalkifySite.Domain.ViewModels.Client.Blog.ClientBlogDetailsViewModel
 @{
     ViewData["Title"] = Model.Title;
+    ViewData["Seo"] = TalkifySite.Application.Seo.SeoPageDataFactory.ForArticle(
+        TalkifySite.Domain.ViewModels.Seo.SeoContentType.Blog, Model.Title, Model.Slug, Model.ShortDescription, null, Model.Image, Model.Author);
     var categories = ViewBag.Categories as List<AdminSideBlogCategoryViewModel> ?? [];
 }
 @await Component.InvokeAsync("ReportageBanner", new { placement = TalkifySite.Domain.Enums.Reportage.ReportagePlacement.BlogDetail })

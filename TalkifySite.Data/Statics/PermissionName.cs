@@ -309,4 +309,5 @@ public static class PermissionName
     public const string CaptchaList = "CaptchaList";
     public const string UpdateCaptcha = "UpdateCaptcha";
     public const string UpdateCaptchaSetting = "UpdateCaptchaSetting";
+    public const string SeoManagement = "SeoManagement";
 }

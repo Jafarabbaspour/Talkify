@@ -14,7 +14,8 @@ using TalkifySite.Domain.ViewModels.Client.Blog;
 
 namespace TalkifySite.Application.Services.Implementations;
 
-public class BlogService(IBlogRepository blogRepository, IBlogLikeRepository blogLikeRepository) : IBlogService
+public class BlogService(IBlogRepository blogRepository, IBlogLikeRepository blogLikeRepository,
+    ISeoAdminService seoAdminService) : IBlogService
 {
     #region Admin
 
@@ -174,6 +175,7 @@ public class BlogService(IBlogRepository blogRepository, IBlogLikeRepository blo
         if (blog is null)
             return Result.Failure(ErrorMessages.NotFoundError);
 
+        var oldPath = PublicPath(blog);
         blog.UpdateBlog(model);
 
         if (model.Image is not null)
@@ -188,10 +190,19 @@ public class BlogService(IBlogRepository blogRepository, IBlogLikeRepository blo
         blogRepository.Update(blog);
         await blogRepository.SaveChangesAsync();
 
+        // a renamed article or guide keeps its old address working
+        await seoAdminService.RegisterUrlChangeAsync(oldPath, PublicPath(blog));
+
         return Result.Success(SuccessMessages.UpdateSuccessfullyDone);
     }
 
     #endregion
+
+    private static string PublicPath(TalkifySite.Domain.Models.Blog.Blog blog) =>
+        TalkifySite.Application.Seo.SeoPageDataFactory.ContentPath(
+            blog.BlogType == TalkifySite.Domain.Enums.Blog.BlogType.UserGuide
+                ? TalkifySite.Domain.ViewModels.Seo.SeoContentType.Guide
+                : TalkifySite.Domain.ViewModels.Seo.SeoContentType.Blog, blog.Slug);
 
     #region DeleteOrRecoverAsync
 

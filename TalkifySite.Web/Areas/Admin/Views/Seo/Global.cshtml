@@ -1,0 +1,129 @@
+﻿@model TalkifySite.Domain.ViewModels.Seo.SeoGlobalViewModel
+@using TalkifySite.Domain.ViewModels.Seo
+@{
+    ViewData["Title"] = "مدیریت سئو: تنظیمات کلی";
+
+    var preview = new SeoHeadViewModel
+    {
+        Title = Model.DefaultTitle,
+        Description = Model.DefaultDescription,
+        Canonical = Model.SiteUrl + "/",
+        OgTitle = Model.OgTitle ?? Model.DefaultTitle,
+        OgDescription = Model.OgDescription ?? Model.DefaultDescription,
+        Image = Model.DefaultImage
+    };
+}
+
+@section Breadcrumb
+{
+    <breadcrumb page-title="@ViewData["Title"]">
+        <breadcrumb-item last-active-item="true">@ViewData["Title"]</breadcrumb-item>
+    </breadcrumb>
+}
+
+@section Scripts
+{
+    <script src="/Admin/assets/js/seo-admin.js" asp-append-version="true"></script>
+}
+
+<partial name="_SeoTabs" />
+
+<form asp-area="Admin" asp-controller="Seo" asp-action="Global" method="post" enctype="multipart/form-data">
+    <div class="row">
+        <div class="col-12 col-xl-7">
+            <div class="card">
+                <div class="card-body row g-3">
+                    <h2 class="card-title">هویت سایت</h2>
+                    <div class="col-md-6">
+                        <label asp-for="SiteName" class="form-label"></label>
+                        <input asp-for="SiteName" class="form-control">
+                    </div>
+                    <div class="col-md-6">
+                        <label asp-for="SiteUrl" class="form-label"></label>
+                        <input asp-for="SiteUrl" class="form-control" dir="ltr">
+                        <small class="text-muted">canonical، نقشه‌ی سایت و تصویرهای اشتراک‌گذاری از این نشانی ساخته می‌شوند.</small>
+                    </div>
+                    <div class="col-12">
+                        <label asp-for="DefaultTitle" class="form-label"></label>
+                        <input asp-for="DefaultTitle" class="form-control" data-seo-count="30-60">
+                    </div>
+                    <div class="col-12">
+                        <label asp-for="TitleTemplate" class="form-label"></label>
+                        <input asp-for="TitleTemplate" class="form-control">
+                        <small class="text-muted">متغیرها: <span dir="ltr">{title}</span> و <span dir="ltr">{site}</span></small>
+                    </div>
+                    <div class="col-12">
+                        <label asp-for="DefaultDescription" class="form-label"></label>
+                        <textarea asp-for="DefaultDescription" class="form-control" rows="3" data-seo-count="70-160"></textarea>
+                    </div>
+                    <div class="col-12">
+                        <label asp-for="DefaultKeywords" class="form-label"></label>
+                        <input asp-for="DefaultKeywords" class="form-control">
+                        <small class="text-muted">گوگل کلمات کلیدی را نادیده می‌گیرد؛ برای موتورهای دیگر است.</small>
+                    </div>
+                    <div class="col-md-6">
+                        <label asp-for="Language" class="form-label"></label>
+                        <input asp-for="Language" class="form-control" dir="ltr">
+                    </div>
+                    <div class="col-md-6">
+                        <label asp-for="Locale" class="form-label"></label>
+                        <input asp-for="Locale" class="form-control" dir="ltr">
+                    </div>
+                    <div class="col-md-6 form-check form-switch">
+                        <input asp-for="DefaultRobotsIndex" class="form-check-input">
+                        <label asp-for="DefaultRobotsIndex" class="form-check-label"></label>
+                    </div>
+                    <div class="col-md-6 form-check form-switch">
+                        <input asp-for="DefaultRobotsFollow" class="form-check-input">
+                        <label asp-for="DefaultRobotsFollow" class="form-check-label"></label>
+                    </div>
+                    <p class="text-warning mb-0">خاموش کردن «ایندکس» همه‌ی صفحه‌هایی را که تنظیم جداگانه ندارند از گوگل حذف می‌کند.</p>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-body row g-3">
+                    <h2 class="card-title">شبکه‌های اجتماعی (Open Graph و X)</h2>
+                    <div class="col-12">
+                        <label asp-for="OgTitle" class="form-label"></label>
+                        <input asp-for="OgTitle" class="form-control">
+                    </div>
+                    <div class="col-12">
+                        <label asp-for="OgDescription" class="form-label"></label>
+                        <textarea asp-for="OgDescription" class="form-control" rows="2"></textarea>
+                    </div>
+                    <div class="col-md-4">
+                        <label asp-for="OgType" class="form-label"></label>
+                        <input asp-for="OgType" class="form-control" dir="ltr">
+                    </div>
+                    <div class="col-md-4">
+                        <label asp-for="TwitterCard" class="form-label"></label>
+                        <select asp-for="TwitterCard" class="form-select">
+                            <option value="summary_large_image">summary_large_image</option>
+                            <option value="summary">summary</option>
+                        </select>
+                    </div>
+                    <div class="col-md-4">
+                        <label asp-for="TwitterSite" class="form-label"></label>
+                        <input asp-for="TwitterSite" class="form-control" dir="ltr" placeholder="@@username">
+                    </div>
+                    <div class="col-12">
+                        <label asp-for="DefaultImage" class="form-label"></label>
+                        <input asp-for="DefaultImage" class="form-control" dir="ltr">
+                    </div>
+                    <div class="col-12">
+                        <label asp-for="ImageFile" class="form-label"></label>
+                        <input asp-for="ImageFile" type="file" class="form-control" accept="image/png,image/jpeg,image/webp">
+                        <small class="text-muted">پیشنهادی: ۱۲۰۰×۶۳۰</small>
+                    </div>
+                    <div class="col-12">
+                        <button type="submit" class="btn btn-rounded btn-success">ذخیره</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-12 col-xl-5">
+            <partial name="_SeoPreview" model="preview" />
+        </div>
+    </div>
+</form>

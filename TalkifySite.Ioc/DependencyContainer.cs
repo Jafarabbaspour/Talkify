@@ -34,6 +34,15 @@ public static class DependencyContainer
         services.AddScoped<IPlanItemService, PlanItemService>();
         services.AddScoped<IPlanService, PlanService>();
         services.AddScoped<IRoleService, RoleService>();
+        services.AddMemoryCache();
+        services.AddScoped<ISeoSettingRepository, SeoSettingRepository>();
+        services.AddScoped<ISeoPageRepository, SeoPageRepository>();
+        services.AddScoped<ISeoRedirectRepository, SeoRedirectRepository>();
+        services.AddScoped<ISeoNotFoundLogRepository, SeoNotFoundLogRepository>();
+        services.AddScoped<ISeoContentRepository, SeoContentRepository>();
+        services.AddScoped<TalkifySite.Application.Seo.SeoCache>();
+        services.AddScoped<ISeoService, SeoService>();
+        services.AddScoped<ISeoAdminService, SeoAdminService>();
         services.AddScoped<ISettingService, SettingService>();
         services.AddScoped<ICaptchaRepository, CaptchaRepository>();
 services.AddScoped<ICaptchaSettingRepository, CaptchaSettingRepository>();

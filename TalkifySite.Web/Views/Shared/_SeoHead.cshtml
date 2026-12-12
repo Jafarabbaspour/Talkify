@@ -1,0 +1,52 @@
+﻿@using TalkifySite.Domain.ViewModels.Seo
+@inject TalkifySite.Application.Services.Interfaces.ISeoService SeoService
+@{
+    // the only place that writes the title, description, canonical, robots, social tags and JSON-LD.
+    // a view adds what it knows with ViewData["Seo"]; the admin's SEO settings are applied on top
+    var data = ViewData["Seo"] as SeoPageData ?? new SeoPageData();
+    data.Title ??= ViewData["Title"] as string;
+    data.Path ??= Context.Request.Path.Value;
+    data.Description ??= ViewData["Description"] as string;
+    var head = await SeoService.BuildHeadAsync(data,
+        Context.Request.Query.ToDictionary(x => x.Key, x => x.Value.ToString()), Context.RequestAborted);
+}
+<title>@head.Title</title>
+<meta name="description" content="@head.Description">
+@if (head.Keywords is not null)
+{
+    <meta name="keywords" content="@head.Keywords">
+}
+<meta name="robots" content="@head.Robots">
+@if (head.Canonical is not null)
+{
+    <link rel="canonical" href="@head.Canonical">
+    <meta property="og:url" content="@head.Canonical">
+}
+<meta property="og:site_name" content="@head.SiteName">
+<meta property="og:locale" content="@head.Locale">
+<meta property="og:type" content="@head.OgType">
+<meta property="og:title" content="@head.OgTitle">
+<meta property="og:description" content="@head.OgDescription">
+<meta name="twitter:card" content="@head.TwitterCard">
+<meta name="twitter:title" content="@head.OgTitle">
+<meta name="twitter:description" content="@head.OgDescription">
+@if (head.TwitterSite is not null)
+{
+    <meta name="twitter:site" content="@head.TwitterSite">
+}
+@if (head.Image is not null)
+{
+    <meta property="og:image" content="@head.Image">
+    <meta property="og:image:alt" content="@head.ImageAlt">
+    <meta name="twitter:image" content="@head.Image">
+    <meta name="twitter:image:alt" content="@head.ImageAlt">
+}
+@foreach (var verification in head.Verifications)
+{
+    <meta name="@verification.Key" content="@verification.Value">
+}
+@foreach (var json in head.JsonLd)
+{
+    @* encoded by SeoRules: < > & are escaped, so the text cannot leave the script tag *@
+    <script type="application/ld+json">@Html.Raw(json)</script>
+}

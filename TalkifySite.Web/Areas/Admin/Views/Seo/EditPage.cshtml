@@ -1,0 +1,148 @@
+﻿@model TalkifySite.Domain.ViewModels.Seo.SeoPageEditViewModel
+@inject TalkifySite.Application.Services.Interfaces.ISeoAdminService SeoAdmin
+@{
+    ViewData["Title"] = Model.Id == 0 ? "سئوی نشانی جدید" : "سئوی صفحه: " + Model.Name;
+    var global = await SeoAdmin.GetSectionAsync<TalkifySite.Domain.ViewModels.Seo.SeoGlobalViewModel>();
+    var canRename = Model.IsSystem && Model.Path != "/" && Model.Path != "/register" && Model.Path != "/login"
+                    && !Model.Path.StartsWith("/property-ads/map/");
+}
+
+@section Breadcrumb
+{
+    <breadcrumb page-title="@ViewData["Title"]">
+        <breadcrumb-item last-active-item="true">@ViewData["Title"]</breadcrumb-item>
+    </breadcrumb>
+}
+
+@section Scripts
+{
+    <script src="/Admin/assets/js/seo-admin.js" asp-append-version="true"></script>
+}
+
+<partial name="_SeoTabs" />
+
+<form asp-area="Admin" asp-controller="Seo" asp-action="EditPage" method="post" enctype="multipart/form-data">
+    <input asp-for="Id" type="hidden">
+    <input asp-for="IsSystem" type="hidden">
+    <div class="row">
+        <div class="col-12 col-xl-7">
+            <div class="card">
+                <div class="card-body row g-3">
+                    <h2 class="card-title">نشانی و متا</h2>
+                    <div class="col-md-6">
+                        <label asp-for="Name" class="form-label"></label>
+                        <input asp-for="Name" class="form-control">
+                    </div>
+                    <div class="col-md-6">
+                        <label asp-for="Path" class="form-label"></label>
+                        <input asp-for="Path" class="form-control" dir="ltr" readonly="@Model.IsSystem" placeholder="/blog/my-article">
+                    </div>
+                    @if (canRename)
+                    {
+                        <div class="col-12">
+                            <label asp-for="CustomSlug" class="form-label"></label>
+                            <input asp-for="CustomSlug" class="form-control" dir="ltr" placeholder="@Model.Path">
+                            <small class="text-muted">با تغییر نشانی، نشانی قبلی خودکار با ۳۰۱ به نشانی جدید می‌رود. خالی: نشانی اصلی.</small>
+                        </div>
+                    }
+                    <div class="col-12">
+                        <label asp-for="Title" class="form-label"></label>
+                        <input asp-for="Title" class="form-control" data-seo-count="20-60">
+                    </div>
+                    <div class="col-12">
+                        <label asp-for="Description" class="form-label"></label>
+                        <textarea asp-for="Description" class="form-control" rows="3" data-seo-count="70-160"></textarea>
+                    </div>
+                    <div class="col-12">
+                        <label asp-for="Keywords" class="form-label"></label>
+                        <input asp-for="Keywords" class="form-control">
+                    </div>
+                    <div class="col-12">
+                        <label asp-for="CanonicalUrl" class="form-label"></label>
+                        <input asp-for="CanonicalUrl" class="form-control" dir="ltr" placeholder="خالی: نشانی خود صفحه">
+                    </div>
+                    <div class="col-md-6">
+                        <label asp-for="RobotsIndex" class="form-label"></label>
+                        <select asp-for="RobotsIndex" class="form-select">
+                            <option value="">پیش‌فرض</option>
+                            <option value="true">index (نمایش در نتایج)</option>
+                            <option value="false">noindex (عدم نمایش)</option>
+                        </select>
+                    </div>
+                    <div class="col-md-6">
+                        <label asp-for="RobotsFollow" class="form-label"></label>
+                        <select asp-for="RobotsFollow" class="form-select">
+                            <option value="">پیش‌فرض</option>
+                            <option value="true">follow</option>
+                            <option value="false">nofollow</option>
+                        </select>
+                    </div>
+                    <div class="col-12 form-check form-switch">
+                        <input asp-for="IncludeInSitemap" class="form-check-input">
+                        <label asp-for="IncludeInSitemap" class="form-check-label"></label>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-body row g-3">
+                    <h2 class="card-title">اشتراک‌گذاری</h2>
+                    <div class="col-12">
+                        <label asp-for="OgTitle" class="form-label"></label>
+                        <input asp-for="OgTitle" class="form-control">
+                    </div>
+                    <div class="col-12">
+                        <label asp-for="OgDescription" class="form-label"></label>
+                        <textarea asp-for="OgDescription" class="form-control" rows="2"></textarea>
+                    </div>
+                    <div class="col-md-6">
+                        <label asp-for="OgType" class="form-label"></label>
+                        <input asp-for="OgType" class="form-control" dir="ltr" placeholder="website / article">
+                    </div>
+                    <div class="col-md-6">
+                        <label asp-for="TwitterCard" class="form-label"></label>
+                        <select asp-for="TwitterCard" class="form-select">
+                            <option value="">پیش‌فرض</option>
+                            <option value="summary_large_image">summary_large_image</option>
+                            <option value="summary">summary</option>
+                        </select>
+                    </div>
+                    <div class="col-12">
+                        <label asp-for="Image" class="form-label"></label>
+                        <input asp-for="Image" class="form-control" dir="ltr">
+                    </div>
+                    <div class="col-md-6">
+                        <label asp-for="ImageFile" class="form-label"></label>
+                        <input asp-for="ImageFile" type="file" class="form-control" accept="image/png,image/jpeg,image/webp">
+                    </div>
+                    <div class="col-md-6">
+                        <label asp-for="ImageAlt" class="form-label"></label>
+                        <input asp-for="ImageAlt" class="form-control">
+                    </div>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-body">
+                    <label asp-for="StructuredData" class="form-label"></label>
+                    <textarea asp-for="StructuredData" class="form-control font-monospace" dir="ltr" rows="8"></textarea>
+                    <small class="text-muted">فقط JSON، بدون تگ script. فقط اطلاعات واقعی همین صفحه.</small>
+                    <div class="mt-3">
+                        <button type="submit" class="btn btn-rounded btn-success">ذخیره</button>
+                        <a class="btn btn-rounded btn-outline-secondary" asp-area="Admin" asp-controller="Seo" asp-action="Pages">بازگشت</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-12 col-xl-5" data-site-url="@Model.SiteUrl" data-title-template="@global.TitleTemplate" data-site-name="@global.SiteName">
+            <partial name="_SeoPreview" model="Model.Preview!" />
+            @if (!Model.IsSystem)
+            {
+                <div class="alert alert-info">
+                    برای مقاله و راهنما، فیلدِ خالی از قالب پویا و اطلاعات خود محتوا پر می‌شود. پیش‌نمایش بالا برای فیلدهای
+                    خالی مقدار پیش‌فرض سایت را نشان می‌دهد.
+                </div>
+            }
+        </div>
+    </div>
+</form>

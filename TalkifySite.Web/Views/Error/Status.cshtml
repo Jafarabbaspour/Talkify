@@ -1,0 +1,9 @@
+﻿@model int
+@{
+    ViewData["Title"] = Model == 403 ? "دسترسی مجاز نیست" : "صفحه پیدا نشد";
+}
+<div class="page-hero">
+    <h1>@ViewData["Title"]</h1>
+    <p>@(Model == 403 ? "اجازه دیدن این صفحه را ندارید." : "نشانی را بررسی کنید؛ شاید صفحه جابه‌جا شده باشد.")</p>
+    <a class="btn btn-primary" href="/">بازگشت به خانه</a>
+</div>

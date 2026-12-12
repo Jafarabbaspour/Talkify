@@ -1,0 +1,48 @@
+﻿@model TalkifySite.Domain.ViewModels.Seo.SeoTemplatesViewModel
+@{
+    ViewData["Title"] = "مدیریت سئو: قالب‌های پویا";
+    // the input names are the property names, so the form binds to the view model
+    string? Value(string name) => Model.GetType().GetProperty(name)!.GetValue(Model) as string;
+
+    var groups = new[]
+    {
+        ("مقالات", "{title} {summary} {category} {site}", "BlogTitleTemplate", "BlogDescriptionTemplate"),
+        ("راهنماها", "{title} {summary} {category} {site}", "GuideTitleTemplate", "GuideDescriptionTemplate")
+    };
+}
+
+@section Breadcrumb
+{
+    <breadcrumb page-title="@ViewData["Title"]">
+        <breadcrumb-item last-active-item="true">@ViewData["Title"]</breadcrumb-item>
+    </breadcrumb>
+}
+
+<partial name="_SeoTabs" />
+
+<div class="alert alert-info">
+    عنوان و توضیحات هر مقاله و راهنما از اطلاعات واقعی خودش ساخته می‌شود. متغیرِ خالی همراه با فاصله‌اش حذف می‌شود
+    و توضیحات بلند در ۱۶۰ نویسه کوتاه می‌شود. «قالب عنوان» کلی هم روی نتیجه اعمال می‌شود. برای تنظیم یک نشانی خاص،
+    در «سئوی صفحه‌ها» ردیفی برای مسیر آن بسازید.
+</div>
+<form asp-area="Admin" asp-controller="Seo" asp-action="Templates" method="post">
+    <div class="row">
+        @foreach (var (title, tokens, titleField, descriptionField) in groups)
+        {
+            <div class="col-12 col-xl-6">
+                <div class="card">
+                    <div class="card-body">
+                        <h2 class="card-title">@title</h2>
+                        <p class="text-muted" dir="ltr">@tokens</p>
+                        <label class="form-label" for="@titleField">قالب عنوان</label>
+                        <input class="form-control mb-3" id="@titleField" name="@titleField"
+                               value="@Value(titleField)">
+                        <label class="form-label" for="@descriptionField">قالب توضیحات</label>
+                        <textarea class="form-control" rows="2" id="@descriptionField" name="@descriptionField">@Value(descriptionField)</textarea>
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+    <button type="submit" class="btn btn-rounded btn-success mb-4">ذخیره</button>
+</form>

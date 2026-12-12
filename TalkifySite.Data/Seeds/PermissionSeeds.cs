@@ -161,6 +161,7 @@ public static class PermissionSeeds
         Create(342, PermissionName.CaptchaList, "کلیدهای کپتچا", 341),
         Create(343, PermissionName.UpdateCaptcha, "ویرایش کلید کپتچا", 341),
         Create(344, PermissionName.UpdateCaptchaSetting, "کپتچای فرم‌ها", 341),
+        Create(351, PermissionName.SeoManagement, "مدیریت سئو"),
     ];
 
     private static Permission Create(short id, string uniqueName, string displayName, short? parentId = null) =>

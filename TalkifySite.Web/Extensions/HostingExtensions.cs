@@ -188,6 +188,12 @@ internal static class HostingExtensions
 
         app.UseMiddleware<ExceptionHandlerMiddleware>();
 
+        // 404 / 403 with an empty response show our own pages (ErrorController)
+        app.UseStatusCodePagesWithReExecute("/error/{0}");
+
+        // SEO redirects, renamed pages and response headers; before routing and static files
+        app.UseMiddleware<TalkifySite.Web.Middlewares.SeoMiddleware>();
+
         app.UseStaticFiles();
 
         app.UseRouting();

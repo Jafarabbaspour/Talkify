@@ -1,0 +1,131 @@
+﻿@model TalkifySite.Domain.ViewModels.Seo.SeoTechnicalViewModel
+@{
+    ViewData["Title"] = "مدیریت سئو: سئوی فنی";
+}
+
+@section Breadcrumb
+{
+    <breadcrumb page-title="@ViewData["Title"]">
+        <breadcrumb-item last-active-item="true">@ViewData["Title"]</breadcrumb-item>
+    </breadcrumb>
+}
+
+<partial name="_SeoTabs" />
+
+<form asp-area="Admin" asp-controller="Seo" asp-action="Technical" method="post">
+    <div class="card">
+        <div class="card-body row g-3">
+            <h2 class="card-title">تأیید مالکیت سایت</h2>
+            <p class="text-muted mb-0">فقط مقدار <span dir="ltr">content</span> را وارد کنید، نه کل تگ.</p>
+            <div class="col-md-4">
+                <label asp-for="GoogleVerification" class="form-label"></label>
+                <input asp-for="GoogleVerification" class="form-control" dir="ltr">
+            </div>
+            <div class="col-md-4">
+                <label asp-for="BingVerification" class="form-label"></label>
+                <input asp-for="BingVerification" class="form-control" dir="ltr">
+            </div>
+            <div class="col-md-4">
+                <label asp-for="YandexVerification" class="form-label"></label>
+                <input asp-for="YandexVerification" class="form-control" dir="ltr">
+            </div>
+            <div class="col-12">
+                <label asp-for="OtherVerifications" class="form-label"></label>
+                <textarea asp-for="OtherVerifications" class="form-control" dir="ltr" rows="3"></textarea>
+            </div>
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="card-body">
+            <h2 class="card-title mb-3">قوانین ایندکس</h2>
+            <div class="form-check form-switch mb-2">
+                <input asp-for="NoIndexFilteredPages" class="form-check-input">
+                <label asp-for="NoIndexFilteredPages" class="form-check-label"></label>
+            </div>
+            <div class="form-check form-switch mb-2">
+                <input asp-for="NoIndexPaginatedPages" class="form-check-input">
+                <label asp-for="NoIndexPaginatedPages" class="form-check-label"></label>
+                <small class="d-block text-muted">خاموش (پیشنهادی): هر صفحه‌ی فهرست canonical خودش را دارد و ایندکس می‌شود.</small>
+            </div>
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="card-body row g-3">
+            <h2 class="card-title">داده‌ی ساختاریافته (Schema.org)</h2>
+            <div class="col-md-4 form-check form-switch">
+                <input asp-for="EnableOrganizationSchema" class="form-check-input">
+                <label asp-for="EnableOrganizationSchema" class="form-check-label"></label>
+            </div>
+            <div class="col-md-4 form-check form-switch">
+                <input asp-for="EnableBreadcrumbSchema" class="form-check-input">
+                <label asp-for="EnableBreadcrumbSchema" class="form-check-label"></label>
+            </div>
+            <div class="col-md-4 form-check form-switch">
+                <input asp-for="EnableContentSchema" class="form-check-input">
+                <label asp-for="EnableContentSchema" class="form-check-label"></label>
+            </div>
+            <div class="col-md-6">
+                <label asp-for="OrganizationName" class="form-label"></label>
+                <input asp-for="OrganizationName" class="form-control">
+            </div>
+            <div class="col-md-6">
+                <label asp-for="OrganizationLogo" class="form-label"></label>
+                <input asp-for="OrganizationLogo" class="form-control" dir="ltr">
+            </div>
+            <p class="text-muted mb-0">تلفن و ایمیل از «اطلاعات تماس» و پیوندهای sameAs از «شبکه‌های اجتماعی» خوانده می‌شوند.</p>
+
+            <hr>
+            <div class="col-12 form-check form-switch">
+                <input asp-for="EnableLocalBusinessSchema" class="form-check-input">
+                <label asp-for="EnableLocalBusinessSchema" class="form-check-label"></label>
+                <small class="d-block text-muted">فقط وقتی نمایش داده می‌شود که در «اطلاعات تماس» نشانی واقعی ثبت شده باشد.</small>
+            </div>
+            <div class="col-md-4">
+                <label asp-for="LocalBusinessType" class="form-label"></label>
+                <select asp-for="LocalBusinessType" class="form-select">
+                    <option value="RealEstateAgent">RealEstateAgent</option>
+                    <option value="LocalBusiness">LocalBusiness</option>
+                </select>
+            </div>
+            <div class="col-md-4">
+                <label asp-for="AddressLocality" class="form-label"></label>
+                <input asp-for="AddressLocality" class="form-control">
+            </div>
+            <div class="col-md-4">
+                <label asp-for="AddressRegion" class="form-label"></label>
+                <input asp-for="AddressRegion" class="form-control">
+            </div>
+            <div class="col-md-3">
+                <label asp-for="PostalCode" class="form-label"></label>
+                <input asp-for="PostalCode" class="form-control" dir="ltr">
+            </div>
+            <div class="col-md-3">
+                <label asp-for="AddressCountry" class="form-label"></label>
+                <input asp-for="AddressCountry" class="form-control" dir="ltr">
+            </div>
+            <div class="col-md-3">
+                <label asp-for="GeoLatitude" class="form-label"></label>
+                <input asp-for="GeoLatitude" class="form-control" dir="ltr">
+            </div>
+            <div class="col-md-3">
+                <label asp-for="GeoLongitude" class="form-label"></label>
+                <input asp-for="GeoLongitude" class="form-control" dir="ltr">
+            </div>
+            <div class="col-12">
+                <label asp-for="OpeningHours" class="form-label"></label>
+                <textarea asp-for="OpeningHours" class="form-control" dir="ltr" rows="2"></textarea>
+            </div>
+
+            <hr>
+            <div class="col-12">
+                <label asp-for="CustomStructuredData" class="form-label"></label>
+                <textarea asp-for="CustomStructuredData" class="form-control font-monospace" dir="ltr" rows="8"></textarea>
+                <small class="text-muted">فقط JSON، بدون تگ script. فقط اطلاعات واقعی وارد کنید.</small>
+            </div>
+        </div>
+    </div>
+
+    <button type="submit" class="btn btn-rounded btn-success mb-4">ذخیره</button>
+</form>

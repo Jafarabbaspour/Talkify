@@ -3,8 +3,7 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>@ViewData["Title"] | @((await SiteSettings.GetSiteAsync()).Name)</title>
-    <meta name="description" content="@(ViewData["Description"] ?? "تاکیفای؛ جلسه آنلاین، گفتگو و همکاری تیمی.")">
+    <partial name="_SeoHead" />
     @await Component.InvokeAsync("SiteFavIcon")
     <link rel="stylesheet" href="~/talkify/css/bootstrap.rtl.min.css" asp-append-version="true">
     <link rel="stylesheet" href="~/talkify/css/theme.css" asp-append-version="true">

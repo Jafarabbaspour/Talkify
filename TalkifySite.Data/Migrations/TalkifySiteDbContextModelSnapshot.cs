@@ -3259,6 +3259,14 @@ namespace TalkifySite.Data.Migrations
                             IsDeleted = false,
                             ParentId = (short)341,
                             UniqueName = "UpdateCaptchaSetting"
+                        },
+                        new
+                        {
+                            Id = (short)351,
+                            CreatedDate = new DateTime(1988, 11, 23, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            DisplayName = "مدیریت سئو",
+                            IsDeleted = false,
+                            UniqueName = "SeoManagement"
                         });
                 });
 
@@ -4041,6 +4049,11 @@ namespace TalkifySite.Data.Migrations
                         {
                             PermissionId = (short)344,
                             RoleId = (short)1
+                        },
+                        new
+                        {
+                            PermissionId = (short)351,
+                            RoleId = (short)1
                         });
                 });
 
@@ -4376,6 +4389,575 @@ namespace TalkifySite.Data.Migrations
                     b.HasIndex("UserId");
 
                     b.ToTable("UserRoleMappings");
+                });
+
+            modelBuilder.Entity("TalkifySite.Domain.Models.Seo.SeoNotFoundLog", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTime>("CreatedDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime?>("DeletedDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("HitCount")
+                        .HasColumnType("int");
+
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("bit");
+
+                    b.Property<DateTime>("LastHitDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("Path")
+                        .IsRequired()
+                        .HasMaxLength(450)
+                        .HasColumnType("nvarchar(450)");
+
+                    b.Property<string>("Referrer")
+                        .HasMaxLength(600)
+                        .HasColumnType("nvarchar(600)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("Path")
+                        .IsUnique();
+
+                    b.ToTable("SeoNotFoundLogs", (string)null);
+                });
+
+            modelBuilder.Entity("TalkifySite.Domain.Models.Seo.SeoPage", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("CanonicalUrl")
+                        .HasMaxLength(600)
+                        .HasColumnType("nvarchar(600)");
+
+                    b.Property<DateTime>("CreatedDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("CustomSlug")
+                        .HasMaxLength(450)
+                        .HasColumnType("nvarchar(450)");
+
+                    b.Property<DateTime?>("DeletedDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("Description")
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
+
+                    b.Property<string>("Image")
+                        .HasMaxLength(600)
+                        .HasColumnType("nvarchar(600)");
+
+                    b.Property<string>("ImageAlt")
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
+
+                    b.Property<bool>("IncludeInSitemap")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("IsSystem")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("Keywords")
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
+
+                    b.Property<string>("OgDescription")
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
+
+                    b.Property<string>("OgTitle")
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
+
+                    b.Property<string>("OgType")
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)");
+
+                    b.Property<string>("Path")
+                        .IsRequired()
+                        .HasMaxLength(450)
+                        .HasColumnType("nvarchar(450)");
+
+                    b.Property<bool?>("RobotsFollow")
+                        .HasColumnType("bit");
+
+                    b.Property<bool?>("RobotsIndex")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("StructuredData")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Title")
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
+
+                    b.Property<string>("TwitterCard")
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("CustomSlug")
+                        .IsUnique()
+                        .HasFilter("[CustomSlug] IS NOT NULL");
+
+                    b.HasIndex("Path")
+                        .IsUnique();
+
+                    b.ToTable("SeoPages", (string)null);
+
+                    b.HasData(
+                        new
+                        {
+                            Id = 1,
+                            CreatedDate = new DateTime(1988, 11, 23, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            Description = "تاکیفای؛ جلسه آنلاین، وبینار و گفتگوی تیمی به فارسی، با ضبط جلسه، اتاق انتظار و کنترل دسترسی.",
+                            IncludeInSitemap = true,
+                            IsDeleted = false,
+                            IsSystem = true,
+                            Name = "صفحه اصلی",
+                            Path = "/",
+                            Title = "تاکیفای | جلسه آنلاین و همکاری تیمی"
+                        },
+                        new
+                        {
+                            Id = 2,
+                            CreatedDate = new DateTime(1988, 11, 23, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            Description = "همه امکانات تاکیفای: جلسه تصویری، اشتراک صفحه، ضبط، اتاق انتظار، وبینار و گفتگوی تیمی.",
+                            IncludeInSitemap = true,
+                            IsDeleted = false,
+                            IsSystem = true,
+                            Name = "امکانات",
+                            Path = "/features",
+                            Title = "امکانات تاکیفای"
+                        },
+                        new
+                        {
+                            Id = 3,
+                            CreatedDate = new DateTime(1988, 11, 23, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            Description = "تاکیفای برای تیم‌ها، کلاس‌های آنلاین، مشاوره و برگزاری وبینار چه می‌کند.",
+                            IncludeInSitemap = true,
+                            IsDeleted = false,
+                            IsSystem = true,
+                            Name = "کاربردها",
+                            Path = "/use-cases",
+                            Title = "کاربردهای تاکیفای"
+                        },
+                        new
+                        {
+                            Id = 4,
+                            CreatedDate = new DateTime(1988, 11, 23, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            Description = "طرح‌های تاکیفای را از نظر ظرفیت جلسه، مدت و فضای ضبط مقایسه کنید و متناسب با تیم خود انتخاب کنید.",
+                            IncludeInSitemap = true,
+                            IsDeleted = false,
+                            IsSystem = true,
+                            Name = "تعرفه‌ها",
+                            Path = "/pricing",
+                            Title = "تعرفه‌ها و طرح‌ها"
+                        },
+                        new
+                        {
+                            Id = 5,
+                            CreatedDate = new DateTime(1988, 11, 23, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            Description = "با تاکیفای و هدف آن از ساخت ابزار ارتباط آنلاین آشنا شوید.",
+                            IncludeInSitemap = true,
+                            IsDeleted = false,
+                            IsSystem = true,
+                            Name = "درباره ما",
+                            Path = "/about",
+                            Title = "درباره ما"
+                        },
+                        new
+                        {
+                            Id = 6,
+                            CreatedDate = new DateTime(1988, 11, 23, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            Description = "برای پرسش، پیشنهاد یا گزارش مشکل با تیم تاکیفای در ارتباط باشید.",
+                            IncludeInSitemap = true,
+                            IsDeleted = false,
+                            IsSystem = true,
+                            Name = "تماس با ما",
+                            Path = "/contact",
+                            Title = "تماس با ما"
+                        },
+                        new
+                        {
+                            Id = 7,
+                            CreatedDate = new DateTime(1988, 11, 23, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            Description = "پاسخ پرسش‌های رایج درباره برگزاری جلسه، حساب کاربری، طرح‌ها و پرداخت در تاکیفای.",
+                            IncludeInSitemap = true,
+                            IsDeleted = false,
+                            IsSystem = true,
+                            Name = "پرسش‌های پرتکرار",
+                            Path = "/faq",
+                            Title = "پرسش‌های پرتکرار"
+                        },
+                        new
+                        {
+                            Id = 8,
+                            CreatedDate = new DateTime(1988, 11, 23, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            Description = "نوشته‌هایی درباره جلسه آنلاین، کار تیمی از راه دور و استفاده بهتر از تاکیفای.",
+                            IncludeInSitemap = true,
+                            IsDeleted = false,
+                            IsSystem = true,
+                            Name = "وبلاگ",
+                            Path = "/blog",
+                            Title = "وبلاگ تاکیفای"
+                        },
+                        new
+                        {
+                            Id = 9,
+                            CreatedDate = new DateTime(1988, 11, 23, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            Description = "راهنماهای کوتاه و کاربردی برای کار با تاکیفای، همراه با ویدیو.",
+                            IncludeInSitemap = true,
+                            IsDeleted = false,
+                            IsSystem = true,
+                            Name = "مرکز راهنما",
+                            Path = "/help-desk",
+                            Title = "مرکز راهنما"
+                        },
+                        new
+                        {
+                            Id = 10,
+                            CreatedDate = new DateTime(1988, 11, 23, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            Description = "شرایط استفاده از خدمات تاکیفای.",
+                            IncludeInSitemap = true,
+                            IsDeleted = false,
+                            IsSystem = true,
+                            Name = "قوانین استفاده",
+                            Path = "/rules",
+                            Title = "قوانین استفاده"
+                        },
+                        new
+                        {
+                            Id = 11,
+                            CreatedDate = new DateTime(1988, 11, 23, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            Description = "تاکیفای با اطلاعات کاربران چه می‌کند.",
+                            IncludeInSitemap = true,
+                            IsDeleted = false,
+                            IsSystem = true,
+                            Name = "حریم خصوصی",
+                            Path = "/privacy",
+                            Title = "حریم خصوصی"
+                        });
+                });
+
+            modelBuilder.Entity("TalkifySite.Domain.Models.Seo.SeoRedirect", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTime>("CreatedDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime?>("DeletedDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("FromPath")
+                        .IsRequired()
+                        .HasMaxLength(450)
+                        .HasColumnType("nvarchar(450)");
+
+                    b.Property<int>("HitCount")
+                        .HasColumnType("int");
+
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("bit");
+
+                    b.Property<DateTime?>("LastHitDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("StatusCode")
+                        .HasColumnType("int");
+
+                    b.Property<string>("ToUrl")
+                        .IsRequired()
+                        .HasMaxLength(1000)
+                        .HasColumnType("nvarchar(1000)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("FromPath")
+                        .IsUnique();
+
+                    b.ToTable("SeoRedirects", (string)null);
+                });
+
+            modelBuilder.Entity("TalkifySite.Domain.Models.Seo.SeoSetting", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("AddressCountry")
+                        .IsRequired()
+                        .HasMaxLength(600)
+                        .HasColumnType("nvarchar(600)");
+
+                    b.Property<string>("AddressLocality")
+                        .HasMaxLength(600)
+                        .HasColumnType("nvarchar(600)");
+
+                    b.Property<string>("AddressRegion")
+                        .HasMaxLength(600)
+                        .HasColumnType("nvarchar(600)");
+
+                    b.Property<string>("BingVerification")
+                        .HasMaxLength(600)
+                        .HasColumnType("nvarchar(600)");
+
+                    b.Property<string>("BlogDescriptionTemplate")
+                        .IsRequired()
+                        .HasMaxLength(600)
+                        .HasColumnType("nvarchar(600)");
+
+                    b.Property<string>("BlogTitleTemplate")
+                        .IsRequired()
+                        .HasMaxLength(600)
+                        .HasColumnType("nvarchar(600)");
+
+                    b.Property<DateTime>("CreatedDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("CustomStructuredData")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("DefaultDescription")
+                        .IsRequired()
+                        .HasMaxLength(600)
+                        .HasColumnType("nvarchar(600)");
+
+                    b.Property<string>("DefaultImage")
+                        .HasMaxLength(600)
+                        .HasColumnType("nvarchar(600)");
+
+                    b.Property<string>("DefaultKeywords")
+                        .HasMaxLength(600)
+                        .HasColumnType("nvarchar(600)");
+
+                    b.Property<bool>("DefaultRobotsFollow")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("DefaultRobotsIndex")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("DefaultTitle")
+                        .IsRequired()
+                        .HasMaxLength(600)
+                        .HasColumnType("nvarchar(600)");
+
+                    b.Property<DateTime?>("DeletedDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<bool>("EnableBreadcrumbSchema")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("EnableContentSchema")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("EnableLocalBusinessSchema")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("EnableOrganizationSchema")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("GeoLatitude")
+                        .HasMaxLength(600)
+                        .HasColumnType("nvarchar(600)");
+
+                    b.Property<string>("GeoLongitude")
+                        .HasMaxLength(600)
+                        .HasColumnType("nvarchar(600)");
+
+                    b.Property<string>("GoogleVerification")
+                        .HasMaxLength(600)
+                        .HasColumnType("nvarchar(600)");
+
+                    b.Property<string>("GuideDescriptionTemplate")
+                        .IsRequired()
+                        .HasMaxLength(600)
+                        .HasColumnType("nvarchar(600)");
+
+                    b.Property<string>("GuideTitleTemplate")
+                        .IsRequired()
+                        .HasMaxLength(600)
+                        .HasColumnType("nvarchar(600)");
+
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("Language")
+                        .IsRequired()
+                        .HasMaxLength(600)
+                        .HasColumnType("nvarchar(600)");
+
+                    b.Property<string>("LocalBusinessType")
+                        .IsRequired()
+                        .HasMaxLength(600)
+                        .HasColumnType("nvarchar(600)");
+
+                    b.Property<string>("Locale")
+                        .IsRequired()
+                        .HasMaxLength(600)
+                        .HasColumnType("nvarchar(600)");
+
+                    b.Property<bool>("NoIndexFilteredPages")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("NoIndexPaginatedPages")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("OgDescription")
+                        .HasMaxLength(600)
+                        .HasColumnType("nvarchar(600)");
+
+                    b.Property<string>("OgTitle")
+                        .HasMaxLength(600)
+                        .HasColumnType("nvarchar(600)");
+
+                    b.Property<string>("OgType")
+                        .IsRequired()
+                        .HasMaxLength(600)
+                        .HasColumnType("nvarchar(600)");
+
+                    b.Property<string>("OpeningHours")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("OrganizationLogo")
+                        .HasMaxLength(600)
+                        .HasColumnType("nvarchar(600)");
+
+                    b.Property<string>("OrganizationName")
+                        .HasMaxLength(600)
+                        .HasColumnType("nvarchar(600)");
+
+                    b.Property<string>("OtherVerifications")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("PostalCode")
+                        .HasMaxLength(600)
+                        .HasColumnType("nvarchar(600)");
+
+                    b.Property<string>("RobotsTxt")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("SiteName")
+                        .IsRequired()
+                        .HasMaxLength(600)
+                        .HasColumnType("nvarchar(600)");
+
+                    b.Property<string>("SiteUrl")
+                        .IsRequired()
+                        .HasMaxLength(600)
+                        .HasColumnType("nvarchar(600)");
+
+                    b.Property<bool>("SitemapEnabled")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("SitemapExcludedPaths")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<bool>("SitemapIncludeBlogs")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("SitemapIncludeGuides")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("SitemapIncludeImages")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("SitemapIncludePages")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("TitleTemplate")
+                        .IsRequired()
+                        .HasMaxLength(600)
+                        .HasColumnType("nvarchar(600)");
+
+                    b.Property<string>("TwitterCard")
+                        .IsRequired()
+                        .HasMaxLength(600)
+                        .HasColumnType("nvarchar(600)");
+
+                    b.Property<string>("TwitterSite")
+                        .HasMaxLength(600)
+                        .HasColumnType("nvarchar(600)");
+
+                    b.Property<string>("YandexVerification")
+                        .HasMaxLength(600)
+                        .HasColumnType("nvarchar(600)");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("SeoSettings", (string)null);
+
+                    b.HasData(
+                        new
+                        {
+                            Id = 1,
+                            AddressCountry = "IR",
+                            BlogDescriptionTemplate = "{summary}",
+                            BlogTitleTemplate = "{title}",
+                            CreatedDate = new DateTime(1988, 11, 23, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            DefaultDescription = "تاکیفای؛ جلسه آنلاین، وبینار و گفتگوی تیمی به فارسی، با ضبط جلسه، اتاق انتظار و کنترل دسترسی.",
+                            DefaultRobotsFollow = true,
+                            DefaultRobotsIndex = true,
+                            DefaultTitle = "تاکیفای | جلسه آنلاین و همکاری تیمی",
+                            EnableBreadcrumbSchema = true,
+                            EnableContentSchema = true,
+                            EnableLocalBusinessSchema = false,
+                            EnableOrganizationSchema = true,
+                            GuideDescriptionTemplate = "{summary}",
+                            GuideTitleTemplate = "{title}",
+                            IsDeleted = false,
+                            Language = "fa",
+                            LocalBusinessType = "ProfessionalService",
+                            Locale = "fa_IR",
+                            NoIndexFilteredPages = true,
+                            NoIndexPaginatedPages = false,
+                            OgType = "website",
+                            OrganizationName = "Talkify",
+                            RobotsTxt = "User-agent: *\nAllow: /\nDisallow: /admin\nDisallow: /Admin\nDisallow: /userpanel\nDisallow: /Userpanel\nDisallow: /payment/\nDisallow: /start-pay/\nDisallow: /support-chat/\nDisallow: /captcha/\nDisallow: /m/\nDisallow: /r/",
+                            SiteName = "تاکیفای",
+                            SiteUrl = "https://localhost",
+                            SitemapEnabled = true,
+                            SitemapIncludeBlogs = true,
+                            SitemapIncludeGuides = true,
+                            SitemapIncludeImages = true,
+                            SitemapIncludePages = true,
+                            TitleTemplate = "{title} | {site}",
+                            TwitterCard = "summary_large_image"
+                        });
                 });
 
             modelBuilder.Entity("TalkifySite.Domain.Models.Setting.Setting", b =>

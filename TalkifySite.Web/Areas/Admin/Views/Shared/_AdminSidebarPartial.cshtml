@@ -51,7 +51,7 @@
                             <i class="fa-regular fa-diagram-project fs-7"></i>
                         </a>
                     </li>
-                    <li class="mini-nav-item" id="mini-5" data-area-name="Companies" invoke-permission="@PermissionName.SmsProviderList|@PermissionName.UpdateCaptchaSetting|@PermissionName.CaptchaList|@PermissionName.PaymentGatewayList|@PermissionName.OrderList|@PermissionName.FinancialReports|@PermissionName.ElectronicSymbolList|@PermissionName.UpdateSiteSettings">
+                    <li class="mini-nav-item" id="mini-5" data-area-name="Companies" invoke-permission="@PermissionName.SmsProviderList|@PermissionName.SeoManagement|@PermissionName.UpdateCaptchaSetting|@PermissionName.CaptchaList|@PermissionName.PaymentGatewayList|@PermissionName.OrderList|@PermissionName.FinancialReports|@PermissionName.ElectronicSymbolList|@PermissionName.UpdateSiteSettings">
                         <a href="javascript:void(0)"
                            data-bs-toggle="tooltip"
                            data-bs-custom-class="custom-tooltip"
@@ -494,6 +494,13 @@
                                asp-action="List">
                                 <i class="fa-regular fa-shield-alt" style="width: 22px; height: 22px;"></i>
                                 <span class="hide-menu"> نمادهای الکترونیکی</span>
+                            </a>
+                        </li>
+                        <li class="sidebar-item">
+                            <a invoke-permission="@PermissionName.SeoManagement" class="sidebar-link" aria-expanded="false"
+                               asp-area="Admin" asp-controller="Seo" asp-action="Pages">
+                                <i class="fa-regular fa-magnifying-glass-chart" style="width: 22px; height: 22px;"></i>
+                                <span class="hide-menu">مدیریت سئو</span>
                             </a>
                         </li>
                         <li class="sidebar-item">

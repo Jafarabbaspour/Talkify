@@ -44,12 +44,12 @@ public sealed class SettingsTests(AppFixture app)
     {
         var client = new TestClient(app);
         await SetAsync(null, true, "Meetly", "abc.ico");
-        var html = await client.Http.GetStringAsync("/about");
+        var html = await client.Http.GetStringAsync("/login");
         Assert.Contains("| Meetly</title>", html);
         Assert.Contains("abc.ico", html);
 
         await SetAsync(null, true);
-        Assert.Contains("favicon.svg", await client.Http.GetStringAsync("/about"));
+        Assert.Contains("favicon.svg", await client.Http.GetStringAsync("/login"));
     }
 
     [Fact]

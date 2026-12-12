@@ -1,0 +1,93 @@
+﻿@model TalkifySite.Domain.ViewModels.Seo.SeoPageListViewModel
+@{
+    ViewData["Title"] = "مدیریت سئو: سئوی صفحه‌ها";
+    var filters = new[]
+    {
+        ("all", "همه"), ("indexed", "قابل ایندکس"), ("noindex", "noindex"), ("issues", "پیکربندی ناقص"),
+        ("custom", "نشانی‌های افزوده‌شده")
+    };
+}
+
+@section Breadcrumb
+{
+    <breadcrumb page-title="@ViewData["Title"]">
+        <breadcrumb-item last-active-item="true">@ViewData["Title"]</breadcrumb-item>
+    </breadcrumb>
+}
+
+<partial name="_SeoTabs" />
+
+<div class="card">
+    <div class="card-body">
+        <form asp-area="Admin" asp-controller="Seo" asp-action="Pages" method="get" class="row g-2 mb-3">
+            <div class="col-md-6">
+                <label class="visually-hidden" for="search">جست‌وجو</label>
+                <input id="search" name="search" value="@Model.Search" class="form-control" placeholder="نام یا مسیر صفحه">
+            </div>
+            <div class="col-md-3">
+                <label class="visually-hidden" for="filter">فیلتر</label>
+                <select id="filter" name="filter" class="form-select">
+                    @foreach (var (value, text) in filters)
+                    {
+                        <option value="@value" selected="@(Model.Filter == value)">@text</option>
+                    }
+                </select>
+            </div>
+            <div class="col-md-3 d-flex gap-2">
+                <button type="submit" class="btn btn-outline-primary flex-fill">جست‌وجو</button>
+                <a class="btn btn-success flex-fill" asp-area="Admin" asp-controller="Seo" asp-action="EditPage" asp-route-id="0">افزودن نشانی</a>
+            </div>
+        </form>
+
+        @if (Model.Items.Count > 0)
+        {
+            <div class="table-responsive border rounded-1">
+                <table class="table mb-0 align-middle">
+                    <thead>
+                    <tr><th>صفحه</th><th>مسیر</th><th>ایندکس</th><th>نقشه‌ی سایت</th><th>وضعیت</th><th>عملیات</th></tr>
+                    </thead>
+                    <tbody>
+                    @foreach (var item in Model.Items)
+                    {
+                        <tr>
+                            <td>@item.Name</td>
+                            <td dir="ltr" class="text-end">@(item.CustomSlug ?? item.Path)</td>
+                            <td><span class="badge @(item.Indexable ? "bg-success" : "bg-secondary")">@(item.Indexable ? "index" : "noindex")</span></td>
+                            <td>@(item.InSitemap ? "بله" : "خیر")</td>
+                            <td>
+                                @if (item.Issues.Count == 0)
+                                {
+                                    <span class="text-success">کامل</span>
+                                }
+                                else
+                                {
+                                    <span class="text-warning">@string.Join("، ", item.Issues)</span>
+                                }
+                            </td>
+                            <td class="text-nowrap">
+                                <a class="btn btn-sm btn-outline-warning" asp-area="Admin" asp-controller="Seo" asp-action="EditPage" asp-route-id="@item.Id">ویرایش</a>
+                                <a class="btn btn-sm btn-outline-secondary" href="@(item.CustomSlug ?? item.Path)" target="_blank" rel="noopener">مشاهده</a>
+                                @if (!item.IsSystem)
+                                {
+                                    <form class="d-inline" asp-area="Admin" asp-controller="Seo" asp-action="DeletePage" asp-route-id="@item.Id" method="post"
+                                          onsubmit="return confirm('تنظیمات سئوی این نشانی حذف شود؟')">
+                                        <button type="submit" class="btn btn-sm btn-outline-danger">حذف</button>
+                                    </form>
+                                }
+                            </td>
+                        </tr>
+                    }
+                    </tbody>
+                </table>
+            </div>
+        }
+        else
+        {
+            <partial name="_NotFoundPartial" />
+        }
+        <p class="text-muted mt-3 mb-0">
+            مقالات و راهنماها خودکار از «قالب‌های پویا» سئو می‌گیرند و صفحه‌های جدیدی که به سایت اضافه شوند، تنظیمات
+            کلی را. برای تغییر دستی هر کدام، «افزودن نشانی» را بزنید و مسیر آن را وارد کنید.
+        </p>
+    </div>
+</div>
