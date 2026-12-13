@@ -8,14 +8,18 @@ using TalkifySite.Domain.ViewModels.Order;
 namespace TalkifySite.Web.Areas.Userpanel.Controllers;
 
 [AutoValidateAntiforgeryToken]
-public class SubscriptionController(ISubscriptionService subscription, IOrderService orders, IPaymentGatewayService gateways) : UserpanelBaseController
+public class SubscriptionController(ISubscriptionService subscription, IOrderService orders, IPaymentGatewayService gateways, IPlanService planService) : UserpanelBaseController
 {
     private int UserId => int.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!);
     private string? Ip => HttpContext.Connection.RemoteIpAddress?.ToString();
 
     public async Task<IActionResult> Index() => View(await subscription.GetOverviewAsync(UserId));
 
-    public async Task<IActionResult> Plans() => View(await subscription.GetPlansAsync(UserId));
+    public async Task<IActionResult> Plans()
+    {
+        ViewData["CurrentItemIds"] = await subscription.GetCurrentItemIdsAsync(UserId);
+        return View((await planService.ClientSidePlans(UserId)).Where(p => !p.IsFree).ToList());
+    }
 
     [HttpGet]
     public async Task<IActionResult> Checkout(int id, string? code)
@@ -30,10 +34,10 @@ public class SubscriptionController(ISubscriptionService subscription, IOrderSer
         return View(quote.Value);
     }
 
-    /// <summary>method: "wallet" pays from the balance now; a gateway id sends the buyer to the bank.</summary>
+    /// <summary>method: "wallet" pays from the balance now; "gate" sends the buyer to the bank; "split" uses the balance and the bank for the rest.</summary>
     [HttpPost]
     [EnableRateLimiting(SecurityExtensions.Payment)]
-    public async Task<IActionResult> Pay(int id, string? code, string method)
+    public async Task<IActionResult> Pay(int id, string? code, string method, short gatewayId)
     {
         if (method == "wallet")
         {
@@ -43,17 +47,17 @@ public class SubscriptionController(ISubscriptionService subscription, IOrderSer
                 ShowToasterErrorMessage(paid.Message);
                 return RedirectToAction(nameof(Checkout), new { id, code });
             }
-            ShowToasterSuccessMessage("طرح شما فعال شد.");
-            return RedirectToAction(nameof(Index));
+            TempData["WalletPurchase"] = true;
+            return Redirect("/payment/wallet-success");
         }
 
-        if (!short.TryParse(method, out var gatewayId))
+        if (method is not ("gate" or "split"))
         {
             ShowToasterErrorMessage("روش پرداخت را انتخاب کنید.");
             return RedirectToAction(nameof(Checkout), new { id, code });
         }
 
-        var request = await orders.CreateGatewayPaymentAsync(UserId, id, code, gatewayId, Ip);
+        var request = await orders.CreateGatewayPaymentAsync(UserId, id, code, gatewayId, Ip, useWallet: method == "split");
         if (request.IsFailure)
         {
             ShowToasterErrorMessage(request.Message);

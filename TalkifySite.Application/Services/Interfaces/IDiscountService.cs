@@ -34,4 +34,6 @@ public interface IDiscountService
 
     /// <summary>Takes one use of a discount; false when none is left.</summary>
     Task<bool> TryConsumeUsageAsync(int discountId);
+    /// <summary>What the code-less discounts take off each item, for price cards. Keyed by plan item id.</summary>
+    Task<Dictionary<int, decimal>> AutomaticAmountsAsync(IReadOnlyCollection<(int PlanId, int ItemId, long Price)> items, int userId);
 }

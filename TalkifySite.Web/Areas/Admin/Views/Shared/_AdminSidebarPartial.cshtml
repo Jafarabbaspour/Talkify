@@ -31,7 +31,7 @@
                             <i class="fa-regular fa-users fs-7"></i>
                         </a>
                     </li>
-                    <li class="mini-nav-item" id="mini-3" data-area-name="Companies" invoke-permission="@PermissionName.SupportChat|@PermissionName.NotificationList|@PermissionName.TicketManagement|@PermissionName.TicketList|@PermissionName.CreateTicket|@PermissionName.TicketPriorityList|@PermissionName.ContactUsManagement|@PermissionName.ContactUsList|@PermissionName.UpdateContactUsInformation">
+                    <li class="mini-nav-item" id="mini-3" data-area-name="Companies" invoke-permission="@PermissionName.SupportChat|@PermissionName.NotificationList|@PermissionName.TicketManagement|@PermissionName.TicketList|@PermissionName.CreateTicket|@PermissionName.TicketPriorityList|@PermissionName.ContactUsManagement|@PermissionName.ContactUsList|@PermissionName.UpdateContactUsInformation|@PermissionName.ApiRequestManagement|@PermissionName.ApiRequestList">
                         <a href="javascript:void(0)"
                            data-bs-toggle="tooltip"
                            data-bs-custom-class="custom-tooltip"
@@ -369,6 +369,13 @@
                                     </a>
                                 </li>
                             </ul>
+                        </li>
+                        <li class="sidebar-item" invoke-permission="@PermissionName.ApiRequestManagement">
+                            <a invoke-permission="@PermissionName.ApiRequestList" class="sidebar-link"
+                               asp-area="Admin" asp-controller="ApiRequest" asp-action="List">
+                                <i class="fa-regular fa-plug" style="width: 22px; height: 22px;"></i> <span
+                                    class="hide-menu"> درخواست‌های وب‌سرویس</span>
+                            </a>
                         </li>
                         <li class="sidebar-item" invoke-permission="@PermissionName.ContactUsManagement">
                             <a class="sidebar-link has-arrow" href="javascript:void(0)" aria-expanded="false">

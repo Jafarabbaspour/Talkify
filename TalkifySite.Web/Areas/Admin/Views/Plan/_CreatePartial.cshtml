@@ -22,6 +22,12 @@
                     <span asp-validation-for="Title"></span>
                 </div>
             </div>
+            <div class="form-group col-12 mb-4">
+                <label asp-for="Product"></label>
+                <select class="form-control form-select bit-more-padding-on-select-input" asp-for="Product"
+                        asp-items="@Html.GetEnumSelectList<PlanProduct>()"></select>
+                <span class="bar"></span>
+            </div>
             <div class="form-group col-12 col-md-6 mb-4">
                 <label asp-for="Type"></label>
                 <select class="form-control form-select bit-more-padding-on-select-input" asp-for="Type"

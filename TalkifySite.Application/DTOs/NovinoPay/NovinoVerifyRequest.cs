@@ -8,7 +8,7 @@ public record NovinoVerifyRequest
     public string MerchantId { get; set; }
     
     [JsonProperty("amount")]
-    public int Amount { get; set; }
+    public long Amount { get; set; }
 
     [JsonProperty("authority")]
     public string Authority { get; set; }

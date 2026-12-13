@@ -219,7 +219,7 @@ public class PaymentGatewayService(IPaymentGatewayRepository paymentGatewayRepos
         .OrderByDescending(g => g.IsDefault).ThenBy(g => g.Id)
         .Select(g => new PaymentGatewayInfoViewModel
         {
-            Id = g.Id, Title = g.Title, GatewayType = g.GatewayType, GatewayStatus = g.IsDefault ? GatewayStatus.Default : GatewayStatus.Other
+            Id = g.Id, Title = g.Title, Image = g.Image, GatewayType = g.GatewayType, GatewayStatus = g.IsDefault ? GatewayStatus.Default : GatewayStatus.Other
         }).ToList();
 
     public async Task<PaymentGatewayInfoViewModel> GetDefaultGateway()

@@ -199,7 +199,7 @@ public class DiscountService(
         var valid = await discountRepository.GetValidAsync(now);
 
         // code-less discounts apply on their own; the best one wins
-        foreach (var d in valid.Where(d => string.IsNullOrWhiteSpace(d.Code) && AppliesTo(d, item, userId)))
+        foreach (var d in valid.Where(d => string.IsNullOrWhiteSpace(d.Code) && AppliesTo(d, item.PlanId, item.Id, userId)))
         {
             var amount = ComputeAmount(d, price);
             if (amount > result.DiscountAmount)
@@ -209,7 +209,7 @@ public class DiscountService(
         if (!string.IsNullOrWhiteSpace(discountCode))
         {
             var code = valid.FirstOrDefault(d => string.Equals(d.Code, discountCode.Trim(), StringComparison.OrdinalIgnoreCase));
-            if (code is null || !AppliesTo(code, item, userId))
+            if (code is null || !AppliesTo(code, item.PlanId, item.Id, userId))
                 return Result.Failure<DiscountCalculationViewModel>("کد تخفیف معتبر نیست یا برای این طرح و حساب قابل استفاده نیست.");
 
             var amount = ComputeAmount(code, price);
@@ -220,11 +220,21 @@ public class DiscountService(
         return result;
     }
 
+    public async Task<Dictionary<int, decimal>> AutomaticAmountsAsync(IReadOnlyCollection<(int PlanId, int ItemId, long Price)> items, int userId)
+    {
+        var automatic = (await discountRepository.GetValidAsync(DateTime.Now)).Where(d => string.IsNullOrWhiteSpace(d.Code)).ToList();
+        return items.ToDictionary(i => i.ItemId, i => automatic
+            .Where(d => AppliesTo(d, i.PlanId, i.ItemId, userId))
+            .Select(d => ComputeAmount(d, i.Price))
+            .DefaultIfEmpty(0)
+            .Max());
+    }
+
     // empty mapping list = the discount is open to everyone / every plan
-    private static bool AppliesTo(Discount d, TalkifySite.Domain.Models.Plan.PlanItem item, int userId) =>
+    private static bool AppliesTo(Discount d, int planId, int planItemId, int userId) =>
         (d.DiscountUserMappings.Count == 0 || d.DiscountUserMappings.Any(m => m.UserId == userId)) &&
-        (d.DiscountPlanMappings.Count == 0 || d.DiscountPlanMappings.Any(m => m.PlanId == item.PlanId)) &&
-        (d.DiscountPlanItemMappings.Count == 0 || d.DiscountPlanItemMappings.Any(m => m.PlanItemId == item.Id));
+        (d.DiscountPlanMappings.Count == 0 || d.DiscountPlanMappings.Any(m => m.PlanId == planId)) &&
+        (d.DiscountPlanItemMappings.Count == 0 || d.DiscountPlanItemMappings.Any(m => m.PlanItemId == planItemId));
 
     // a fixed amount beats a percentage when both are set, and a discount never exceeds the price
     private static decimal ComputeAmount(Discount d, decimal price)
@@ -303,7 +313,7 @@ public class DiscountService(
     {
         if (model.DiscountId < 1) return Result.Failure(ErrorMessages.SomethingWentWrong);
 
-        await discountUserMappingsRepository.ExecuteDeleteRange(s => s.DiscountId == model.DiscountId);
+        await discountPlanMappingsRepository.ExecuteDeleteRange(s => s.DiscountId == model.DiscountId);
 
         var planIds = model.PlanIds?.ConvertStringToShortList();
 
@@ -326,7 +336,7 @@ public class DiscountService(
     {
         if (model.DiscountId < 1) return Result.Failure(ErrorMessages.SomethingWentWrong);
 
-        await discountUserMappingsRepository.ExecuteDeleteRange(s => s.DiscountId == model.DiscountId);
+        await discountPlanItemMappingsRepository.ExecuteDeleteRange(s => s.DiscountId == model.DiscountId);
 
         var planItemIds = model.PlanItemIds?.ConvertStringToShortList();
 
@@ -338,7 +348,7 @@ public class DiscountService(
                 PlanItemId = s
             }).ToList();
             await discountPlanItemMappingsRepository.InsertRangeAsync(mappings);
-            await discountUserMappingsRepository.SaveChangesAsync();
+            await discountPlanItemMappingsRepository.SaveChangesAsync();
         }
 
         return Result.Success(SuccessMessages.SuccessfullyDone);

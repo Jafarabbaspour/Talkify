@@ -29,11 +29,11 @@ public class AdminFilterPlanItemViewModel:BasePaging<PlanItemViewModel>
     public byte? CountOfGiftUsersTo { get; set; }
     
     [Display(Name="قیمت از"), FilterInput]
-    public int? PriceFrom { get; set; }
+    public long? PriceFrom { get; set; }
     
     [Display(Name="قیمت تا"), FilterInput]
     
-    public int? PriceTo { get; set; }
+    public long? PriceTo { get; set; }
     public int? PlanId { get; set; }
     
     [Display(Name="طول مدت پلن"), FilterInput]

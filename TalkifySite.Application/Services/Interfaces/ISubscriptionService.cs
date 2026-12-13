@@ -5,5 +5,6 @@ namespace TalkifySite.Application.Services.Interfaces;
 public interface ISubscriptionService
 {
     Task<SubscriptionOverviewViewModel> GetOverviewAsync(int userId);
-    Task<List<PlanOfferViewModel>> GetPlansAsync(int userId);
+    /// <summary>Plan items the user subscribes to right now (webinar passes are not subscriptions).</summary>
+    Task<HashSet<int>> GetCurrentItemIdsAsync(int userId);
 }

@@ -49,6 +49,7 @@ namespace TalkifySite.Data.Context
         public DbSet<BlogLike> BlogLikes { get; set; }
         public DbSet<BlogTag> BlogTags { get; set; }
         public DbSet<ContactForm> ContactForms { get; set; }
+        public DbSet<TalkifySite.Domain.Models.Api.ApiRequest> ApiRequests { get; set; }
         public DbSet<ContactInfo> ContactInfo { get; set; }
         public DbSet<Customer> Customers { get; set; }
         public DbSet<CustomerReview> CustomerReviews { get; set; }

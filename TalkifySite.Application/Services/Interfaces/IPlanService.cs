@@ -12,5 +12,5 @@ public interface IPlanService
     Task<Result> UpdateAsync(UpdatePlanViewModel model);
     Task<Result> DeleteOrRecoverAsync(short id);
     Task<Result<List<PlanViewModel>>> GetBySlugAsync(string slug);
-    Task<IEnumerable<ClientSidePlanViewModel>> ClientSidePlans();
+    Task<IEnumerable<ClientSidePlanViewModel>> ClientSidePlans(int userId = 0);
 }

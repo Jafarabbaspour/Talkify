@@ -90,6 +90,11 @@ public static class PermissionName
     
     #region ContactUs 
 
+    public const string ApiRequestManagement = "ApiRequestManagement";
+    public const string ApiRequestList = "ApiRequestList";
+    public const string SendApiRequestSms = "SendApiRequestSms";
+    public const string UpdateApiRequest = "UpdateApiRequest";
+
     public const string ContactUsManagement = "ContactUsManagement";
     public const string ContactUsList = "ContactUsList";    
     public const string UpdateContactUsInformation = "UpdateContactUsInformation";  

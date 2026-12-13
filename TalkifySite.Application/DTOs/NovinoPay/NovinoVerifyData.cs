@@ -17,7 +17,7 @@ public record NovinoVerifyData
     public string CardPan { get; init; }
 
     [JsonProperty("amount")]
-    public int Amount { get; init; }
+    public long Amount { get; init; }
 
     [JsonProperty("invoice_id")]
     public string? InvoiceId { get; init; }

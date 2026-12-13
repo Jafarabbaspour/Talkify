@@ -22,7 +22,8 @@ public static class CaptchaSeeds
         Setting(3, CaptchaSection.Ticket),
         Setting(4, CaptchaSection.ContactUs),
         Setting(5, CaptchaSection.Webinar),
-        Setting(6, CaptchaSection.JobApplication)
+        Setting(6, CaptchaSection.JobApplication),
+        Setting(7, CaptchaSection.ApiRequest)
     ];
 
     private static Captcha Provider(short id, CaptchaType type, string title) => new()

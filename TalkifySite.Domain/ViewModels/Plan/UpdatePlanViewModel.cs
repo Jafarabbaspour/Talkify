@@ -10,6 +10,9 @@ public class UpdatePlanViewModel
     [Display(Name="عنوان  ")]
     [Required(ErrorMessage = ErrorMessages.RequiredError)]
     public string Title { get; set; }
+    [Display(Name="سرویس (کارت قیمت)")]
+    public PlanProduct Product { get; set; }
+
     [Display(Name="نوع پلن")]
     public PlanType Type { get; set; }
     
@@ -23,7 +26,7 @@ public class UpdatePlanViewModel
     [Display(Name="پلن پیشنهادی")]
     public bool IsRecommended { get; set; }
 
-    [Display(Name="ویژگی‌های کارت (هر خط یک مورد)")]
+    [Display(Name="امکانات (هر خط یک ردیف جدول مقایسه؛ متن یکسان در طرح‌ها یک ردیف می‌شود)")]
     [MaxLength(2000, ErrorMessage = ErrorMessages.MaxLengthError)]
     public string? Highlights { get; set; }
 

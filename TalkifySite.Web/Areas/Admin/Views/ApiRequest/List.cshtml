@@ -1,0 +1,131 @@
+@using Microsoft.AspNetCore.Mvc.TagHelpers
+@using TalkifySite.Application.Extensions
+@using TalkifySite.Data.Statics
+@using TalkifySite.Domain.Enums.Api
+@using TalkifySite.Web.Helpers.TagHelpers
+@model TalkifySite.Domain.ViewModels.Api.AdminFilterApiRequestViewModel
+@{
+    ViewData["Title"] = "درخواست‌های وب‌سرویس";
+}
+
+@section Breadcrumb
+{
+    <breadcrumb page-title="@ViewData["Title"]">
+        <breadcrumb-item last-active-item="true">@ViewData["Title"]</breadcrumb-item>
+    </breadcrumb>
+}
+
+<div class="row">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-body">
+                <h2 class="card-title mb-4">فیلتــر</h2>
+                <form asp-area="Admin" asp-controller="ApiRequest" asp-action="List" method="get" id="filter-search" no-validation>
+                    <input asp-for="Page" type="hidden"/>
+                    <input asp-for="IsAjax" value="@Model.IsAjax" type="hidden"/>
+                    <div class="row filter-form g-3 align-items-end">
+                        <div class="col-md-3">
+                            <label asp-for="Mobile" class="form-label"></label>
+                            <input asp-for="Mobile" class="form-control" dir="ltr">
+                        </div>
+                        <div class="col-md-3">
+                            <label asp-for="Plan" class="form-label"></label>
+                            <select asp-for="Plan" class="form-select" asp-items="@Html.GetEnumSelectList<ApiPlanType>()">
+                                <option value="">همه</option>
+                            </select>
+                        </div>
+                        <div class="col-md-3">
+                            <label asp-for="Status" class="form-label"></label>
+                            <select asp-for="Status" class="form-select" asp-items="@Html.GetEnumSelectList<ApiRequestStatus>()">
+                                <option value="">همه</option>
+                            </select>
+                        </div>
+                        <div class="col-md-3 d-flex gap-2">
+                            <button class="btn btn-rounded btn-outline-primary flex-fill" type="submit">جستجو</button>
+                            @if (Model.HasFilters())
+                            {
+                                <a class="btn btn-rounded btn-danger flex-fill" asp-area="Admin" asp-controller="ApiRequest" asp-action="List">حذف فیلتر</a>
+                            }
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+    <div class="col-12">
+        <div class="card">
+            <div class="card-body">
+                <h2 class="card-title mb-3">@ViewData["Title"]</h2>
+                @if (Model.Entities is not null && Model.Entities.Any())
+                {
+                    <div class="table-responsive mb-4 border rounded-1">
+                        <table class="table mb-0 align-middle">
+                            <thead class="text-dark fs-4">
+                            <tr>
+                                <th>طرح</th>
+                                <th>موبایل</th>
+                                <th>پیام کاربر</th>
+                                <th>وضعیت</th>
+                                <th>تاریخ</th>
+                                <th>عملیات</th>
+                            </tr>
+                            </thead>
+                            <tbody>
+                            @foreach (var item in Model.Entities)
+                            {
+                                <tr>
+                                    <td class="text-nowrap"><span class="badge bg-primary-subtle text-primary">@item.Plan.GetEnumName()</span></td>
+                                    <td class="text-nowrap">
+                                        <bdi dir="ltr">@item.Mobile</bdi>
+                                        @if (item.UserId is null)
+                                        {
+                                            <div class="small text-muted">مهمان</div>
+                                        }
+                                    </td>
+                                    <td style="min-width: 16rem; max-width: 28rem; white-space: pre-line; overflow-wrap: anywhere">
+                                        @if (item.UserDescription.Length > 160)
+                                        {
+                                            <details><summary>@item.UserDescription[..160]…</summary>@item.UserDescription</details>
+                                        }
+                                        else
+                                        {
+                                            @item.UserDescription
+                                        }
+                                    </td>
+                                    <td class="text-nowrap">
+                                        <span class="badge @(item.Status switch { ApiRequestStatus.Pending => "bg-warning-subtle text-warning", ApiRequestStatus.ContractSigned => "bg-success-subtle text-success", _ => "bg-info-subtle text-info" })">@item.Status.GetEnumName()</span>
+                                        @if (item.Status == ApiRequestStatus.ContractSigned)
+                                        {
+                                            <div class="small mt-1">@item.ContractAmount?.ToString("N0") تومان</div>
+                                        }
+                                    </td>
+                                    <td class="text-nowrap">@item.CreatedDate.ToShamsiDateTime()</td>
+                                    <td class="text-nowrap">
+                                        <a invoke-permission="@PermissionName.SendApiRequestSms"
+                                           asp-area="Admin" asp-controller="ApiRequest" asp-action="Sms" asp-route-id="@item.Id"
+                                           asp-ajax="true" asp-ajax-modal-type="Medium" asp-ajax-modal-title="ارسال پیامک" asp-ajax-validation="true"
+                                           class="btn btn-sm btn-outline-primary" title="@(item.SmsText is null ? "ارسال پیامک" : "آخرین پیامک: " + item.SmsText)" aria-label="ارسال پیامک">
+                                            <i class="fa-regular fa-comment-sms fs-5"></i>
+                                        </a>
+                                        <a invoke-permission="@PermissionName.UpdateApiRequest"
+                                           asp-area="Admin" asp-controller="ApiRequest" asp-action="Note" asp-route-id="@item.Id"
+                                           asp-ajax="true" asp-ajax-modal-type="Medium" asp-ajax-modal-title="نتیجه ارتباط" asp-ajax-validation="true"
+                                           class="btn btn-sm @(item.Note is null ? "btn-outline-secondary" : "btn-secondary")" title="@(item.Note ?? "ثبت نتیجه ارتباط")" aria-label="ثبت نتیجه ارتباط">
+                                            <i class="fa-regular fa-note-sticky fs-5"></i>
+                                        </a>
+                                    </td>
+                                </tr>
+                            }
+                            </tbody>
+                        </table>
+                    </div>
+                    <partial name="~/Areas/Admin/Views/Shared/_PagingPartial.cshtml" model="@Model.GetCurrentPaging()"/>
+                }
+                else
+                {
+                    <partial name="_NotFoundPartial"/>
+                }
+            </div>
+        </div>
+    </div>
+</div>

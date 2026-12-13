@@ -15,8 +15,10 @@ public class MeetingOptions
 {
     public const string Section = "Meetings";
     /// <summary>Limits of a user with no active paid plan.</summary>
-    public int FreeCapacity { get; set; } = 10;
+    public int FreeCapacity { get; set; } = 5;
     public int FreeMaxMinutes { get; set; } = 40;
+    /// <summary>Cameras on at once without a paid plan. Keep it at or below the smallest paid plan.</summary>
+    public int FreeMaxCameras { get; set; } = 1;
     /// <summary>Recording storage (MB) of a user with no paid plan. 0 = recording is a paid feature.</summary>
     public int FreeStorageMb { get; set; } = 0;
 }

@@ -167,6 +167,10 @@ public static class PermissionSeeds
         Create(361, PermissionName.UserActivityManagement, "مدیریت فعالیت کاربران"),
         Create(362, PermissionName.UserActivityList, "لیست فعالیت کاربران", 361),
         Create(363, PermissionName.UserActivityDetail, "جزئیات فعالیت کاربر", 361),
+        Create(371, PermissionName.ApiRequestManagement, "مدیریت درخواست‌های وب‌سرویس"),
+        Create(372, PermissionName.ApiRequestList, "لیست درخواست‌های وب‌سرویس", 371),
+        Create(373, PermissionName.SendApiRequestSms, "ارسال پیامک به متقاضی", 371),
+        Create(374, PermissionName.UpdateApiRequest, "ثبت نتیجه و قرارداد", 371),
     ];
 
     private static Permission Create(short id, string uniqueName, string displayName, short? parentId = null) =>

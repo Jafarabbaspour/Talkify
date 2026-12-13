@@ -98,6 +98,9 @@
                             <thead class="text-dark fs-4">
                                 <tr>
                                     <th>
+                                        <h6 class="fs-4 fw-semibold mb-0">پلن · دوره · تصویر</h6>
+                                    </th>
+                                    <th>
                                         <h6 class="fs-4 fw-semibold mb-0">تعداد کاربر </h6>
                                     </th>
                                     <th>
@@ -107,7 +110,7 @@
                                         <h6 class="fs-4 fw-semibold mb-0">فضای اختصاص یافته</h6>
                                     </th>
                                     <th>
-                                        <h6 class="fs-4 fw-semibold mb-0">قیمت (ریال) </h6>
+                                        <h6 class="fs-4 fw-semibold mb-0">قیمت (تومان) </h6>
                                     </th>
                                     <th>
                                         <h6 class="fs-4 fw-semibold mb-0">عملیات</h6>
@@ -118,6 +121,9 @@
                                 @foreach (var item in Model.Entities ?? [])
                                 {
                                     <tr>
+                                        <td>
+                                            <p class="mb-0 fw-normal fs-4">@item.PlanTitle · @item.PlanLength.GetEnumName()@(item.MaxCameras > 0 ? $" · {item.MaxCameras} تصویر" : "")</p>
+                                        </td>
                                         <td>
                                             <p class="mb-0 fw-normal fs-4">@item.CountOfUsers</p>
                                         </td>

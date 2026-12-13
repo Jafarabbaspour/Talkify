@@ -23,7 +23,7 @@
         <div id="chat" class="chat-log" role="log" aria-live="polite" data-with="@Model.OtherUserId" data-last="@(Model.Messages.Count == 0 ? 0 : Model.Messages.Max(m => m.Id))" style="max-height:50vh;overflow:auto">
             @foreach (var m in Model.Messages) { <div class="msg @(m.Mine ? "mine" : "")" data-id="@m.Id"><p class="mb-0">@m.Text</p><small class="text-secondary"><bdi>@m.At.ToShamsiDateTime()</bdi></small></div> }
         </div>
-        <form id="chat-form" class="d-flex gap-2 mt-3" autocomplete="off">@Html.AntiForgeryToken()
+        <form id="chat-form" no-validation class="d-flex gap-2 mt-3" autocomplete="off">@Html.AntiForgeryToken()
             <label class="visually-hidden" for="chat-text">پیام</label>
             <input class="form-control" id="chat-text" maxlength="1000" placeholder="پیام خود را بنویسید" required>
             <button class="btn btn-primary" type="submit">ارسال</button>

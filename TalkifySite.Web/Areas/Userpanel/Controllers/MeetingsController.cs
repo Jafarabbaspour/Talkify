@@ -16,8 +16,13 @@ public class MeetingsController(IMeetingService meetings) : UserpanelBaseControl
     [HttpGet]
     public async Task<IActionResult> New()
     {
-        ViewBag.Limits = await meetings.GetLimitsAsync(UserId);
-        return View(new CreateMeetingViewModel { Date = DateTime.Today, Time = TimeSpan.FromHours(DateTime.Now.Hour + 1) });
+        var limits = await meetings.GetLimitsAsync(UserId);
+        ViewBag.Limits = limits;
+        var model = new CreateMeetingViewModel { Date = DateTime.Today, Time = TimeSpan.FromHours(DateTime.Now.Hour + 1) };
+        model.MaxParticipants = Math.Min(model.MaxParticipants, limits.Capacity);
+        // the form refuses a value above its own max, so never start it above the plan
+        if (limits.MaxMinutes > 0) model.DurationMinutes = Math.Min(model.DurationMinutes, limits.MaxMinutes);
+        return View(model);
     }
 
     [HttpPost]

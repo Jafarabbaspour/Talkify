@@ -148,8 +148,11 @@
                                     <h6 class="fs-4 fw-semibold mb-0">فضای اختصاص یافته</h6>
                                 </th>
                                 <th>
-                                    <h6 class="fs-4 fw-semibold mb-0">قیمت (ریال) </h6>
+                                    <h6 class="fs-4 fw-semibold mb-0">قیمت (تومان) </h6>
                                 </th> 
+                                <th>
+                                    <h6 class="fs-4 fw-semibold mb-0">تصویر همزمان</h6>
+                                </th>
                                 <th>
                                     <h6 class="fs-4 fw-semibold mb-0"> طول دوره پلن </h6>
                                 </th>
@@ -174,6 +177,9 @@
                                     <td>
                                         <p class="mb-0 fw-normal fs-4">@item.Price.ToPrice()</p>
                                     </td> 
+                                    <td>
+                                        <p class="mb-0 fw-normal fs-4">@(item.MaxCameras > 0 ? item.MaxCameras.ToString() : "نامحدود")</p>
+                                    </td>
                                     <td>
                                         <p class="mb-0 fw-normal fs-4">@item.PlanLength.GetEnumName()</p>
                                     </td>

@@ -15,8 +15,9 @@ public class RoomsController(IRoomService rooms, IMeetingService meetings) : Use
     [HttpGet]
     public async Task<IActionResult> Edit(int id = 0)
     {
-        ViewBag.Limits = await meetings.GetLimitsAsync(UserId);
-        if (id == 0) return View(new RoomFormViewModel());
+        var limits = await meetings.GetLimitsAsync(UserId);
+        ViewBag.Limits = limits;
+        if (id == 0) return View(new RoomFormViewModel { Capacity = Math.Min(new RoomFormViewModel().Capacity, limits.Capacity) });
         var model = await rooms.GetAsync(UserId, id);
         return model is null ? NotFound() : View(model);
     }

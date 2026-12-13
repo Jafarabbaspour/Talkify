@@ -36,23 +36,35 @@ public class WebinarService(
 
     public async Task<Result<string>> CreateAsync(int userId, WebinarFormViewModel model)
     {
-        var limits = await meetingService.GetLimitsAsync(userId);
         var startAt = model.Date!.Value.Date + model.Time!.Value;
         if (startAt < DateTime.Now.AddMinutes(-5)) return Result.Failure<string>("زمان وبینار گذشته است.");
 
-        var capacity = Math.Min(model.Capacity, limits.Capacity);
-        var code = await meetingService.CreateSessionAsync(new Meeting
+        // one at a time per host: two tabs must not spend the same pass twice
+        return await webinars.RunExclusiveAsync($"plan-user-{userId}", async () =>
         {
-            HostUserId = userId, Type = MeetingType.Webinar, Title = model.Title.Trim(), Description = model.Description?.Trim(),
-            StartAt = startAt, DurationMinutes = model.DurationMinutes, MaxParticipants = capacity + 1,
-            WaitingRoom = false, AutoRecord = model.AutoRecord,
-            // These flags describe attendees: they watch and may type questions, never publish.
-            AllowMic = false, AllowCamera = false, AllowShare = false, AllowChat = model.AllowChat
-        });
-        var meeting = await meetings.FirstOrDefaultAsync(x => x.Code == code);
-        await webinars.InsertAsync(new Webinar { OwnerUserId = userId, MeetingId = meeting!.Id, Speaker = model.Speaker.Trim(), Topics = model.Topics?.Trim(), Capacity = capacity });
-        await webinars.SaveChangesAsync();
-        return Result.Success<string>(code);
+            int capacityLimit;
+            if (model.PassId is { } passId)
+            {
+                var pass = (await meetingService.GetUnusedPassesAsync(userId)).FirstOrDefault(x => x.UserPlanId == passId);
+                if (pass is null) return Result.Failure<string>("این بلیت وبینار پیدا نشد یا قبلاً استفاده شده است.");
+                capacityLimit = pass.Capacity;
+            }
+            else capacityLimit = (await meetingService.GetLimitsAsync(userId)).Capacity;
+
+            var capacity = Math.Min(model.Capacity, capacityLimit);
+            var code = await meetingService.CreateSessionAsync(new Meeting
+            {
+                HostUserId = userId, Type = MeetingType.Webinar, Title = model.Title.Trim(), Description = model.Description?.Trim(),
+                StartAt = startAt, DurationMinutes = model.DurationMinutes, MaxParticipants = capacity + 1,
+                WaitingRoom = false, AutoRecord = model.AutoRecord, UserPlanId = model.PassId,
+                // These flags describe attendees: they watch and may type questions, never publish.
+                AllowMic = false, AllowCamera = false, AllowShare = false, AllowChat = model.AllowChat
+            });
+            var meeting = await meetings.FirstOrDefaultAsync(x => x.Code == code);
+            await webinars.InsertAsync(new Webinar { OwnerUserId = userId, MeetingId = meeting!.Id, Speaker = model.Speaker.Trim(), Topics = model.Topics?.Trim(), Capacity = capacity });
+            await webinars.SaveChangesAsync();
+            return Result.Success<string>(code);
+        }, r => r.IsSuccess);
     }
 
     public async Task<Result> CancelAsync(int userId, int id)

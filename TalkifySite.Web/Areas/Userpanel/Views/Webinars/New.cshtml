@@ -2,19 +2,33 @@
 @model WebinarFormViewModel
 @{
     var limits = (MeetingLimits)ViewBag.Limits;
+    var passes = (List<WebinarPass>)ViewBag.Passes;
+    var maxCapacity = passes.Select(x => x.Capacity).Append(limits.Capacity).Max();
     ViewData["Title"] = "وبینار تازه";
 }
 <div class="page-head"><div><h1>وبینار تازه</h1><p>شرکت‌کنندگان ثبت‌نام می‌کنند و فقط تماشا و گفتگو می‌کنند؛ تصویر و صدا فقط از میزبان پخش می‌شود.</p></div></div>
 <form class="tk-card" method="post" asp-action="New" novalidate>
     <div asp-validation-summary="ModelOnly" class="text-danger"></div>
     <div class="row g-3">
+        @if (passes.Count > 0)
+        {
+            <div class="col-12"><label class="form-label" for="PassId">برگزاری با</label>
+                <select class="form-select" id="PassId" name="PassId">
+                    @foreach (var pass in passes)
+                    {
+                        <option value="@pass.UserPlanId" selected="@(Model.PassId == pass.UserPlanId)">بلیت «@pass.Title» · تا @pass.Capacity نفر · ۲۴ ساعت</option>
+                    }
+                    <option value="" selected="@(Model.PassId == null)">طرح اشتراک «@limits.PlanName» · تا @limits.Capacity نفر</option>
+                </select>
+                <div class="form-text">هر بلیت برای یک وبینار است.</div></div>
+        }
         <div class="col-12"><label class="form-label" asp-for="Title">عنوان وبینار</label><input class="form-control" asp-for="Title" maxlength="200" required><span class="text-danger" asp-validation-for="Title"></span></div>
         <div class="col-12"><label class="form-label" asp-for="Description">توضیحات</label><textarea class="form-control" asp-for="Description" rows="3" maxlength="2000"></textarea></div>
         <div class="col-md-4"><label class="form-label" asp-for="Date">تاریخ</label><input class="form-control" asp-for="Date" type="date" required><span class="text-danger" asp-validation-for="Date"></span></div>
         <div class="col-md-4"><label class="form-label" asp-for="Time">ساعت</label><input class="form-control" asp-for="Time" type="time" required><span class="text-danger" asp-validation-for="Time"></span></div>
         <div class="col-md-4"><label class="form-label" asp-for="DurationMinutes">مدت (دقیقه)</label><input class="persian-number form-control" asp-for="DurationMinutes" type="text" inputmode="numeric" min="15" max="@(limits.MaxMinutes > 0 ? limits.MaxMinutes : 480)" dir="ltr">
             @if (limits.MaxMinutes > 0) { <div class="form-text">سقف طرح «@limits.PlanName»: @limits.MaxMinutes دقیقه.</div> }</div>
-        <div class="col-md-6"><label class="form-label" asp-for="Capacity">ظرفیت ثبت‌نام</label><input class="persian-number form-control" asp-for="Capacity" type="text" inputmode="numeric" min="10" max="@limits.Capacity" dir="ltr"><div class="form-text">سقف طرح «@limits.PlanName»: @limits.Capacity نفر.</div><span class="text-danger" asp-validation-for="Capacity"></span></div>
+        <div class="col-md-6"><label class="form-label" asp-for="Capacity">ظرفیت ثبت‌نام</label><input class="persian-number form-control" asp-for="Capacity" type="text" inputmode="numeric" min="2" max="@maxCapacity" dir="ltr"><div class="form-text">سقف طرح «@limits.PlanName»: @limits.Capacity نفر.</div><span class="text-danger" asp-validation-for="Capacity"></span></div>
         <div class="col-md-6"><label class="form-label" asp-for="Speaker">سخنران</label><input class="form-control" asp-for="Speaker" maxlength="100" required><span class="text-danger" asp-validation-for="Speaker"></span></div>
         <div class="col-12"><label class="form-label" asp-for="Topics">موضوع‌ها</label><input class="form-control" asp-for="Topics" maxlength="500"></div>
         <div class="col-12 d-flex flex-wrap gap-4">

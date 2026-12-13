@@ -21,3 +21,34 @@
 @keyframes rec-pulse { 50% { opacity: .55; } }
 @media (prefers-reduced-motion: reduce) { .rec { animation: none; } }
 .rows .btn-sm { white-space: nowrap; }
+
+/* webinar: the teacher fills the stage; a shared screen takes over and the camera becomes a corner circle */
+.room.webinar .tile.teacher { grid-column: 1 / -1; grid-row: span 3; }
+.room.webinar .screen-share:not([hidden]) { position: relative; flex: 1; min-height: 0; }
+.room.webinar .screen-share:not([hidden]) + .tiles { flex: 0 0 auto; grid-auto-rows: 7rem; }
+.room.webinar .tiles:empty { display: none; }
+.screen-share .tile.teacher { position: absolute; inset-block-end: 1rem; inset-inline-end: 1rem; width: clamp(6rem, 16vw, 11rem); aspect-ratio: 1; border-radius: 50%; border-color: var(--tk-stage-bright); box-shadow: 0 6px 20px rgb(0 0 0 / .4); }
+.screen-share .tile.teacher:not(.has-video), .screen-share .tile.teacher figcaption { display: none; }
+.screen-share .tile video { object-fit: cover; border-radius: 0; }
+.room.webinar #people li { flex-wrap: wrap; }
+.room.webinar #people li .grow { flex-basis: 60%; }
+
+/* whiteboard: covers the shared screen while open */
+.stage.boarding #screen { display: none; }
+.screen-share.board:not([hidden]) { display: flex; flex-direction: column; gap: .5rem; position: relative; flex: 1; min-height: 0; }
+.board:not([hidden]) ~ .tiles { flex: 0 0 auto; grid-template-columns: repeat(4, minmax(0, 1fr)); grid-auto-rows: 7rem; }
+.board-bar { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: .25rem; }
+.board-btn { display: grid; place-items: center; min-width: 2.75rem; height: 2.75rem; padding: 0 .5rem; border: 1px solid transparent; border-radius: .6rem; background: var(--tk-stage-card); color: inherit; cursor: pointer; }
+.board-btn[hidden], .board-sep[hidden] { display: none; }
+.board-btn[aria-pressed="true"] { border-color: var(--tk-primary); box-shadow: inset 0 0 0 1px var(--tk-primary); }
+.board-btn:focus-visible { outline: 3px solid var(--tk-primary); outline-offset: 2px; }
+.board-btn.wide { font-size: .85rem; }
+.board-btn.swatch::after { content: ""; width: 1.35rem; height: 1.35rem; border-radius: 50%; background: var(--swatch); border: 2px solid #fff; }
+.board-btn.size::after { content: ""; width: var(--dot); height: var(--dot); border-radius: 50%; background: currentColor; }
+.board-sep { width: 1px; height: 1.75rem; margin-inline: .25rem; background: rgb(128 128 128 / .45); }
+.board-surface { align-self: stretch; width: 100%; flex: 1; min-height: 12rem; display: grid; place-items: center; container-type: size; }
+.board-paper { position: relative; width: 100%; width: min(100cqw, 100cqh * 16 / 9); aspect-ratio: 16 / 9; background: #fff; border-radius: 12px; direction: ltr; }
+.board-paper canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+.board-paper.drawing { cursor: crosshair; touch-action: none; }
+.board-text { position: absolute; z-index: 1; width: min(18rem, 60%); border: 1px dashed var(--tk-primary); background: #fff; font-size: 1rem; }
+.screen-share.board .tile.teacher { width: clamp(4rem, 10vw, 8rem); }

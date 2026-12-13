@@ -219,7 +219,7 @@
   // the client-side rules read ascii digits: "۰۹۱۲..." must not be reported as a wrong number while typing
   const validator = window.jQuery?.validator;
   if (validator) {
-    ['regex', 'number', 'digits', 'range', 'min', 'max'].forEach((name) => {
+    ['regex', 'number', 'digits', 'range', 'min', 'max', 'step'].forEach((name) => {
       const rule = validator.methods[name];
       if (!rule) return;
       validator.methods[name] = function (value, element, params) {

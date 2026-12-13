@@ -2,6 +2,7 @@ using Microsoft.EntityFrameworkCore;
 using TalkifySite.Data.Context;
 using TalkifySite.Domain.Contracts;
 using TalkifySite.Domain.Enums.Meeting;
+using TalkifySite.Domain.Enums.Plan;
 using TalkifySite.Domain.Enums.Ticket;
 using TalkifySite.Domain.Enums.Wallet;
 using TalkifySite.Domain.ViewModels.AdminDashboard;
@@ -32,7 +33,8 @@ public class AdminDashboardRepository(TalkifySiteDbContext context) : IAdminDash
         var bytes = await recordings.SumAsync(x => (long?)x.SizeBytes, ct) ?? 0;
 
         var paid = await context.UserPlans.AsNoTracking()
-            .Where(x => !x.IsDeleted && x.StartDate <= now && (x.EndDate == null || x.EndDate > now) && x.PlanItem.Price > 0)
+            .Where(x => !x.IsDeleted && x.StartDate <= now && (x.EndDate == null || x.EndDate > now) && x.PlanItem.Price > 0
+                        && x.PlanItem.Plan.Product != PlanProduct.Webinar)
             .Select(x => x.UserId).Distinct().CountAsync(ct);
 
         var openTickets = await context.Tickets.AsNoTracking().CountAsync(x => !x.IsDeleted && x.TicketStatus == TicketStatus.InProgress, ct);
@@ -56,7 +58,8 @@ public class AdminDashboardRepository(TalkifySiteDbContext context) : IAdminDash
 
     public async Task<List<PlanRow>> GetActiveSubscriptionsAsync(DateTime now, CancellationToken ct = default) =>
         (await context.UserPlans.AsNoTracking()
-            .Where(x => !x.IsDeleted && x.StartDate <= now && (x.EndDate == null || x.EndDate > now))
+            .Where(x => !x.IsDeleted && x.StartDate <= now && (x.EndDate == null || x.EndDate > now)
+                        && x.PlanItem.Plan.Product != PlanProduct.Webinar)
             .GroupBy(x => x.PlanItem.Plan.Title).Select(g => new { Title = g.Key, Count = g.Count() })
             .OrderByDescending(x => x.Count).ToListAsync(ct))
         .Select(x => new PlanRow(x.Title, x.Count, 0)).ToList();

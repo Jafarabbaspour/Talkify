@@ -74,7 +74,7 @@ public sealed class RateLimitTests(AppFixture app)
         // the global limit covers these: a signed-in host running a meeting, and marking a chat as read
         string[] exempt =
         [
-            "Meeting.Leave", "Meeting.Admit", "Meeting.Remove", "Meeting.Lock", "Meeting.Mute",
+            "Meeting.Leave", "Meeting.Admit", "Meeting.Remove", "Meeting.Lock", "Meeting.Mute", "Meeting.Chat", "Meeting.Speak",
             "Meeting.RecordingStart", "Meeting.RecordingChunk", "Meeting.RecordingFinish", "Meeting.End",
             "SupportChat.Read"
         ];

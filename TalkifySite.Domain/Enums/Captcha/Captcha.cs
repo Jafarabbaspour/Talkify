@@ -43,5 +43,8 @@ public enum CaptchaSection
     Webinar,
 
     [Display(Name = "درخواست همکاری")]
-    JobApplication
+    JobApplication,
+
+    [Display(Name = "درخواست وب‌سرویس (API)")]
+    ApiRequest
 }

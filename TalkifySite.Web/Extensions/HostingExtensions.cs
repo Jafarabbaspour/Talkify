@@ -27,10 +27,14 @@ internal static class HostingExtensions
             .AddMvcOptions(options =>
             {
                 options.Filters.Add<SanitizeActionFilter>();
+                Helpers.PersianValidationMessages.Apply(options);
             });
 
         builder.Configuration.GetSection("SiteTools").Get<SiteTools>();
         builder.Configuration.GetSection("FilePaths").Get<FilePaths>();
+        // bank keys are secrets: put the real values in user-secrets or environment variables
+        builder.Configuration.GetSection("Pasargad").Get<PasargadStatics>();
+        builder.Configuration.GetSection("Melli").Get<MelliStatics>();
 
         builder.Services.AddSingleton<TusChunkConfigurations>(TusChunkConfigurationStatic.TusChunkConfigurations);
         builder.Services.AddSingleton<ITusStore>(sp =>

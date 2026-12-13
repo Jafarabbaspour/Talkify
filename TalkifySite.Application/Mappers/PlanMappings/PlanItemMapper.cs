@@ -17,7 +17,9 @@ public static class PlanItemMapper
             CountOfUsers = model.CountOfUsers,
             CountOfGiftUsers = model.CountOfGiftUsers,
             IsDeleted = model.IsDeleted,
-            PlanLength = model.PlanLength
+            PlanLength = model.PlanLength,
+            MaxCameras = model.MaxCameras,
+            PlanTitle = model.Plan?.Title
         };
 
     public static PlanItem MapToPlanItem(this CreatePlanItemViewModel model) =>
@@ -31,6 +33,7 @@ public static class PlanItemMapper
             CountOfGiftUsers = model.CountOfGiftUsers,
             StorageMb = model.StorageMb,
             MaxMeetingMinutes = model.MaxMeetingMinutes,
+            MaxCameras = model.MaxCameras,
             PlanLength = model.PlanLength
             
         };
@@ -47,6 +50,7 @@ public static class PlanItemMapper
             CountOfGiftUsers = model.CountOfGiftUsers,
             StorageMb = model.StorageMb,
             MaxMeetingMinutes = model.MaxMeetingMinutes,
+            MaxCameras = model.MaxCameras,
             PlanLength = model.PlanLength
             
         };
@@ -61,6 +65,7 @@ public static class PlanItemMapper
         model.StorageMb = viewModel.StorageMb;
         model.MaxMeetingMinutes = viewModel.MaxMeetingMinutes;
         model.PlanLength = viewModel.PlanLength;
+        model.MaxCameras = viewModel.MaxCameras;
     }
 
     #endregion

@@ -18,6 +18,8 @@
 <a class="visually-hidden-focusable btn btn-primary" href="#main">رفتن به محتوای اصلی</a>
 @RenderBody()
 <script src="~/talkify/js/bootstrap.bundle.min.js" asp-append-version="true"></script>
+<script src="~/site/js/jquery-3.5.0.min.js"></script>
+<partial name="~/Views/Shared/_ValidationScriptsPartial.cshtml"/>
 @* the live call screen turns this off: chat and names there are shown exactly as typed *@
 @if (ViewData["PersianNumbers"] as bool? != false)
 {

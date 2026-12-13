@@ -9,7 +9,7 @@ using TalkifySite.Domain.ViewModels.License;
 
 namespace TalkifySite.Application.Services.Implementations;
 
-public class PlanService(IPlanRepository planRepository) : IPlanService
+public class PlanService(IPlanRepository planRepository, IDiscountService discounts) : IPlanService
 {
     public async Task<Result<AdminFilterPlansViewModel>> FilterAsync(AdminFilterPlansViewModel filter)
     {
@@ -111,7 +111,7 @@ public class PlanService(IPlanRepository planRepository) : IPlanService
         throw new NotImplementedException();
     }
 
-    public async Task<IEnumerable<ClientSidePlanViewModel>> ClientSidePlans()
+    public async Task<IEnumerable<ClientSidePlanViewModel>> ClientSidePlans(int userId = 0)
     {
         string[] includes =
         [
@@ -121,6 +121,13 @@ public class PlanService(IPlanRepository planRepository) : IPlanService
         ];
         
         var plan = await planRepository.GetAllAsync(p=>!p.IsDeleted ,includes:includes );
-        return plan.Select(p=> p.MapToClientPlanViewModel()) ;
+        var models = plan.OrderBy(p => p.Product).ThenBy(p => p.Id).Select(p => p.MapToClientPlanViewModel()).ToList();
+
+        var off = await discounts.AutomaticAmountsAsync(
+            models.SelectMany(p => p.PlanItems.Select(i => (p.Id, i.Id, i.Price))).ToList(), userId);
+        foreach (var item in models.SelectMany(p => p.PlanItems))
+            item.DiscountAmount = off[item.Id];
+
+        return models;
     }
 }

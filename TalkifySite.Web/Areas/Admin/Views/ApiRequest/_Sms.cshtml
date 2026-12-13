@@ -1,0 +1,21 @@
+@using Microsoft.AspNetCore.Mvc.TagHelpers
+@using TalkifySite.Web.Helpers.TagHelpers
+@model TalkifySite.Domain.ViewModels.Api.AdminApiSmsViewModel
+
+<div class="modal-form">
+    <div class="p-3 mb-3 bg-light rounded">
+        <p class="mb-1 text-muted">گیرنده: <bdi dir="ltr" class="fw-semibold">@Model.Mobile</bdi></p>
+        <p class="mb-0" style="white-space: pre-line">@Model.UserDescription</p>
+    </div>
+    <form asp-area="Admin" asp-controller="ApiRequest" asp-action="Sms"
+          asp-ajax="true" asp-ajax-method="Post" asp-ajax-success="onAjaxSuccess(data, status, xhr);"
+          asp-ajax-close-modal-onSuccess="Current" asp-ajax-substitution="filter-search">
+        <input asp-for="Id" type="hidden">
+        <div class="mb-3">
+            <label asp-for="SmsText" class="form-label"></label>
+            <textarea asp-for="SmsText" class="form-control" rows="4" maxlength="500"></textarea>
+            <span asp-validation-for="SmsText"></span>
+        </div>
+        <button class="btn btn-rounded btn-success px-5" type="submit"><i class="fa-regular fa-paper-plane me-1"></i> ارسال پیامک</button>
+    </form>
+</div>

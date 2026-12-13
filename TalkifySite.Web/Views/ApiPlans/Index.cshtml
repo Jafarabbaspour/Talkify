@@ -1,0 +1,58 @@
+@using TalkifySite.Application.Extensions
+@using TalkifySite.Domain.Enums.Api
+@model TalkifySite.Domain.ViewModels.Api.ClientApiRequestViewModel
+@{
+    ViewData["Title"] = "وب‌سرویس وبینار (API)";
+    var hints = new Dictionary<ApiPlanType, string>
+    {
+        [ApiPlanType.OneMonth] = "برای آزمودن و دوره‌های کوتاه",
+        [ApiPlanType.OneYear] = "برای آموزشگاه‌ها و کسب‌وکارهای فعال",
+        [ApiPlanType.Lifetime] = "یک بار تهیه کنید، همیشه استفاده کنید"
+    };
+}
+<div class="page-hero">
+    <h1>وبینار تاکیفای در سایت خودتان</h1>
+    <p>دانشجو و مشتری شما در سایت خودتان می‌ماند. نوع اشتراک را انتخاب کنید و شماره خود را بگذارید تا با شما تماس بگیریم.</p>
+</div>
+<form asp-area="" asp-controller="ApiPlans" asp-action="Index" method="post">
+    <fieldset class="api-plans">
+        <legend class="visually-hidden">نوع اشتراک</legend>
+        @foreach (var plan in Enum.GetValues<ApiPlanType>())
+        {
+            <label class="api-plan">
+                <input class="visually-hidden" type="radio" name="@nameof(Model.Plan)" value="@plan" checked="@(Model.Plan == plan)">
+                <strong>@plan.GetEnumName()</strong>
+                <span>@hints[plan]</span>
+            </label>
+        }
+    </fieldset>
+    <div class="row g-4">
+        <div class="col-lg-7">
+            <div class="tk-card">
+                <div class="mb-3">
+                    <label class="form-label" asp-for="Mobile">شماره موبایل</label>
+                    <input class="persian-number form-control" asp-for="Mobile" type="tel" dir="ltr" autocomplete="tel" inputmode="numeric">
+                    <span class="text-danger small" asp-validation-for="Mobile"></span>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label" asp-for="UserDescription">توضیحات شما</label>
+                    <textarea class="form-control" asp-for="UserDescription" rows="5" placeholder="نشانی سایت، تعداد تقریبی شرکت‌کننده‌ها و نیازتان"></textarea>
+                    <span class="text-danger small" asp-validation-for="UserDescription"></span>
+                </div>
+                @await Component.InvokeAsync("Captcha", new { section = TalkifySite.Domain.Enums.Captcha.CaptchaSection.ApiRequest })
+                <button class="btn btn-primary btn-lg" type="submit">ثبت درخواست</button>
+            </div>
+        </div>
+        <div class="col-lg-5">
+            <div class="tk-card h-100">
+                <h2 class="h5">چه چیزی به سایت شما اضافه می‌شود؟</h2>
+                <ul class="api-features">
+                    <li>صفحه اصلی در اختیار استاد است: دوربین، یا اشتراک صفحه همراه با دوربین در گوشه</li>
+                    <li>شرکت‌کننده‌ها تماشا و گفتگو می‌کنند</li>
+                    <li>با بالا بردن دست، اجازه میکروفون و دوربین می‌گیرند</li>
+                    <li>گفتگو را برای یک نفر یا همه می‌بندید</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</form>

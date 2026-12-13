@@ -25,9 +25,10 @@ public sealed class MoneyAndSignInTests(AppFixture app)
     }
 
     [Theory]
-    [InlineData(1)]
-    [InlineData(8)]
-    public async Task A_bank_callback_arriving_again_adds_the_money_and_the_order_once(int atOnce)
+    [InlineData(1, 0)]
+    [InlineData(8, 0)]
+    [InlineData(8, 30_000)] // part from the wallet, the rest from the bank
+    public async Task A_bank_callback_arriving_again_adds_the_money_and_the_order_once(int atOnce, int inWallet)
     {
         var user = await app.CreateUserAsync();
         var (gatewayId, itemId) = await app.DbAsync(async db =>
@@ -51,15 +52,17 @@ public sealed class MoneyAndSignInTests(AppFixture app)
             };
             db.Add(gateway);
             db.Add(plan);
+            if (inWallet > 0) db.Add(new Wallet { UserId = user.Id, Balance = inWallet });
             await db.SaveChangesAsync();
             return (gateway.Id, plan.PlanItems.Single().Id);
         });
 
         var registered = await InScopeAsync(s => s.GetRequiredService<IOrderService>()
-            .CreateGatewayPaymentAsync(user.Id, itemId, null, gatewayId, null));
+            .CreateGatewayPaymentAsync(user.Id, itemId, null, gatewayId, null, useWallet: inWallet > 0));
         Assert.True(registered.IsSuccess, registered.Message);
         var id = registered.Value.PaymentRequestId;
         var price = await app.DbAsync(db => db.PaymentRequests.Where(x => x.Id == id).Select(x => x.Price).SingleAsync());
+        Assert.Equal(100_000 - inWallet, price);
 
         Task<bool> Callback() => InScopeAsync(async s => (await s
             .GetRequiredKeyedService<IFinalizePaymentStrategy>(nameof(PaymentRequestType.Order).ToLowerInvariant())
@@ -106,6 +109,52 @@ public sealed class MoneyAndSignInTests(AppFixture app)
         var results = await ConfirmAtOnceAsync(user.Id, code, 5);
 
         Assert.Equal(1, results.Count(x => x));
+    }
+
+    [Fact]
+    public async Task The_invoice_form_pays_partly_from_the_wallet()
+    {
+        var user = await app.CreateUserAsync();
+        var client = new TestClient(app);
+        await client.LoginAsync(user.Mobile);
+        var (gatewayId, itemId) = await app.DbAsync(async db =>
+        {
+            var gateway = new PaymentGateway
+            {
+                Title = "test", Image = "a.webp", MerchantId = "test", TerminalId = "1", AdditionalData = "",
+                GatewayType = Domain.Enums.PaymentGateway.PaymentGatewayType.Zibal, IsActive = true, CreatedDate = DateTime.Now
+            };
+            var plan = new Plan
+            {
+                Title = "Form " + Guid.NewGuid(), CreatedDate = DateTime.Now,
+                PlanItems = [new PlanItem { Price = 100_000, CountOfUsers = 10, AllocatedSpace = "1", AdditionalInfo = "", PlanLength = PlanLength.OneMonth, CreatedDate = DateTime.Now }]
+            };
+            db.Add(gateway);
+            db.Add(plan);
+            db.Add(new Wallet { UserId = user.Id, Balance = 30_000 });
+            await db.SaveChangesAsync();
+            return (gateway.Id, plan.PlanItems.Single().Id);
+        });
+        Task<HttpResponseMessage> Pay() => client.PostAsync("/Userpanel/Subscription/Pay",
+            ("id", itemId.ToString()), ("method", "split"), ("gatewayId", gatewayId.ToString()));
+
+        var invoice = WebUtility.HtmlDecode(await client.Http.GetStringAsync($"/Userpanel/Subscription/Checkout/{itemId}"));
+        Assert.Contains("مبلغ 30,000 تومان از کیف پول و مبلغ 70,000 تومان از طریق درگاه پرداخت نمایید", invoice);
+
+        var paid = await Pay();
+        Assert.StartsWith("/start-pay/", paid.Headers.Location?.ToString());
+        var request = await app.DbAsync(db => db.PaymentRequests.SingleAsync(x => x.UserId == user.Id));
+        Assert.Equal((70_000, 30_000, 100_000), (request.Price, request.WalletPaymentAmount, request.OrderTotalAmount));
+
+        // once the order exists, opening the bank's return address again must still say it succeeded
+        var finished = await InScopeAsync(s => s
+            .GetRequiredKeyedService<IFinalizePaymentStrategy>(nameof(PaymentRequestType.Order).ToLowerInvariant())
+            .FinalizePaymentAsync(new VerifyPaymentViewModel
+                { RefId = "ref", Price = 70_000, PaymentRequestId = request.Id, RequestType = PaymentRequestType.Order }));
+        Assert.True(finished.IsSuccess, finished.Message);
+        var again = await client.Http.GetStringAsync($"/payment/Zibal/callback/{request.Id}?success=1");
+        Assert.Contains("پرداخت موفق بود", again);
+        Assert.DoesNotContain("/Userpanel", again);
     }
 
     [Fact]

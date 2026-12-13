@@ -55,6 +55,10 @@
   const tiles = new Map();
   const isHost = root.dataset.host === 'true';
   const isViewer = root.dataset.viewer === 'true';
+  // webinar: the stage belongs to the teacher; attendees appear only while they are allowed to speak
+  const isWebinar = root.dataset.webinar === 'true';
+  const isTeacher = p => p.identity.startsWith('h');
+  const onStage = p => !isWebinar || isTeacher(p) || !!p.permissions?.canPublish;
 
   // ---- tiles
   const nameOf = p => (p.isLocal ? `${p.name || 'شما'} (شما)` : p.name || 'مهمان');
@@ -71,7 +75,16 @@
     tiles.set(p.identity, t);
     return t;
   };
+  const placeTeacher = () => {
+    const el = isWebinar && [...tiles].find(([id]) => id.startsWith('h'))?.[1].el;
+    if (!el) return;
+    el.classList.add('teacher');
+    // while the board or a screen is shown the teacher's camera becomes the small circle in its corner
+    const home = !byId('board').hidden ? byId('board') : byId('screen').hidden ? byId('tiles') : byId('screen');
+    if (el.parentElement !== home) home.append(el);
+  };
   const refreshTile = p => {
+    if (!onStage(p)) return dropTile(p);
     const t = tileFor(p);
     t.name.textContent = nameOf(p);
     const cam = p.getTrackPublication(Track.Source.Camera);
@@ -83,6 +96,7 @@
     t.mute.hidden = t.muteText.hidden = !silent;
     t.hand.hidden = p.attributes?.hand !== '1';
     byId('tiles').dataset.count = tiles.size;
+    placeTeacher();
   };
   const dropTile = p => { tiles.get(p.identity)?.el.remove(); tiles.delete(p.identity); byId('tiles').dataset.count = tiles.size; };
 
@@ -90,7 +104,8 @@
   const renderPeople = () => {
     const list = byId('people');
     list.replaceChildren();
-    const all = [room.localParticipant, ...room.remoteParticipants.values()];
+    const all = [room.localParticipant, ...room.remoteParticipants.values()]
+        .sort((a, b) => (b.attributes?.hand === '1') - (a.attributes?.hand === '1'));
     byId('count').textContent = fa(all.length);
     all.forEach(p => {
       const li = document.createElement('li');
@@ -106,6 +121,22 @@
           li.insertAdjacentHTML('beforeend', '<button class="btn btn-outline-secondary btn-sm" type="button" data-mute>بی‌صدا</button>');
           $('[data-mute]', li).addEventListener('click', () => muteOnServer(id));
         }
+        if (isWebinar) {
+          const act = (label, path, body) => {
+            const b = document.createElement('button');
+            b.type = 'button';
+            b.className = 'btn btn-outline-secondary btn-sm';
+            b.textContent = label;
+            b.addEventListener('click', () => hostAction(path, { id, ...body }));
+            li.append(b);
+          };
+          const speaks = !!p.permissions?.canPublish;
+          act(speaks ? 'گرفتن میکروفون' : 'اجازه صحبت', 'speak', { allow: !speaks });
+          if (byId('chat-all') && !chatClosed) {
+            const chats = !!p.permissions?.canPublishData;
+            act(chats ? 'بستن گفتگو' : 'باز کردن گفتگو', 'chat', { blocked: chats });
+          }
+        }
         li.insertAdjacentHTML('beforeend', '<button class="btn btn-icon" type="button" aria-label="حذف از جلسه"><svg class="ico" aria-hidden="true"><use href="#i-x"/></svg></button>');
         const rm = $('button.btn-icon', li);
         rm.setAttribute('aria-label', `حذف ${nameOf(p)} از جلسه`);
@@ -113,6 +144,34 @@
       }
       list.append(li);
     });
+  };
+
+  // ---- teacher: who may speak or write
+  let chatClosed = root.dataset.chatClosed === 'true';
+  const chatAll = byId('chat-all');
+  const showChatAll = () => { if (chatAll) chatAll.textContent = chatClosed ? 'باز کردن گفتگوی همه' : 'بستن گفتگوی همه'; };
+  showChatAll();
+  const hostAction = async (path, body) => {
+    const r = await post(path, body);
+    if (!r.ok) toast((await r.json().catch(() => ({}))).message || 'انجام نشد.');
+    return r.ok;
+  };
+  chatAll?.addEventListener('click', async () => {
+    if (!await hostAction('chat', { blocked: !chatClosed })) return;
+    chatClosed = !chatClosed;
+    showChatAll(); renderPeople();
+  });
+
+  // ---- what I may do, as the server set it
+  const applyRights = () => {
+    const rights = room.localParticipant.permissions;
+    if (!rights) return;
+    if (isViewer) { controls.mic.hidden = controls.cam.hidden = !rights.canPublish; }
+    const input = byId('msg');
+    if (input) {
+      input.disabled = $('#say button').disabled = !rights.canPublishData;
+      input.placeholder = rights.canPublishData ? 'پیام بنویسید' : 'استاد گفتگوی شما را بسته است';
+    }
   };
 
   // ---- controls
@@ -125,12 +184,21 @@
     refreshTile(lp);
     renderPeople();
   };
+  // shortcut: the plan's camera limit is checked in the browser only; two people switching on at the same
+  // moment can both get through. Enforce it from LiveKit webhooks if plans are sold on this number.
+  const cameraFull = () => {
+    const max = Number(root.dataset.maxCameras);
+    if (!max || room.localParticipant.isCameraEnabled) return false;
+    if ([...room.remoteParticipants.values()].filter(p => p.isCameraEnabled).length < max) return false;
+    toast(`طرح این جلسه حداکثر ${max} تصویر همزمان دارد.`);
+    return true;
+  };
   const toggle = async (what, fn) => {
     try { await fn(); } catch (e) { toast(what); console.warn(e); }
     refreshControls();
   };
   controls.mic?.addEventListener('click', () => toggle('میکروفون روشن نشد. اجازه مرورگر را بررسی کنید.', () => room.localParticipant.setMicrophoneEnabled(!room.localParticipant.isMicrophoneEnabled)));
-  controls.cam?.addEventListener('click', () => toggle('دوربین روشن نشد. اجازه مرورگر را بررسی کنید.', () => room.localParticipant.setCameraEnabled(!room.localParticipant.isCameraEnabled)));
+  controls.cam?.addEventListener('click', () => cameraFull() || toggle('دوربین روشن نشد. اجازه مرورگر را بررسی کنید.', () => room.localParticipant.setCameraEnabled(!room.localParticipant.isCameraEnabled)));
   controls.share?.addEventListener('click', () => toggle('اشتراک صفحه شروع نشد.', () => room.localParticipant.setScreenShareEnabled(!room.localParticipant.isScreenShareEnabled)));
 
   // ---- raise hand (a participant attribute, so people who join later still see it)
@@ -138,10 +206,13 @@
   handBtn?.addEventListener('click', async () => {
     const on = room.localParticipant.attributes?.hand !== '1';
     await room.localParticipant.setAttributes({ hand: on ? '1' : '' });
-    handBtn.setAttribute('aria-pressed', on);
-    handBtn.textContent = on ? 'پایین آوردن دست' : 'بلند کردن دست';
+    showHand(on);
     refreshTile(room.localParticipant); renderPeople();
   });
+  const showHand = on => {
+    handBtn.setAttribute('aria-pressed', on);
+    ($('span', handBtn) || handBtn).textContent = on ? 'پایین آوردن دست' : 'بلند کردن دست';
+  };
 
   // ---- host: lock the meeting, mute
   const lockBtn = byId('lock-btn');
@@ -243,8 +314,9 @@
   const showShare = track => {
     track.attach(byId('screen-video'));
     screen.hidden = false;
+    placeTeacher();
   };
-  const hideShare = () => { screen.hidden = true; byId('presenting').hidden = true; };
+  const hideShare = () => { screen.hidden = true; byId('presenting').hidden = true; placeTeacher(); };
 
   // ---- chat (LiveKit data messages; nothing is stored)
   const log = byId('log');
@@ -315,7 +387,7 @@
 
     room = new Room({ adaptiveStream: true, dynacast: true });
     room
-      .on(RoomEvent.ParticipantConnected, p => { tileFor(p); refreshTile(p); renderPeople(); toast(`${nameOf(p)} وارد شد.`); })
+      .on(RoomEvent.ParticipantConnected, p => { refreshTile(p); renderPeople(); toast(`${nameOf(p)} وارد شد.`); })
       .on(RoomEvent.ParticipantDisconnected, p => { dropTile(p); renderPeople(); })
       .on(RoomEvent.TrackSubscribed, (track, pub, p) => {
         if (track.kind === Track.Kind.Audio) { document.body.append(track.attach()); return; }
@@ -334,6 +406,17 @@
       .on(RoomEvent.LocalTrackUnpublished, pub => { if (pub.source === Track.Source.ScreenShare) hideShare(); refreshControls(); })
       .on(RoomEvent.TrackMuted, (pub, p) => { refreshTile(p); renderPeople(); })
       .on(RoomEvent.TrackUnmuted, (pub, p) => { refreshTile(p); renderPeople(); })
+      .on(RoomEvent.ParticipantPermissionsChanged, async (before, p) => {
+        refreshTile(p); renderPeople();
+        if (!p.isLocal) return;
+        applyRights();
+        const may = !!p.permissions?.canPublish;
+        if (isViewer && may !== !!before?.canPublish) {
+          toast(may ? 'استاد اجازه صحبت داد. میکروفون یا دوربین را روشن کنید.' : 'اجازه صحبت شما برداشته شد.');
+          if (may && p.attributes?.hand === '1') { await p.setAttributes({ hand: '' }); showHand(false); }
+          refreshControls();
+        }
+      })
       .on(RoomEvent.ActiveSpeakersChanged, speakers => {
         const ids = new Set(speakers.map(s => s.identity));
         tiles.forEach((t, id) => t.el.classList.toggle('speaking', ids.has(id)));
@@ -348,6 +431,9 @@
       })
       .on(RoomEvent.Disconnected, () => { if (!leaving) { toast('ارتباط شما با جلسه قطع شد.'); setTimeout(goEnded, 1500); } });
 
+    // before connecting, so nothing sent to us on arrival is lost
+    const board = window.meetingBoard(room, { RoomEvent, code, isHost, onToggle: placeTeacher, toast });
+
     try {
       await room.connect(url, token);
     } catch (e) {
@@ -356,14 +442,16 @@
     }
     room.localParticipant.name ||= name;
     byId('start').remove();
-    tileFor(room.localParticipant);
+    applyRights();
+    refreshTile(room.localParticipant);
+    board.connected();
 
     // The choice made in the lobby; a refused permission only costs that one device.
     let prefs = { mic: true, cam: false };
     try { prefs = JSON.parse(sessionStorage.getItem('tk-prefs')) || prefs; } catch { /* keep defaults */ }
     if (!isViewer && prefs.mic) await room.localParticipant.setMicrophoneEnabled(true).catch(() => toast('میکروفون روشن نشد.'));
-    if (!isViewer && prefs.cam) await room.localParticipant.setCameraEnabled(true).catch(() => toast('دوربین روشن نشد.'));
-    room.remoteParticipants.forEach(p => { tileFor(p); refreshTile(p); });
+    if (!isViewer && prefs.cam && !cameraFull()) await room.localParticipant.setCameraEnabled(true).catch(() => toast('دوربین روشن نشد.'));
+    room.remoteParticipants.forEach(refreshTile);
     refreshControls();
     if (isHost) { pollWaiting(); setInterval(pollWaiting, 3000); }
     if (isHost && root.dataset.autorecord === 'true') toast('ضبط خودکار فعال است؛ برای شروع روی «ضبط» بزنید.');

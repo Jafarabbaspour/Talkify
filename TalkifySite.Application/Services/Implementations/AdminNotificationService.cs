@@ -1,5 +1,6 @@
 ﻿using System.Linq.Expressions;
 using Microsoft.Extensions.Logging;
+using TalkifySite.Application.Extensions;
 using TalkifySite.Application.Services.Interfaces;
 using TalkifySite.Domain.Contracts;
 using TalkifySite.Domain.Enums.Notification;
@@ -31,6 +32,12 @@ public class AdminNotificationService(
             $"پیام تماس با ما: {contact.Subject}",
             contact.Text,
             JoinParts(contact.FullName, contact.PhoneNumber, contact.Email))));
+
+    public Task ApiRequestReceivedAsync(Domain.Models.Api.ApiRequest request) =>
+        PublishAsync(AdminNotificationType.NewApiRequest, request.Id.ToString(), async () => (
+            $"درخواست وب‌سرویس: {request.Plan.GetEnumName()}",
+            request.UserDescription,
+            request.UserId is { } userId ? await AccountNameAsync(userId) : request.Mobile));
 
     public Task PurchaseCompletedAsync(Domain.Models.Order.Order order) =>
         PublishAsync(AdminNotificationType.NewPurchase, order.Id.ToString(), async () => (

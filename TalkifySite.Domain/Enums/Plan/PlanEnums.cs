@@ -20,8 +20,19 @@ public enum PlanLength
     [Display(Name = "سه ماهه")] ThreeMonth,
     [Display(Name = "شش ماهه")] SixMonth,
     [Display(Name = "یک ساله")] OneYear,
-    [Display(Name = "نامحدود")] NoLimited
+    [Display(Name = "نامحدود")] NoLimited,
+    [Display(Name = "یک روزه")] OneDay
 }
+
+/// <summary>Which price card a plan is. Webinar plans are one-time passes that sit beside the subscription.</summary>
+public enum PlanProduct
+{
+    [Display(Name = "عمومی")] General,
+    [Display(Name = "کلاس")] Class,
+    [Display(Name = "جلسه")] Meeting,
+    [Display(Name = "وبینار")] Webinar
+}
+
 public enum FilterPlanLength
 {
     [Display(Name = "همه")] All,
@@ -29,6 +40,6 @@ public enum FilterPlanLength
     [Display(Name = "سه ماهه")] ThreeMonth,
     [Display(Name = "شش ماهه")] SixMonth,
     [Display(Name = "یک ساله")] OneYear,
-    [Display(Name = "نامحدود")] NoLimited
-    
+    [Display(Name = "نامحدود")] NoLimited,
+    [Display(Name = "یک روزه")] OneDay
 }

@@ -8,7 +8,7 @@ public record NovinoStartPayRequest
     public required string MerchantId { get; set; }
 
     [JsonProperty("amount")]
-    public int Amount { get; set; }
+    public long Amount { get; set; }
 
     [JsonProperty("callback_url")]
     public string CallbackUrl { get; set; }

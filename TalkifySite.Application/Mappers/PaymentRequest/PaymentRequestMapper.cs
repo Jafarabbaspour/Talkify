@@ -99,6 +99,7 @@ public static class PaymentRequestMapper
             Type = paymentRequest.Type,
             Id = paymentRequest.Id,
             IsValidated = paymentRequest.IsValidated,
-            IsProcessed = paymentRequest.Payed
+            IsProcessed = paymentRequest.Payed,
+            RefId = paymentRequest.RefId
         };
 }

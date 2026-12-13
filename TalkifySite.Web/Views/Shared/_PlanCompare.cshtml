@@ -1,0 +1,53 @@
+﻿@using TalkifySite.Domain.ViewModels.License
+@model List<ClientSidePlanViewModel>
+@{
+    // paid plans only: the free card lists its own features
+    var compared = Model.Where(p => !p.IsFree).Select(plan => (
+        plan.Title,
+        Lines: plan.HighlightLines,
+        Options: (plan.PlanItems.OrderBy(i => i.PlanLength).ThenBy(i => i.Price).FirstOrDefault()?.PlanItemOptions ?? [])
+            .GroupBy(o => o.Name).ToDictionary(g => g.Key, g => g.First().Value))).ToList();
+    var features = compared.SelectMany(p => p.Lines.Concat(p.Options.Keys)).Distinct().ToList();
+}
+@if (features.Count > 0)
+{
+    <div class="plan-compare table-responsive overflow-y-hidden tk-card p-0 mt-5">
+        <table class="table align-middle mb-0 text-center">
+            <caption class="visually-hidden">مقایسه امکانات طرح‌ها</caption>
+            <thead>
+            <tr>
+                <th scope="col" class="text-start">امکانات</th>
+                @foreach (var plan in compared)
+                {
+                    <th scope="col">@plan.Title</th>
+                }
+            </tr>
+            </thead>
+            <tbody>
+            @foreach (var feature in features)
+            {
+                <tr>
+                    <th scope="row" class="text-start fw-normal">@feature</th>
+                    @foreach (var plan in compared)
+                    {
+                        <td>
+                            @if (plan.Options.TryGetValue(feature, out var value) && !string.IsNullOrWhiteSpace(value))
+                            {
+                                @value
+                            }
+                            else if (plan.Lines.Contains(feature) || plan.Options.ContainsKey(feature))
+                            {
+                                <span class="yes"><svg class="ico" aria-hidden="true"><use href="#i-check"/></svg><span class="visually-hidden">دارد</span></span>
+                            }
+                            else
+                            {
+                                <span class="text-secondary">—</span><span class="visually-hidden">ندارد</span>
+                            }
+                        </td>
+                    }
+                </tr>
+            }
+            </tbody>
+        </table>
+    </div>
+}

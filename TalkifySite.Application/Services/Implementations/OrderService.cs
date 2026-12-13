@@ -113,8 +113,10 @@ public class OrderService(
         var now = DateTime.Now;
         var current = await userPlans.FirstOrDefaultAsync(x => x.UserId == userId && x.PlanItemId == item.Id && !x.IsDeleted
             && x.StartDate <= now && (x.EndDate == null || x.EndDate > now));
-        quote.IsExtension = current is not null;
+        quote.IsExtension = current is not null && item.Plan.Product != PlanProduct.Webinar;
         quote.CurrentEndDate = current?.EndDate;
+        quote.IsPass = item.Plan.Product == PlanProduct.Webinar;
+        quote.MaxCameras = item.MaxCameras;
 
         // a code that does not work is shown to the buyer, but the price stays what it was: no silent surprises
         var priced = await discounts.CalculateAsync(item.Id, userId, discountCode);
@@ -147,7 +149,7 @@ public class OrderService(
         return await PlaceOrderAsync(userId, item, calc, wallet, ip, paymentRequestId: null);
     }
 
-    public async Task<Result<RegisterChargeWalletDto>> CreateGatewayPaymentAsync(int userId, int planItemId, string? discountCode, short gatewayId, string? ip)
+    public async Task<Result<RegisterChargeWalletDto>> CreateGatewayPaymentAsync(int userId, int planItemId, string? discountCode, short gatewayId, string? ip, bool useWallet = false)
     {
         var priced = await PriceAsync(userId, planItemId, discountCode);
         if (priced.IsFailure) return Result.Failure<RegisterChargeWalletDto>(priced.Message!);
@@ -157,12 +159,15 @@ public class OrderService(
         if (gateway is null) return Result.Failure<RegisterChargeWalletDto>(ErrorMessages.PaymentGatewayNotFound);
 
         var wallet = await wallets.GetOrCreateAsync(userId);
+        var fromWallet = useWallet ? wallet.Balance : 0;
+        var fromBank = calc.FinalAmount - fromWallet;
+        if (fromBank <= 0) return Result.Failure<RegisterChargeWalletDto>("موجودی کیف پول برای این خرید کافی است؛ پرداخت با کیف پول را انتخاب کنید.");
 
-        // the bank charges the wallet with the full price first; the plan is taken out of the wallet afterwards (see CreateAfterPaymentAsync)
+        // the bank charges the wallet with its share first; the whole price is taken out of the wallet afterwards (see CreateAfterPaymentAsync)
         var transaction = new WalletTransaction
         {
             Wallet = wallet, UserId = userId, Type = WalletTransactionType.Deposit, Status = WalletTransactionStatus.Pending,
-            Case = WalletTransactionCase.ChargeWallet, Price = calc.FinalAmount, BalanceBefore = wallet.Balance, BalanceAfter = wallet.Balance,
+            Case = WalletTransactionCase.ChargeWallet, Price = fromBank, BalanceBefore = wallet.Balance, BalanceAfter = wallet.Balance,
             TrackingCode = ShortLinkGenerators.GenerateBuyPlanTrackingCode(), ExpireTime = DateTime.Now.AddMinutes(30), IP = ip,
             Description = $"پرداخت اینترنتی {item.Plan.Title}"
         };
@@ -170,7 +175,7 @@ public class OrderService(
 
         var request = new PaymentRequestEntity
         {
-            UserId = userId, Wallet = wallet, WalletTransaction = transaction, Price = calc.FinalAmount, WalletPaymentAmount = 0,
+            UserId = userId, Wallet = wallet, WalletTransaction = transaction, Price = fromBank, WalletPaymentAmount = fromWallet,
             OrderTotalAmount = calc.FinalAmount, Type = PaymentRequestType.Order, GatewayId = gatewayId,
             AdditionalData = JsonSerializer.Serialize(new OrderPaymentData(item.Id, calc.PlanPrice, calc.DiscountAmount, calc.DiscountId, calc.DiscountType))
         };
@@ -206,8 +211,8 @@ public class OrderService(
         {
             PlanPrice = data.PlanPrice, DiscountAmount = data.DiscountAmount, DiscountId = data.DiscountId, DiscountType = data.DiscountType
         };
-        // the price the bank took is the price that was quoted when the payment was opened
-        if (calc.FinalAmount != request.Price) return Result.Failure(ErrorMessages.OrderFailedMoneyInWallet);
+        // what the bank took plus the wallet share is the price that was quoted when the payment was opened
+        if (calc.FinalAmount != request.OrderTotalAmount || request.Price + (request.WalletPaymentAmount ?? 0) != request.OrderTotalAmount) return Result.Failure(ErrorMessages.OrderFailedMoneyInWallet);
 
         var placed = await PlaceOrderAsync(request.UserId, item, calc, wallet, request.WalletTransaction?.IP, request.Id);
         return placed.IsFailure ? Result.Failure(ErrorMessages.OrderFailedMoneyInWallet) : placed;
@@ -241,7 +246,9 @@ public class OrderService(
         var order = placed.Value;
         await adminNotifications.PurchaseCompletedAsync(order);
         await notifications.CreateAsync(userId, Domain.Enums.Meeting.NotificationType.System, "طرح شما فعال شد",
-            $"{item.Plan.Title} ({order.LengthTitle}) تا {(order.ExpireDate is { } end ? end.ToShamsi() : "بدون محدودیت زمانی")} فعال است.", "/Userpanel/Subscription/Orders");
+            item.Plan.Product == PlanProduct.Webinar
+                ? $"{item.Plan.Title} آماده است؛ هنگام ساخت وبینار آن را انتخاب کنید."
+                : $"{item.Plan.Title} ({order.LengthTitle}) تا {(order.ExpireDate is { } end ? end.ToShamsi() : "بدون محدودیت زمانی")} فعال است.", "/Userpanel/Subscription/Orders");
         return Result.Success(SuccessMessages.SuccessfullyDone);
     }
 
@@ -297,8 +304,17 @@ public class OrderService(
     /// <summary>The same plan item again extends it from where it ends; a different one replaces the current plan from now (no proration).</summary>
     private async Task<UserPlan> StartPlanAsync(int userId, PlanItem item, DateTime now)
     {
+        // a webinar pass is one webinar: it sits beside the subscription, never expires unused and replaces nothing
+        if (item.Plan.Product == PlanProduct.Webinar)
+        {
+            var pass = new UserPlan { UserId = userId, PlanItemId = item.Id, StartDate = now };
+            await userPlans.InsertAsync(pass);
+            return pass;
+        }
+
         var start = now;
-        var active = await userPlans.GetAllAsync(x => x.UserId == userId && !x.IsDeleted && x.StartDate <= now && (x.EndDate == null || x.EndDate > now));
+        var active = await userPlans.GetAllAsync(x => x.UserId == userId && !x.IsDeleted && x.StartDate <= now && (x.EndDate == null || x.EndDate > now)
+                                                      && x.PlanItem.Plan.Product != PlanProduct.Webinar);
         foreach (var a in active)
         {
             if (a.PlanItemId == item.Id && a.EndDate is { } end) { if (end > start) start = end; }
@@ -313,6 +329,7 @@ public class OrderService(
 
     private static DateTime? EndOf(DateTime start, PlanLength length) => length switch
     {
+        PlanLength.OneDay => start.AddDays(1),
         PlanLength.OneMonth => start.AddMonths(1),
         PlanLength.ThreeMonth => start.AddMonths(3),
         PlanLength.SixMonth => start.AddMonths(6),

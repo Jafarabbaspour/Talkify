@@ -5,7 +5,7 @@
 .see-all { text-align: center; margin-block-start: var(--tk-space-3); }
 .cta-box { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--tk-space-3); padding: clamp(1.5rem, 4vw, 3rem); border-radius: var(--tk-radius-lg); border: 1px solid var(--tk-border); background: var(--tk-tint); }
 .cta-box p { margin: 0; color: var(--tk-muted); }
-.top .nav-link.active { color: var(--tk-text); }
+.top .nav-link.active { color: var(--tk-primary); }
 .top .nav-link.active::after { transform: scaleX(1); }
 
 .case { display: grid; grid-template-columns: 220px 1fr; gap: var(--tk-space-4); align-items: center; background: var(--tk-surface); border: 1px solid var(--tk-border); border-radius: var(--tk-radius-lg); padding: var(--tk-space-3); margin-block-end: var(--tk-space-2); }
@@ -105,3 +105,18 @@ figcaption { color: var(--tk-muted); font-size: var(--tk-text-sm); margin-block-
 
 /* Account pages carry a few of the homepage shapes */
 .auth { position: relative; isolation: isolate; overflow: clip; min-height: 100vh; }
+
+/* checkout */
+.choice:has(:disabled) { opacity: .55; cursor: not-allowed; }
+.checkout .choices { grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr)); }
+/* paying from the wallet alone needs no bank */
+.checkout fieldset:has(input[value="wallet"]:checked) .gateways { display: none; }
+
+/* API plans page */
+.api-plans { display: grid; grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr)); gap: var(--tk-space-3); margin-bottom: var(--tk-space-3); }
+.api-plan { display: grid; gap: .25rem; text-align: center; padding: 1.5rem 1rem; background: var(--tk-surface); border: 2px solid var(--tk-border); border-radius: var(--tk-radius); cursor: pointer; }
+.api-plan strong { font-size: var(--tk-text-lg); }
+.api-plan span { color: var(--tk-muted); font-size: var(--tk-text-sm); }
+.api-plan:has(:checked) { border-color: var(--tk-primary); background: var(--tk-tint); }
+.api-plan:has(:focus-visible) { outline: 3px solid var(--tk-primary); outline-offset: 2px; }
+.api-features { display: grid; gap: .75rem; margin: 0; padding-inline-start: 1.25rem; }

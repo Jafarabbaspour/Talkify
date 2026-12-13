@@ -64,6 +64,12 @@ public class PaymentController(
 
     #endregion
 
+    /// <summary>A plan bought from the wallet ends on the same page as a bank payment.</summary>
+    [Route("/payment/wallet-success")]
+    public IActionResult WalletSuccess() => TempData["WalletPurchase"] is null
+        ? Redirect("/")
+        : SuccessPayment(new SuccessPaymentViewModel { Price = "" });
+
     #region Callback
 
     [Route("/payment/{provider}/callback/{paymentId:guid}", Name = nameof(PaymentCallback))]
@@ -91,6 +97,18 @@ public class PaymentController(
                     Message = ErrorMessages.PaymentDiscrepancyOfInformationError
                 });
             }
+
+            // the bank address opened again (reload, back button, second tap): report what already happened
+            var done = requestPaymentResult.Value;
+            if (done.IsProcessed)
+                return done.Type == Domain.Enums.Payment.PaymentRequestType.Order && done.OrderId is null
+                    ? ErrorPayment(new ErrorPaymentViewModel { Message = ErrorMessages.OrderFailedMoneyInWallet })
+                    : SuccessPayment(new SuccessPaymentViewModel
+                    {
+                        GatewayRefId = done.RefId,
+                        PaymentRefId = done.Id.ToString(),
+                        Price = done.Price.ToString("#,##0"),
+                    });
 
             var gatewayStrategy =
                 HttpContext.RequestServices.GetRequiredKeyedService<IPaymentGatewayStrategy>(provider);

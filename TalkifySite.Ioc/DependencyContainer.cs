@@ -19,6 +19,7 @@ public static class DependencyContainer
         services.AddScoped<IBlogCommentService, BlogCommentService>();
         services.AddScoped<IBlogService, BlogService>();
         services.AddScoped<IContactFormService, ContactFormService>();
+        services.AddScoped<IApiRequestService, ApiRequestService>();
         services.AddScoped<IContactInformationService, ContactInformationService>();
         services.AddScoped<ICustomerService, CustomerService>();
         services.AddScoped<ICustomerReviewService, CustomerReviewService>();
@@ -98,6 +99,7 @@ services.AddScoped<ISmsService, SmsService>();
         services.AddScoped<IBlogCommentRepository, BlogCommentRepository>();
         services.AddScoped<IBlogRepository, BlogRepository>();
         services.AddScoped<IContactFormRepository, ContactFormRepository>();
+        services.AddScoped<IApiRequestRepository, ApiRequestRepository>();
         services.AddScoped<IContactInformationRepository, ContactInformationRepository>();
         services.AddScoped<ICustomerRepository, CustomerRepository>();
         services.AddScoped<ICustomerReviewRepository, CustomerReviewRepository>();

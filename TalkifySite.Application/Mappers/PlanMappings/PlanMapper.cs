@@ -15,6 +15,7 @@ public static class PlanMapper
             Title = model.Title,
             IsFree = model.IsFree,
             Type = model.Type,
+            Product = model.Product,
             IsDeleted = model.IsDeleted
         };
 
@@ -27,6 +28,7 @@ public static class PlanMapper
             Highlights = model.Highlights,
             IsFree = model.PricingType == PricingType.Free ,
             Type = model.Type,
+            Product = model.Product,
             PlanIcon = model.PlanIcon
         };
 
@@ -40,6 +42,7 @@ public static class PlanMapper
             Highlights = model.Highlights,
             PricingType = model.IsFree ? PricingType.Free : PricingType.Paid,
             Type = model.Type,
+            Product = model.Product,
             PlanIcon =  model.PlanIcon
         };
 
@@ -51,6 +54,7 @@ public static class PlanMapper
         model.Highlights = viewModel.Highlights;
         model.IsFree = viewModel.PricingType == PricingType.Free ;
         model.Type = viewModel.Type;
+        model.Product = viewModel.Product;
         model.PlanIcon = viewModel.PlanIcon;
     }
 
@@ -65,6 +69,7 @@ public static class PlanMapper
             Title = model.Title,
             IsFree = model.IsFree,
             Type = model.Type,
+            Product = model.Product,
             PlanIcon = model.PlanIcon,
             ShortDescription = model.ShortDescription,
             IsRecommended = model.IsRecommended,
@@ -78,6 +83,7 @@ public static class PlanMapper
                 Id = i.Id,
                 PlanId = i.PlanId,
                 PlanLength = i.PlanLength,
+                MaxCameras = i.MaxCameras,
                 Price = i.Price,
                 PlanItemOptions = i.OptionsOfItem.Where(o => !o.OptionOfSoftware.IsDeleted).Select(o=> new ClientSidePlanOptionViewModel
                 {

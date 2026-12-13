@@ -25,10 +25,16 @@ public class Meeting : BaseEntity
     /// <summary>Capped by the host's plan at creation time.</summary>
     public int MaxParticipants { get; set; }
     public string? PasswordHash { get; set; }
+    /// <summary>The one-time webinar pass (UserPlan) paying for this session. Null = the host's subscription.</summary>
+    public int? UserPlanId { get; set; }
+    /// <summary>Cameras that may be on at once, set from the plan when the meeting goes live. 0 = unlimited.</summary>
+    public int MaxCameras { get; set; }
     public bool WaitingRoom { get; set; }
     public bool AutoRecord { get; set; }
     /// <summary>Host closed the door: nobody new may join, people already admitted may reconnect.</summary>
     public bool IsLocked { get; set; }
+    /// <summary>The host closed the chat for everybody but themselves.</summary>
+    public bool ChatClosed { get; set; }
     /// <summary>The 15-minute reminder was already sent to the host.</summary>
     public bool ReminderSent { get; set; }
 

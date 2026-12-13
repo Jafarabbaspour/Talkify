@@ -1,20 +1,5 @@
-﻿@model List<TalkifySite.Domain.ViewModels.Order.PlanOfferViewModel>
+@model List<TalkifySite.Domain.ViewModels.License.ClientSidePlanViewModel>
 @{ ViewData["Title"] = "انتخاب طرح"; }
-<div class="page-head"><div><h1>انتخاب طرح</h1><p>طرح و بازه مناسب را انتخاب کنید؛ پرداخت با کیف پول یا درگاه انجام می‌شود.</p></div></div>
-<div class="row g-3">
-@foreach (var p in Model.Where(x => !x.IsFree))
-{
-    <div class="col-lg-4"><section class="tk-card h-100@(p.IsRecommended ? " highlight" : "")">
-        <div class="card-head"><h2>@p.Title</h2>@if (p.IsRecommended) { <span class="tk-badge is-success">پیشنهادی</span> }</div>
-        @if (!string.IsNullOrWhiteSpace(p.Description)) { <p class="text-secondary">@p.Description</p> }
-        <ul class="mb-3">@foreach (var h in p.Highlights) { <li>@h</li> }</ul>
-        @foreach (var i in p.Items)
-        {
-            <div class="d-flex align-items-center justify-content-between gap-2 mb-2">
-                <span>@i.LengthText · @i.Price.ToString("N0") تومان<br><small class="text-secondary">@i.CountOfUsers نفر · @(i.MaxMeetingMinutes > 0 ? $"{i.MaxMeetingMinutes} دقیقه" : "بدون سقف زمان")</small></span>
-                <a class="btn @(i.IsCurrent ? "btn-outline-primary" : "btn-primary")" asp-action="Checkout" asp-route-id="@i.Id">@(i.IsCurrent ? "تمدید" : "انتخاب")</a>
-            </div>
-        }
-    </section></div>
-}
-</div>
+<div class="page-head"><div><h1>انتخاب طرح</h1><p>تعداد کاربر و بازه را انتخاب کنید؛ پرداخت با کیف پول یا درگاه انجام می‌شود.</p></div></div>
+<partial name="_PlanCards" model="Model"/>
+<partial name="_PlanCompare" model="Model"/>

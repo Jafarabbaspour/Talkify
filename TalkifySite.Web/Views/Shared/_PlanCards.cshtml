@@ -2,69 +2,96 @@
 @using TalkifySite.Domain.Enums.Plan
 @using TalkifySite.Domain.ViewModels.License
 @model List<ClientSidePlanViewModel>
-@functions {
-    static ClientSidePlanItemViewModel? Item(ClientSidePlanViewModel plan, PlanLength length) =>
-        plan.PlanItems.Where(x => x.PlanLength == length).OrderBy(x => x.Price).FirstOrDefault();
-
-    static string Price(ClientSidePlanViewModel plan, ClientSidePlanItemViewModel? item) =>
-        plan.IsFree ? "۰" : item is null ? "—" : item.Price.ToPrice();
-
-    static List<string> Bullets(ClientSidePlanViewModel plan)
-    {
-        var lines = plan.Highlights?.Split('\n', StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries).ToList();
-        if (lines is { Count: > 0 })
-            return lines;
-
-        var item = Item(plan, PlanLength.OneMonth) ?? plan.PlanItems.FirstOrDefault();
-        if (item is null)
-            return [];
-
-        return new[] { $"تا {item.CountOfUsers} نفر", item.AllocatedSpace }
-            .Concat(item.PlanItemOptions.Select(x => x.Name))
-            .Where(x => !string.IsNullOrWhiteSpace(x))
-            .Take(4)
-            .ToList()!;
-    }
+@{
+    var current = ViewData["CurrentItemIds"] as HashSet<int> ?? [];
 }
-<fieldset class="seg">
-    <legend class="visually-hidden">دوره پرداخت</legend>
-    <label><input class="visually-hidden" type="radio" name="period" checked> ماهانه</label>
-    <label><input class="visually-hidden" type="radio" name="period" id="yearly"> سالانه</label>
-</fieldset>
-<div class="row g-3 justify-content-center">
+<div class="plan-grid">
     @foreach (var plan in Model)
     {
-        <div class="col-md-6 col-lg-4">
-            <article class="tk-card plan h-100 d-flex flex-column @(plan.IsRecommended ? "featured" : null)">
-                @if (plan.IsRecommended)
-                {
-                    <div><span class="tk-badge mb-2">پیشنهادی</span></div>
-                }
-                <h3 class="h4">@plan.Title</h3>
-                @if (!string.IsNullOrWhiteSpace(plan.ShortDescription))
-                {
-                    <p class="text-secondary">@plan.ShortDescription</p>
-                }
-                <p class="price">
-                    <span class="monthly"><bdi>@Price(plan, Item(plan, PlanLength.OneMonth))</bdi> <small>تومان / ماه</small></span>
-                    <span class="yearly"><bdi>@Price(plan, Item(plan, PlanLength.OneYear))</bdi> <small>تومان / سال</small></span>
-                </p>
-                <ul class="checks mb-4">
-                    @foreach (var line in Bullets(plan))
+                var sizes = plan.PlanItems.GroupBy(i => i.CountOfUsers).OrderBy(g => g.Key).ToList();
+                var cameras = plan.PlanItems.Select(i => i.MaxCameras).Distinct().ToList();
+                var active = sizes.FirstOrDefault(g => g.Any(i => current.Contains(i.Id)))?.Key ?? sizes.FirstOrDefault()?.Key;
+                string? link = null;
+
+                <article class="tk-card plan d-flex flex-column @(plan.IsRecommended ? "featured" : null)" data-plan-card>
+                    @if (plan.IsRecommended)
                     {
-                        <li><svg class="ico" aria-hidden="true"><use href="#i-check"/></svg>@line</li>
+                        <div><span class="tk-badge mb-2">پیشنهادی</span></div>
                     }
-                </ul>
-                @{ var buy = plan.IsFree ? null : Item(plan, PlanLength.OneMonth) ?? plan.PlanItems.FirstOrDefault(); }
-                @if (buy is not null)
-                {
-                    <a class="btn @(plan.IsRecommended ? "btn-primary" : "btn-outline-secondary") w-100 mt-auto" asp-area="Userpanel" asp-controller="Subscription" asp-action="Checkout" asp-route-id="@buy.Id">انتخاب طرح</a>
-                }
-                else
-                {
-                    <a class="btn @(plan.IsRecommended ? "btn-primary" : "btn-outline-secondary") w-100 mt-auto" asp-area="" asp-controller="Account" asp-action="Register" asp-route-returnUrl="/Userpanel/Home">انتخاب طرح</a>
-                }
-            </article>
-        </div>
+                    <h4 class="h5">@plan.Title @if (cameras is [> 0]) { <small class="text-secondary">(@cameras[0] تصویر)</small> }</h4>
+                    @if (!string.IsNullOrWhiteSpace(plan.ShortDescription))
+                    {
+                        <p class="text-secondary">@plan.ShortDescription</p>
+                    }
+
+                    @if (plan.IsFree)
+                    {
+                        <p class="price">رایگان</p>
+                    }
+                    else if (sizes.Count > 0)
+                    {
+                        <div class="d-flex align-items-center justify-content-between gap-2 mb-2">
+                            <label for="users-@plan.Id">کاربر همزمان</label>
+                            <select class="form-select w-auto" id="users-@plan.Id" data-plan-users>
+                                @foreach (var size in sizes)
+                                {
+                                    <option value="@size.Key" selected="@(size.Key == active)">@size.Key</option>
+                                }
+                            </select>
+                        </div>
+                        @foreach (var size in sizes)
+                        {
+                            var rows = size.OrderBy(i => i.PlanLength).ThenBy(i => i.MaxCameras).ToList();
+                            var picked = rows.FirstOrDefault(i => current.Contains(i.Id)) ?? rows[0];
+                            if (size.Key == active)
+                            {
+                                link = Url.Action("Checkout", "Subscription", new { area = "Userpanel", id = picked.Id });
+                            }
+                            <fieldset class="plan-rows" data-users="@size.Key" hidden="@(size.Key != active)">
+                                <legend class="visually-hidden">@plan.Title، @size.Key کاربر</legend>
+                                @foreach (var item in rows)
+                                {
+                                    var final = item.Price - item.DiscountAmount;
+                                    <label class="plan-row">
+                                        <input class="form-check-input" type="radio" name="pick-@plan.Id-@size.Key" checked="@(item == picked)"
+                                               data-href="@Url.Action("Checkout", "Subscription", new { area = "Userpanel", id = item.Id })">
+                                        <span class="grow">
+                                            @(cameras.Count > 1 ? $"{item.MaxCameras} تصویر همزمان" : item.PlanLength.GetEnumName())
+                                            @if (current.Contains(item.Id)) { <span class="tk-badge is-success">فعلی</span> }
+                                        </span>
+                                        <span class="plan-price">
+                                            @if (item.DiscountAmount > 0)
+                                            {
+                                                <span class="d-block"><del class="text-secondary"><bdi>@item.Price.ToString("N0")</bdi></del> <span class="tk-badge is-success">@(Math.Round(item.DiscountAmount * 100 / item.Price))٪</span></span>
+                                            }
+                                            <strong><bdi>@final.ToString("N0")</bdi></strong> <small>تومان</small>
+                                        </span>
+                                    </label>
+                                }
+                            </fieldset>
+                        }
+                    }
+
+                    @if (plan.IsFree)
+                    {
+                        <ul class="checks my-3">
+                            @foreach (var line in plan.HighlightLines)
+                            {
+                                <li><svg class="ico" aria-hidden="true"><use href="#i-check"/></svg>@line</li>
+                            }
+                        </ul>
+                    }
+
+                    @if (link is not null)
+                    {
+                        <a class="btn @(plan.IsRecommended ? "btn-primary" : "btn-outline-secondary") w-100 mt-auto" href="@link" data-plan-buy>انتخاب و خرید</a>
+                    }
+                    else if (plan.IsFree && User.Identity?.IsAuthenticated != true)
+                    {
+                        <a class="btn btn-outline-secondary w-100 mt-auto" asp-area="" asp-controller="Account" asp-action="Register" asp-route-returnUrl="/Userpanel/Home">شروع رایگان</a>
+                    }
+                </article>
     }
 </div>
+
+<script src="~/talkify/js/plan-cards.js" defer asp-append-version="true"></script>

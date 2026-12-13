@@ -21,6 +21,8 @@ public class ClientPaymentRequestViewModel
     public PaymentGatewayType GatewayType { get; set; }
     
     public string? CardNumber { get; set; }
+
+    public string? RefId { get; set; }
     
     public bool IsValidated { get; set; }
 

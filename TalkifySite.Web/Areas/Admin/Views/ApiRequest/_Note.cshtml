@@ -1,0 +1,43 @@
+@using Microsoft.AspNetCore.Mvc.TagHelpers
+@using TalkifySite.Application.Extensions
+@using TalkifySite.Domain.Enums.Api
+@using TalkifySite.Web.Helpers.TagHelpers
+@model TalkifySite.Domain.ViewModels.Api.AdminApiNoteViewModel
+
+<style>.api-note:not(:has(#status-signed:checked)) .contract-fields { display: none; }</style>
+<div class="modal-form api-note">
+    <div class="p-3 mb-3 bg-light rounded">
+        <p class="mb-1 text-muted">متقاضی: <bdi dir="ltr" class="fw-semibold">@Model.Mobile</bdi></p>
+        <p class="mb-0" style="white-space: pre-line">@Model.UserDescription</p>
+    </div>
+    <form asp-area="Admin" asp-controller="ApiRequest" asp-action="Note"
+          asp-ajax="true" asp-ajax-method="Post" asp-ajax-success="onAjaxSuccess(data, status, xhr);"
+          asp-ajax-close-modal-onSuccess="Current" asp-ajax-substitution="filter-search">
+        <input asp-for="Id" type="hidden">
+        <div class="mb-3">
+            <label asp-for="Note" class="form-label"></label>
+            <textarea asp-for="Note" class="form-control" rows="4" maxlength="2000"></textarea>
+            <span asp-validation-for="Note"></span>
+        </div>
+        <fieldset class="mb-3">
+            <legend class="form-label fs-4">وضعیت</legend>
+            <input class="btn-check" type="radio" name="Status" id="status-contacted" value="@ApiRequestStatus.ConnectionWithUserEstablished" checked="@(Model.Status != ApiRequestStatus.ContractSigned)">
+            <label class="btn btn-outline-info me-1" for="status-contacted">@ApiRequestStatus.ConnectionWithUserEstablished.GetEnumName()</label>
+            <input class="btn-check" type="radio" name="Status" id="status-signed" value="@ApiRequestStatus.ContractSigned" checked="@(Model.Status == ApiRequestStatus.ContractSigned)">
+            <label class="btn btn-outline-success" for="status-signed">@ApiRequestStatus.ContractSigned.GetEnumName()</label>
+        </fieldset>
+        <div class="contract-fields">
+            <div class="mb-3">
+                <label asp-for="ContractAmount" class="form-label"></label>
+                <input asp-for="ContractAmount" class="form-control" type="number" min="1" dir="ltr">
+                <span asp-validation-for="ContractAmount"></span>
+            </div>
+            <div class="mb-3">
+                <label asp-for="ContractDetails" class="form-label"></label>
+                <textarea asp-for="ContractDetails" class="form-control" rows="4" maxlength="4000"></textarea>
+                <span asp-validation-for="ContractDetails"></span>
+            </div>
+        </div>
+        <button class="btn btn-rounded btn-success px-5" type="submit">ذخیره</button>
+    </form>
+</div>

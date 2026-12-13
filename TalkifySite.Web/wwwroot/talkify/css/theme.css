@@ -132,3 +132,54 @@ a:hover { color: var(--tk-primary-hover); }
 .sum dt { font-weight: 400; color: var(--tk-muted); }
 .sum dd { margin: 0; }
 .sum .total { border-block-start: 1px solid var(--tk-border); font-size: 1.15rem; font-weight: 800; }
+
+/* price cards: used on the public pricing pages and in the user panel */
+.plan-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1rem; padding-block: 1.25rem .5rem; }
+@media (min-width: 768px) { .plan-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (min-width: 992px) { .plan-grid { grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr)); } }
+.plan-rows { border: 0; padding: 0; margin: 0; }
+.plan-row { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; padding-block: .55rem; border-block-end: 1px solid var(--tk-border); cursor: pointer; }
+.plan-row .grow { flex: 1; white-space: nowrap; }
+.plan-price { margin-inline-start: auto; text-align: end; white-space: nowrap; }
+.plan-grid .plan { padding: 1rem; }
+.plan-row { font-size: var(--tk-text-sm); }
+.plan-price del { font-size: var(--tk-text-sm); }
+.plan .checks { list-style: none; padding: 0; }
+.plan .checks li { display: flex; align-items: flex-start; gap: .6rem; margin-block-end: .6rem; }
+.plan .checks .ico { color: var(--tk-primary); margin-block-start: .3rem; }
+
+/* scrollbars: Chrome, Edge and Safari take the ::-webkit- rules, Firefox the standard ones */
+::-webkit-scrollbar { width: 10px; height: 10px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: color-mix(in srgb, var(--tk-primary) 45%, transparent) content-box; border: 2px solid transparent; border-radius: 999px; }
+::-webkit-scrollbar-thumb:hover { background-color: var(--tk-primary); }
+@supports not selector(::-webkit-scrollbar) {
+    * { scrollbar-width: thin; scrollbar-color: color-mix(in srgb, var(--tk-primary) 45%, transparent) transparent; }
+}
+
+/* user-count dropdown: browsers without base-select keep their native list */
+@supports (appearance: base-select) {
+    .plan select.form-select, .plan select.form-select::picker(select) { appearance: base-select; }
+    .plan select.form-select { display: inline-flex; align-items: center; justify-content: space-between; gap: .5rem; min-width: 5rem; padding-inline: .65rem; background-image: none; }
+    .plan select.form-select::picker-icon { content: ""; width: .45rem; height: .45rem; border: solid currentColor; border-width: 0 2px 2px 0; transform: translateY(-2px) rotate(45deg); }
+    .plan select.form-select:open::picker-icon { transform: translateY(2px) rotate(225deg); }
+    .plan select.form-select::picker(select) { min-width: anchor-size(width); max-height: 17rem; overflow-y: auto; scrollbar-width: thin; scrollbar-color: color-mix(in srgb, var(--tk-primary) 45%, transparent) transparent; margin-block: .35rem; padding: .35rem; background: var(--tk-surface); color: var(--tk-text); border: 1px solid var(--tk-border); border-radius: var(--tk-radius-sm); box-shadow: var(--tk-shadow); }
+    .plan select.form-select option { display: flex; justify-content: center; min-height: 40px; align-items: center; border-radius: var(--tk-radius-sm); cursor: pointer; }
+    .plan select.form-select option::checkmark { display: none; }
+    .plan select.form-select option:hover, .plan select.form-select option:focus-visible { background: var(--tk-tint); outline-offset: -3px; }
+    .plan select.form-select option:checked { background: var(--tk-primary); color: var(--tk-on-primary); font-weight: 700; }
+}
+
+/* feature table: keep the feature names clear of the card edge */
+.plan-compare tr > :first-child { padding-inline-start: 2rem; }
+
+/* form errors (forms.js) */
+span.is-invalid { display: block; flex-basis: 100%; width: 100%; margin-block-start: .25rem; color: var(--tk-danger); font-size: var(--tk-text-sm); }
+form:has(> span.is-invalid) { flex-wrap: wrap; }
+
+/* bank picker (_GatewayPicker) */
+.gateways { display: flex; flex-wrap: wrap; gap: .75rem; }
+.gateway { display: grid; place-items: center; width: 7rem; height: 5rem; padding: .5rem; background: #fff; color: #1f2421; font-size: var(--tk-text-sm); text-align: center; border: 2px solid var(--tk-border); border-radius: var(--tk-radius); cursor: pointer; }
+.gateway img { max-width: 100%; max-height: 100%; object-fit: contain; }
+.gateway:has(:checked) { border-color: var(--tk-primary); box-shadow: 0 0 0 3px var(--tk-tint); }
+.gateway:has(:focus-visible) { outline: 3px solid var(--tk-primary); outline-offset: 2px; }

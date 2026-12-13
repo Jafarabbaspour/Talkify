@@ -149,6 +149,23 @@ public class MeetingController(IMeetingService meetings, IRecordingService recor
         return result.IsFailure ? BadRequest(new { message = result.Message }) : NoContent();
     }
 
+    /// <summary>Closes or opens the chat of one person (id) or of everybody but the host (no id).</summary>
+    [Authorize]
+    [HttpPost("chat")]
+    public async Task<IActionResult> Chat(string code, int? id, bool blocked)
+    {
+        var result = await meetings.SetChatAsync(code, UserId!.Value, id, blocked);
+        return result.IsFailure ? BadRequest(new { message = result.Message }) : NoContent();
+    }
+
+    [Authorize]
+    [HttpPost("speak")]
+    public async Task<IActionResult> Speak(string code, int id, bool allow)
+    {
+        var result = await meetings.SetSpeakAsync(code, UserId!.Value, id, allow);
+        return result.IsFailure ? BadRequest(new { message = result.Message }) : NoContent();
+    }
+
     [Authorize]
     [HttpPost("rec/start")]
     public async Task<IActionResult> RecordingStart(string code)

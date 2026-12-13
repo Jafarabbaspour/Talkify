@@ -76,6 +76,8 @@ public class ClientOrderViewModel
 
 public class CheckoutQuoteViewModel
 {
+    public bool IsPass { get; set; }
+    public int MaxCameras { get; set; }
     public int PlanItemId { get; set; }
     public string PlanTitle { get; set; } = "";
     public string LengthTitle { get; set; } = "";
@@ -100,6 +102,8 @@ public class SubscriptionOverviewViewModel
     public string? LengthText { get; set; }
     public DateTime? EndDate { get; set; }
     public int Capacity { get; set; }
+    public int MaxCameras { get; set; }
+    public List<Meeting.WebinarPass> Passes { get; set; } = [];
     public int MaxMinutes { get; set; }
     public int StorageMb { get; set; }
     public long UsedStorageBytes { get; set; }
@@ -108,24 +112,4 @@ public class SubscriptionOverviewViewModel
     public List<ClientOrderViewModel> Orders { get; set; } = [];
 }
 
-public class PlanOfferViewModel
-{
-    public int Id { get; set; }
-    public string Title { get; set; } = "";
-    public string? Description { get; set; }
-    public bool IsFree { get; set; }
-    public bool IsRecommended { get; set; }
-    public List<string> Highlights { get; set; } = [];
-    public List<PlanItemOfferViewModel> Items { get; set; } = [];
-}
 
-public class PlanItemOfferViewModel
-{
-    public int Id { get; set; }
-    public string LengthText { get; set; } = "";
-    public decimal Price { get; set; }
-    public int CountOfUsers { get; set; }
-    public int StorageMb { get; set; }
-    public int MaxMeetingMinutes { get; set; }
-    public bool IsCurrent { get; set; }
-}

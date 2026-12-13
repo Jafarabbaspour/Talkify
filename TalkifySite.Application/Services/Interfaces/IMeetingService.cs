@@ -8,6 +8,7 @@ public interface IMeetingService
 {
     // Host side (user panel)
     Task<MeetingLimits> GetLimitsAsync(int userId);
+    Task<List<WebinarPass>> GetUnusedPassesAsync(int userId);
     Task<Result<string>> CreateAsync(int userId, CreateMeetingViewModel model);
     Task<List<MeetingListItemViewModel>> GetUserMeetingsAsync(int userId, MeetingStatus? status);
     Task<MeetingDetailsViewModel?> GetDetailsAsync(int userId, int id);
@@ -36,6 +37,8 @@ public interface IMeetingService
     Task<Result> RemoveParticipantAsync(string code, int userId, int participantId);
     Task<Result<bool>> SetLockedAsync(string code, int userId, bool locked);
     Task<Result> MuteAsync(string code, int userId, int? participantId);
+    Task<Result> SetChatAsync(string code, int userId, int? participantId, bool blocked);
+    Task<Result> SetSpeakAsync(string code, int userId, int participantId, bool allow);
     Task<Result> EndAsync(string code, int userId);
 
     /// <summary>Ends meetings past their plan limit or abandoned by everyone. Run by a timer.</summary>

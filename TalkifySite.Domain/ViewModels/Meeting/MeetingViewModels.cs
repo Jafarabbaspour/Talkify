@@ -3,7 +3,10 @@ using TalkifySite.Domain.Enums.Meeting;
 
 namespace TalkifySite.Domain.ViewModels.Meeting;
 
-public record MeetingLimits(int Capacity, int MaxMinutes, string PlanName, int StorageMb);
+public record MeetingLimits(int Capacity, int MaxMinutes, string PlanName, int StorageMb, int MaxCameras = 0);
+
+/// <summary>A bought webinar pass that no webinar has used yet.</summary>
+public record WebinarPass(int UserPlanId, string Title, int Capacity, int MaxCameras);
 
 public class CreateMeetingViewModel
 {
@@ -87,13 +90,16 @@ public class RoomAccessViewModel
 
 public class MeetingRoomViewModel
 {
+    public int MaxCameras { get; set; }
     public string Code { get; set; } = "";
     public string Title { get; set; } = "";
     public bool IsHost { get; set; }
     public bool AutoRecord { get; set; }
     public bool AllowChat { get; set; }
     public bool IsLocked { get; set; }
-    /// <summary>A webinar attendee: watches and chats, never publishes.</summary>
+    public bool IsWebinar { get; set; }
+    public bool ChatClosed { get; set; }
+    /// <summary>A webinar attendee: watches and chats; speaks only when the host allows it.</summary>
     public bool IsViewer { get; set; }
 }
 
@@ -162,10 +168,12 @@ public class WebinarFormViewModel
     public TimeSpan? Time { get; set; }
     [Range(15, 480)]
     public int DurationMinutes { get; set; } = 60;
-    [Range(10, 500, ErrorMessage = "ظرفیت عددی بین ۱۰ تا ۵۰۰ باشد.")]
+    [Range(2, 100000, ErrorMessage = "ظرفیت دست‌کم ۲ نفر است.")]
     public int Capacity { get; set; } = 100;
     [Required(ErrorMessage = "نام سخنران را بنویسید.")] [MaxLength(100)]
     public string Speaker { get; set; } = "";
+    /// <summary>The webinar pass to spend on this webinar. Null = the subscription.</summary>
+    public int? PassId { get; set; }
     [MaxLength(500)]
     public string? Topics { get; set; }
     public bool AllowChat { get; set; } = true;

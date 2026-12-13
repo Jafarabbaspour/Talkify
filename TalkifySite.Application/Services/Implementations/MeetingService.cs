@@ -6,7 +6,9 @@ using TalkifySite.Application.Options;
 using TalkifySite.Application.Services.Interfaces;
 using TalkifySite.Domain.Contracts;
 using TalkifySite.Domain.Enums.Meeting;
+using TalkifySite.Domain.Enums.Plan;
 using TalkifySite.Domain.Models.Meeting;
+using TalkifySite.Domain.Models.Plan;
 using TalkifySite.Domain.Shared;
 using TalkifySite.Domain.ViewModels.Meeting;
 
@@ -26,17 +28,56 @@ public class MeetingService(
 
     #region Limits
 
+    /// <summary>The subscription's ceilings. Webinar passes sit beside it and only add recording storage.</summary>
     public async Task<MeetingLimits> GetLimitsAsync(int userId)
     {
         var now = DateTime.Now;
-        var plan = await userPlans.FirstOrDefaultAsync(
-            x => x.UserId == userId && !x.IsDeleted && x.StartDate <= now && (x.EndDate == null || x.EndDate > now),
-            null, default, "PlanItem.Plan");
+        var plan = (await userPlans.GetAllAsync(
+                x => x.UserId == userId && !x.IsDeleted && x.StartDate <= now && (x.EndDate == null || x.EndDate > now)
+                     && x.PlanItem.Plan.Product != PlanProduct.Webinar,
+                default, "PlanItem.Plan"))
+            .OrderByDescending(x => x.StartDate).FirstOrDefault();
+        var passStorage = (await ActivePassesAsync(userId)).Select(x => x.PlanItem.StorageMb).DefaultIfEmpty(0).Max();
 
         if (plan is null || plan.PlanItem.Plan.IsFree)
-            return new MeetingLimits(_o.FreeCapacity, _o.FreeMaxMinutes, plan?.PlanItem.Plan.Title ?? "رایگان", _o.FreeStorageMb);
+            return new MeetingLimits(_o.FreeCapacity, _o.FreeMaxMinutes, plan?.PlanItem.Plan.Title ?? "رایگان", Math.Max(_o.FreeStorageMb, passStorage), _o.FreeMaxCameras);
 
-        return new MeetingLimits(plan.PlanItem.CountOfUsers, plan.PlanItem.MaxMeetingMinutes, plan.PlanItem.Plan.Title, plan.PlanItem.StorageMb);
+        return new MeetingLimits(plan.PlanItem.CountOfUsers, plan.PlanItem.MaxMeetingMinutes, plan.PlanItem.Plan.Title,
+            Math.Max(plan.PlanItem.StorageMb, passStorage), plan.PlanItem.MaxCameras);
+    }
+
+    public async Task<List<WebinarPass>> GetUnusedPassesAsync(int userId)
+    {
+        var passes = await ActivePassesAsync(userId);
+        if (passes.Count == 0) return [];
+
+        // a canceled webinar gives its pass back; one that ever went live does not, even if deleted later
+        var used = (await meetings.GetAllAsync(x => x.HostUserId == userId && x.UserPlanId != null && x.Status != MeetingStatus.Canceled
+                                                    && (x.StartedAt != null || !x.IsDeleted)))
+            .Select(x => x.UserPlanId!.Value).ToHashSet();
+
+        return passes.Where(x => !used.Contains(x.Id))
+            .Select(x => new WebinarPass(x.Id, x.PlanItem.Plan.Title, x.PlanItem.CountOfUsers, x.PlanItem.MaxCameras))
+            .ToList();
+    }
+
+    private async Task<List<UserPlan>> ActivePassesAsync(int userId)
+    {
+        var now = DateTime.Now;
+        return (await userPlans.GetAllAsync(
+            x => x.UserId == userId && !x.IsDeleted && x.StartDate <= now && (x.EndDate == null || x.EndDate > now)
+                 && x.PlanItem.Plan.Product == PlanProduct.Webinar,
+            default, "PlanItem.Plan")).ToList();
+    }
+
+    /// <summary>A session bought with a pass keeps that pass's ceilings; any other follows the host's subscription.</summary>
+    private async Task<MeetingLimits> LimitsForAsync(Meeting m)
+    {
+        if (m.UserPlanId is not { } passId) return await GetLimitsAsync(m.HostUserId);
+        var pass = await userPlans.FirstOrDefaultAsync(x => x.Id == passId && x.UserId == m.HostUserId, null, default, "PlanItem.Plan");
+        return pass is null
+            ? await GetLimitsAsync(m.HostUserId)
+            : new MeetingLimits(pass.PlanItem.CountOfUsers, pass.PlanItem.MaxMeetingMinutes, pass.PlanItem.Plan.Title, pass.PlanItem.StorageMb, pass.PlanItem.MaxCameras);
     }
 
     #endregion
@@ -287,12 +328,12 @@ public class MeetingService(
         p.Status = ParticipantStatus.Admitted;
         await participants.SaveChangesAsync();
 
-        var viewer = m.Type == MeetingType.Webinar && !p.IsHost;
+        var (mic, camera, share, chat) = Rights(m, p);
         var ttl = m.ExpiresAt is { } stop ? stop - DateTime.Now : TimeSpan.FromHours(8);
         return Result.Success(new RoomAccessViewModel
         {
             Url = liveKit.ClientUrl,
-            Token = liveKit.CreateToken(m.Code, $"p{p.Id}", p.DisplayName, p.IsHost, m.AllowMic && !viewer, m.AllowCamera && !viewer, m.AllowShare && !viewer, m.AllowChat, ttl),
+            Token = liveKit.CreateToken(m.Code, Identity(p), p.DisplayName, p.IsHost, mic, camera, share, chat, ttl),
             IsHost = p.IsHost,
             Name = p.DisplayName,
             ExpiresAt = m.ExpiresAt
@@ -304,8 +345,9 @@ public class MeetingService(
         var p = await participants.FirstOrDefaultAsync(x => x.Key == key && x.Meeting.Code == code && x.Status == ParticipantStatus.Admitted, null, default, "Meeting");
         return p is null ? null : new MeetingRoomViewModel
         {
-            Code = p.Meeting.Code, Title = p.Meeting.Title, IsHost = p.IsHost,
-            AutoRecord = p.Meeting.AutoRecord, AllowChat = p.IsHost || p.Meeting.AllowChat, IsLocked = p.Meeting.IsLocked, IsViewer = p.Meeting.Type == MeetingType.Webinar && !p.IsHost
+            Code = p.Meeting.Code, Title = p.Meeting.Title, IsHost = p.IsHost, MaxCameras = p.Meeting.MaxCameras,
+            AutoRecord = p.Meeting.AutoRecord, AllowChat = p.IsHost || p.Meeting.AllowChat, IsLocked = p.Meeting.IsLocked, IsViewer = p.Meeting.Type == MeetingType.Webinar && !p.IsHost,
+            IsWebinar = p.Meeting.Type == MeetingType.Webinar, ChatClosed = p.Meeting.ChatClosed
         };
     }
 
@@ -352,13 +394,13 @@ public class MeetingService(
         p.Status = ParticipantStatus.Denied;
         p.LeftAt = DateTime.Now;
         await participants.SaveChangesAsync();
-        await TryAsync(() => liveKit.RemoveParticipantAsync(m!.Code, $"p{p.Id}"));
+        await TryAsync(() => liveKit.RemoveParticipantAsync(m!.Code, Identity(p)));
         return Result.Success();
     }
 
     public async Task<string> CreateSessionAsync(Meeting m)
     {
-        var limits = await GetLimitsAsync(m.HostUserId);
+        var limits = await LimitsForAsync(m);
         m.Code = await NewCodeAsync();
         m.Status = MeetingStatus.Scheduled;
         m.DurationMinutes = limits.MaxMinutes > 0 ? Math.Min(m.DurationMinutes, limits.MaxMinutes) : m.DurationMinutes;
@@ -404,11 +446,47 @@ public class MeetingService(
     {
         var m = await FindHostedAsync(code, userId);
         if (m is null) return Result.Failure("جلسه پیدا نشد.");
-        var hostIds = (await participants.GetAllAsync(x => x.MeetingId == m.Id && x.IsHost)).Select(x => $"p{x.Id}").ToHashSet();
-        if (participantId is { } id && hostIds.Contains($"p{id}")) return Result.Failure("میزبان را نمی‌توان بی‌صدا کرد.");
+        var hostIds = (await participants.GetAllAsync(x => x.MeetingId == m.Id && x.IsHost)).Select(Identity).ToHashSet();
+        if (participantId is { } id && hostIds.Contains($"h{id}")) return Result.Failure("میزبان را نمی‌توان بی‌صدا کرد.");
         try { await liveKit.MuteMicrophonesAsync(m.Code, participantId is { } one ? $"p{one}" : null, hostIds); }
         catch (HttpRequestException e) { logger.LogWarning(e, "mute failed"); return Result.Failure("سرور جلسه در دسترس نیست."); }
         return Result.Success();
+    }
+
+    /// <summary>Closes or opens the chat for one attendee, or for everybody but the host when participantId is null.</summary>
+    public async Task<Result> SetChatAsync(string code, int userId, int? participantId, bool blocked)
+    {
+        var m = await FindHostedAsync(code, userId);
+        if (m is null) return Result.Failure("جلسه پیدا نشد.");
+
+        var people = await participants.GetAllAsync(x => x.MeetingId == m.Id && !x.IsHost && x.Status == ParticipantStatus.Admitted
+                                                        && (participantId == null || x.Id == participantId));
+        if (participantId is null)
+        {
+            m.ChatClosed = blocked;
+            meetings.Update(m);
+        }
+        else
+        {
+            if (people.Count == 0) return Result.Failure("شرکت‌کننده پیدا نشد.");
+            people[0].ChatBlocked = blocked;
+            participants.UpdateRange(people);
+        }
+        await meetings.SaveChangesAsync();
+        return await PushRightsAsync(m, people);
+    }
+
+    /// <summary>Lets one webinar attendee use their microphone and camera, or takes that back.</summary>
+    public async Task<Result> SetSpeakAsync(string code, int userId, int participantId, bool allow)
+    {
+        var m = await FindHostedAsync(code, userId);
+        var p = m is not { Type: MeetingType.Webinar } ? null
+            : await participants.FirstOrDefaultAsync(x => x.Id == participantId && x.MeetingId == m.Id && !x.IsHost && x.Status == ParticipantStatus.Admitted);
+        if (p is null) return Result.Failure("شرکت‌کننده پیدا نشد.");
+
+        p.CanSpeak = allow;
+        await participants.SaveChangesAsync();
+        return await PushRightsAsync(m!, [p]);
     }
 
     public async Task<Result> EndAsync(string code, int userId)
@@ -457,7 +535,8 @@ public class MeetingService(
     {
         // Room first: if LiveKit is down the meeting stays "scheduled" and the host can simply try again.
         await liveKit.CreateRoomAsync(m.Code, m.MaxParticipants);
-        var limits = await GetLimitsAsync(m.HostUserId);
+        var limits = await LimitsForAsync(m);
+        m.MaxCameras = limits.MaxCameras;
         m.Status = MeetingStatus.Live;
         m.StartedAt = DateTime.Now;
         m.ExpiresAt = limits.MaxMinutes > 0 ? DateTime.Now.AddMinutes(limits.MaxMinutes) : null;
@@ -471,11 +550,46 @@ public class MeetingService(
         m.EndedAt = DateTime.Now;
         meetings.Update(m);
 
+        // a spent pass stops lending its recording storage; the week leaves time to upload and download
+        if (m.UserPlanId is { } passId && await userPlans.FirstOrDefaultAsync(x => x.Id == passId) is { } pass)
+            pass.EndDate = m.EndedAt.Value.AddDays(7);
+
         var open = await participants.GetAllAsync(x => x.MeetingId == m.Id && x.Status != ParticipantStatus.Left && x.Status != ParticipantStatus.Denied);
         foreach (var p in open) { p.Status = ParticipantStatus.Left; p.LeftAt = m.EndedAt; }
         participants.UpdateRange(open);
         await meetings.SaveChangesAsync();
         await TryAsync(() => liveKit.DeleteRoomAsync(m.Code));
+    }
+
+    // the host's identity starts with "h" so the room knows who the teacher is, whatever name they use
+    private static string Identity(MeetingParticipant p) => $"{(p.IsHost ? "h" : "p")}{p.Id}";
+
+    private static (bool Mic, bool Camera, bool Share, bool Chat) Rights(Meeting m, MeetingParticipant p)
+    {
+        if (p.IsHost) return (true, true, true, true);
+        var chat = m.AllowChat && !m.ChatClosed && !p.ChatBlocked;
+        return m.Type == MeetingType.Webinar
+            ? (p.CanSpeak, p.CanSpeak, false, chat)
+            : (m.AllowMic, m.AllowCamera, m.AllowShare, chat);
+    }
+
+    // shortcut: one call per attendee; batch it if webinars grow to hundreds
+    private async Task<Result> PushRightsAsync(Meeting m, IEnumerable<MeetingParticipant> people)
+    {
+        try
+        {
+            foreach (var p in people)
+            {
+                var (mic, camera, share, chat) = Rights(m, p);
+                await liveKit.UpdatePermissionsAsync(m.Code, Identity(p), mic, camera, share, chat);
+            }
+        }
+        catch (HttpRequestException e)
+        {
+            logger.LogWarning(e, "permission change failed");
+            return Result.Failure("سرور جلسه در دسترس نیست.");
+        }
+        return Result.Success();
     }
 
     private async Task TryAsync(Func<Task> call)

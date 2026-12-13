@@ -17,7 +17,7 @@ namespace TalkifySite.Data.Migrations
         {
 #pragma warning disable 612, 618
             modelBuilder
-                .HasAnnotation("ProductVersion", "9.0.11")
+                .HasAnnotation("ProductVersion", "10.0.16")
                 .HasAnnotation("Relational:MaxIdentifierLength", 128);
 
             SqlServerModelBuilderExtensions.UseIdentityColumns(modelBuilder);
@@ -177,6 +177,69 @@ namespace TalkifySite.Data.Migrations
                     b.HasKey("Id");
 
                     b.ToTable("WhyUs");
+                });
+
+            modelBuilder.Entity("TalkifySite.Domain.Models.Api.ApiRequest", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<int?>("AdminId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("ApiRequestStatus")
+                        .HasColumnType("int");
+
+                    b.Property<long?>("ContractAmount")
+                        .HasColumnType("bigint");
+
+                    b.Property<string>("ContractDetails")
+                        .HasMaxLength(4000)
+                        .HasColumnType("nvarchar(4000)");
+
+                    b.Property<DateTime>("CreatedDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime?>("DeletedDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("Mobile")
+                        .IsRequired()
+                        .HasMaxLength(13)
+                        .HasColumnType("nvarchar(13)");
+
+                    b.Property<string>("Note")
+                        .HasMaxLength(2000)
+                        .HasColumnType("nvarchar(2000)");
+
+                    b.Property<int>("Plan")
+                        .HasColumnType("int");
+
+                    b.Property<string>("SmsText")
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
+
+                    b.Property<string>("UserDescription")
+                        .IsRequired()
+                        .HasMaxLength(2000)
+                        .HasColumnType("nvarchar(2000)");
+
+                    b.Property<int?>("UserId")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("AdminId");
+
+                    b.HasIndex("UserId");
+
+                    b.ToTable("ApiRequest", (string)null);
                 });
 
             modelBuilder.Entity("TalkifySite.Domain.Models.Blog.Blog", b =>
@@ -562,6 +625,14 @@ namespace TalkifySite.Data.Migrations
                         {
                             Id = (short)6,
                             CaptchaSection = 5,
+                            CaptchaType = 3,
+                            CreatedDate = new DateTime(1988, 11, 23, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            IsDeleted = false
+                        },
+                        new
+                        {
+                            Id = (short)7,
+                            CaptchaSection = 6,
                             CaptchaType = 3,
                             CreatedDate = new DateTime(1988, 11, 23, 0, 0, 0, 0, DateTimeKind.Unspecified),
                             IsDeleted = false
@@ -1225,6 +1296,9 @@ namespace TalkifySite.Data.Migrations
                     b.Property<bool>("AutoRecord")
                         .HasColumnType("bit");
 
+                    b.Property<bool>("ChatClosed")
+                        .HasColumnType("bit");
+
                     b.Property<string>("Code")
                         .IsRequired()
                         .HasMaxLength(20)
@@ -1258,6 +1332,9 @@ namespace TalkifySite.Data.Migrations
                     b.Property<bool>("IsLocked")
                         .HasColumnType("bit");
 
+                    b.Property<int>("MaxCameras")
+                        .HasColumnType("int");
+
                     b.Property<int>("MaxParticipants")
                         .HasColumnType("int");
 
@@ -1288,6 +1365,9 @@ namespace TalkifySite.Data.Migrations
                     b.Property<int>("Type")
                         .HasColumnType("int");
 
+                    b.Property<int?>("UserPlanId")
+                        .HasColumnType("int");
+
                     b.Property<bool>("WaitingRoom")
                         .HasColumnType("bit");
 
@@ -1308,6 +1388,12 @@ namespace TalkifySite.Data.Migrations
                         .HasColumnType("int");
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<bool>("CanSpeak")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("ChatBlocked")
+                        .HasColumnType("bit");
 
                     b.Property<DateTime>("CreatedDate")
                         .HasColumnType("datetime2");
@@ -3328,6 +3414,41 @@ namespace TalkifySite.Data.Migrations
                             IsDeleted = false,
                             ParentId = (short)361,
                             UniqueName = "UserActivityDetail"
+                        },
+                        new
+                        {
+                            Id = (short)371,
+                            CreatedDate = new DateTime(1988, 11, 23, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            DisplayName = "مدیریت درخواست‌های وب‌سرویس",
+                            IsDeleted = false,
+                            UniqueName = "ApiRequestManagement"
+                        },
+                        new
+                        {
+                            Id = (short)372,
+                            CreatedDate = new DateTime(1988, 11, 23, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            DisplayName = "لیست درخواست‌های وب‌سرویس",
+                            IsDeleted = false,
+                            ParentId = (short)371,
+                            UniqueName = "ApiRequestList"
+                        },
+                        new
+                        {
+                            Id = (short)373,
+                            CreatedDate = new DateTime(1988, 11, 23, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            DisplayName = "ارسال پیامک به متقاضی",
+                            IsDeleted = false,
+                            ParentId = (short)371,
+                            UniqueName = "SendApiRequestSms"
+                        },
+                        new
+                        {
+                            Id = (short)374,
+                            CreatedDate = new DateTime(1988, 11, 23, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            DisplayName = "ثبت نتیجه و قرارداد",
+                            IsDeleted = false,
+                            ParentId = (short)371,
+                            UniqueName = "UpdateApiRequest"
                         });
                 });
 
@@ -4140,6 +4261,26 @@ namespace TalkifySite.Data.Migrations
                         {
                             PermissionId = (short)363,
                             RoleId = (short)1
+                        },
+                        new
+                        {
+                            PermissionId = (short)371,
+                            RoleId = (short)1
+                        },
+                        new
+                        {
+                            PermissionId = (short)372,
+                            RoleId = (short)1
+                        },
+                        new
+                        {
+                            PermissionId = (short)373,
+                            RoleId = (short)1
+                        },
+                        new
+                        {
+                            PermissionId = (short)374,
+                            RoleId = (short)1
                         });
                 });
 
@@ -4208,6 +4349,9 @@ namespace TalkifySite.Data.Migrations
                     b.Property<string>("PlanIcon")
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<int>("Product")
+                        .HasColumnType("int");
+
                     b.Property<string>("ShortDescription")
                         .HasMaxLength(300)
                         .HasColumnType("nvarchar(300)");
@@ -4258,6 +4402,9 @@ namespace TalkifySite.Data.Migrations
                     b.Property<bool>("IsDeleted")
                         .HasColumnType("bit");
 
+                    b.Property<int>("MaxCameras")
+                        .HasColumnType("int");
+
                     b.Property<int>("MaxMeetingMinutes")
                         .HasColumnType("int");
 
@@ -4267,8 +4414,8 @@ namespace TalkifySite.Data.Migrations
                     b.Property<int>("PlanLength")
                         .HasColumnType("int");
 
-                    b.Property<int>("Price")
-                        .HasColumnType("int");
+                    b.Property<long>("Price")
+                        .HasColumnType("bigint");
 
                     b.Property<int>("StorageMb")
                         .HasColumnType("int");
@@ -5907,6 +6054,19 @@ namespace TalkifySite.Data.Migrations
                     b.HasIndex("WalletTransactionId");
 
                     b.ToTable("WalletTransactionAudits");
+                });
+
+            modelBuilder.Entity("TalkifySite.Domain.Models.Api.ApiRequest", b =>
+                {
+                    b.HasOne("TalkifySite.Domain.Models.User.User", null)
+                        .WithMany()
+                        .HasForeignKey("AdminId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("TalkifySite.Domain.Models.User.User", null)
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Restrict);
                 });
 
             modelBuilder.Entity("TalkifySite.Domain.Models.Blog.Blog", b =>

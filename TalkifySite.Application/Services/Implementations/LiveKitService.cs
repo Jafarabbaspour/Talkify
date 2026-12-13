@@ -21,10 +21,7 @@ public class LiveKitService(IOptions<LiveKitOptions> options, IHttpClientFactory
 
     public string CreateToken(string room, string identity, string name, bool isHost, bool mic, bool camera, bool share, bool chat, TimeSpan ttl)
     {
-        var sources = new List<string>();
-        if (isHost || mic) sources.Add("microphone");
-        if (isHost || camera) sources.Add("camera");
-        if (isHost || share) { sources.Add("screen_share"); sources.Add("screen_share_audio"); }
+        var sources = Sources(isHost || mic, isHost || camera, isHost || share);
 
         return Sign(new Dictionary<string, object?>
         {
@@ -42,6 +39,33 @@ public class LiveKitService(IOptions<LiveKitOptions> options, IHttpClientFactory
                 ["roomAdmin"] = isHost
             }
         }, ttl);
+    }
+
+    public async Task UpdatePermissionsAsync(string room, string identity, bool mic, bool camera, bool share, bool chat, CancellationToken ct = default)
+    {
+        var sources = Sources(mic, camera, share);
+        // LiveKit replaces the whole permission object: leaving a field out switches it off
+        var permission = new
+        {
+            can_subscribe = true,
+            can_publish = sources.Count > 0,
+            can_publish_sources = sources.Select(x => x.ToUpperInvariant()).ToArray(),
+            can_publish_data = chat,
+            can_update_metadata = true
+        };
+        using var response = await SendAsync("UpdateParticipant", new { room, identity, permission },
+            new Dictionary<string, object?> { ["roomAdmin"] = true, ["room"] = room }, ct);
+        // not connected right now: the saved rights go into their next token
+        if (response.StatusCode != System.Net.HttpStatusCode.NotFound) response.EnsureSuccessStatusCode();
+    }
+
+    private static List<string> Sources(bool mic, bool camera, bool share)
+    {
+        var sources = new List<string>();
+        if (mic) sources.Add("microphone");
+        if (camera) sources.Add("camera");
+        if (share) { sources.Add("screen_share"); sources.Add("screen_share_audio"); }
+        return sources;
     }
 
     public Task CreateRoomAsync(string room, int maxParticipants, CancellationToken ct = default) =>

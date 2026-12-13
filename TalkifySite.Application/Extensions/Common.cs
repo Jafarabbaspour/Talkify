@@ -209,6 +209,7 @@ public static class Common
     }
 
     public static string ToPrice(this int value) => value.ToString("#,0");
+    public static string ToPrice(this long value) => value.ToString("#,0");
 
     public static string GenerateSlug(this string title)
     {

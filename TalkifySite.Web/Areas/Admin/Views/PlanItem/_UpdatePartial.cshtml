@@ -58,6 +58,14 @@
             </div>
             <div class="floating-labels col-6 mb-4">
                 <div class="form-group">
+                    <input type="number" min="0" asp-for="MaxCameras" class="form-control">
+                    <span class="bar"></span>
+                    <label asp-for="MaxCameras"></label>
+                    <span asp-validation-for="MaxCameras"></span>
+                </div>
+            </div>
+            <div class="floating-labels col-6 mb-4">
+                <div class="form-group">
                     <input type="number" asp-for="Price" class="form-control">
                     <span class="bar"></span>
                     <label asp-for="Price"></label>

@@ -64,7 +64,7 @@ public class NovinoPayGatewayStrategy : IPaymentGatewayStrategy
         NovinoStartPayRequest requestDto = new()
         {
             MerchantId = gateway.MerchantId,
-            Amount = (int)paymentModel.PaymentRequest.Price.ConvertToRial(),
+            Amount = (long)paymentModel.PaymentRequest.Price.ConvertToRial(),
             CallbackUrl = paymentModel.PaymentRequest.CallbackUrl,
         };
 
@@ -142,7 +142,7 @@ public class NovinoPayGatewayStrategy : IPaymentGatewayStrategy
                  NovinoVerifyRequest request = new()
                  {
                      MerchantId = gateway.MerchantId,
-                     Amount = (int)callbackModel.Price,
+                     Amount = (long)callbackModel.Price,
                      Authority = authority,
                  };
 
@@ -162,7 +162,7 @@ public class NovinoPayGatewayStrategy : IPaymentGatewayStrategy
                  {
                      var data = response.Result.Data;
 
-                     if (data.Amount != (int)callbackModel.Price ||
+                     if (data.Amount != (long)callbackModel.Price ||
                          data.Authority != authority ||
                          string.IsNullOrWhiteSpace(data.ReferenceId))
                      {

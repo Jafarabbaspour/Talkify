@@ -42,6 +42,7 @@ public class AdminSideCreatePaymentGatewayViewModel
 public class PaymentGatewayInfoViewModel
 {
     public string Title { get; set; }
+    public string? Image { get; set; }
     public short Id { get; set; }
 
     [Display(Name = "نوع")]

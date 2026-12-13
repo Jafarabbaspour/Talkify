@@ -1,0 +1,16 @@
+@using TalkifySite.Application.Statics
+@model List<TalkifySite.Domain.ViewModels.PaymentGateway.PaymentGatewayInfoViewModel>
+@if (Model.Count > 0)
+{
+    @* the site's default gateway comes first in the list, so it starts selected *@
+    <div class="gateways" role="radiogroup" aria-label="درگاه پرداخت">
+        @foreach (var g in Model)
+        {
+            <label class="gateway" title="@g.Title">
+                <input class="visually-hidden" type="radio" name="gatewayId" value="@g.Id" checked="@(g == Model[0])">
+                @if (string.IsNullOrEmpty(g.Image)) { <span>@g.Title</span> }
+                else { <img src="@(FilePaths.PaymentGatewayPath + g.Image)" alt="@g.Title" width="80" height="56"> }
+            </label>
+        }
+    </div>
+}
