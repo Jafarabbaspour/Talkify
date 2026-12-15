@@ -7,12 +7,14 @@
     ViewData["Title"] = Model.Id == 0 ? "اتاق تازه" : "ویرایش اتاق";
 }
 <div class="page-head"><div><h1>@ViewData["Title"]</h1><p>لینک اتاق پس از ساخت ثابت می‌ماند.</p></div></div>
-<form class="tk-card" method="post" asp-action="Edit" novalidate>
+<form class="tk-card form-narrow" method="post" asp-action="Edit" novalidate>
     <input type="hidden" asp-for="Id">
     <div asp-validation-summary="ModelOnly" class="text-danger"></div>
     <div class="row g-3">
+        <h2 class="form-sec"><b>۱</b>اطلاعات اتاق</h2>
         <div class="col-12"><label class="form-label" asp-for="Name">نام اتاق</label><input class="form-control" asp-for="Name" maxlength="100" required><span class="text-danger" asp-validation-for="Name"></span></div>
         <div class="col-12"><label class="form-label" asp-for="Description">توضیحات</label><textarea class="form-control" asp-for="Description" rows="2" maxlength="500"></textarea></div>
+        <h2 class="form-sec"><b>۲</b>ظرفیت و دسترسی</h2>
         <div class="col-md-6"><label class="form-label" asp-for="Capacity">ظرفیت</label><input class="persian-number form-control" asp-for="Capacity" type="text" inputmode="numeric" min="2" max="@limits.Capacity" dir="ltr" required>
             <div class="form-text">سقف طرح «@limits.PlanName»: @limits.Capacity نفر.</div><span class="text-danger" asp-validation-for="Capacity"></span></div>
         <div class="col-md-6"><label class="form-label" asp-for="Access">چه کسی وارد شود؟</label>

@@ -14,16 +14,11 @@ public class PaymentGateway:BaseEntity<short>
 
     public string TerminalId { get; set; }
 
-    public string? AdditionalData { get; set; }
-
     public string Image { get; set; }
 
     public PaymentGatewayType GatewayType { get; set; }
 
     public bool IsDefault { get; set; }
-
-    /// <summary>Used when the default gateway cannot open a payment page.</summary>
-    public bool IsBackup { get; set; }
 
     public bool IsActive { get; set; }
 

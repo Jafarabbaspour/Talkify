@@ -7,5 +7,8 @@ public enum PaymentRequestType
     [Display(Name = "شارژ کیف پول")]
     Wallet , 
     [Display(Name = "خرید پلن")]
-    Order 
+    Order,
+
+    [Display(Name = "فاکتور رسمی")]
+    OfficialInvoice
 }

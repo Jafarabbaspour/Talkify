@@ -8,31 +8,47 @@
 }
 <div class="page-head"><div><h1>کیف پول</h1><p>اعتبار برای خرید طرح.</p></div></div>
 <div class="row g-3">
-    <div class="col-lg-4"><section class="tk-card h-100"><div class="card-head"><h2>موجودی</h2></div><strong class="fs-3">@balance.ToString("N0")</strong> <span class="text-secondary">تومان</span>
+    <div class="col-lg-5">
+        <div class="wl-card" aria-label="موجودی کیف پول">
+            <div class="wl-top"><span class="wl-chip" aria-hidden="true"></span><svg class="ico wl-logo" aria-hidden="true"><use href="#i-wallet"/></svg></div>
+            <small>موجودی شما</small>
+            <strong><bdi>@balance.ToString("N0")</bdi> <span>تومان</span></strong>
+            <div class="wl-foot"><span dir="ltr">Talkify Wallet</span><span class="wl-dots" aria-hidden="true"><i></i><i></i></span></div>
+        </div>
+        <section class="tk-card mt-3"><div class="card-head"><h2>شارژ کیف پول</h2></div>
         @if (gateways.Count == 0)
         {
-            <p class="text-secondary small mt-3 mb-0">در حال حاضر شارژ آنلاین در دسترس نیست.</p>
+            <p class="text-secondary small mb-0">در حال حاضر شارژ آنلاین در دسترس نیست.</p>
         }
         else
         {
-            <form method="post" asp-action="Charge" class="mt-3">
+            <form method="post" asp-action="Charge">
                 <label class="form-label" for="Amount">مبلغ شارژ (تومان)</label>
-                <input class="persian-number-formatted form-control mb-2" id="Amount" name="Amount" type="text" inputmode="numeric" min="10000" max="1000000000" step="1000" dir="ltr" value="100000" required>
+                <div class="wl-quick" role="group" aria-label="مبلغ‌های پیشنهادی">
+                    @foreach (var q in new[] { 100000, 200000, 500000, 1000000 })
+                    {
+                        <button type="button" onclick="const i = document.getElementById('Amount'); i.value = '@q'; i.dispatchEvent(new Event('input', { bubbles: true }))">@q.ToString("N0")</button>
+                    }
+                </div>
+                <input class="persian-number-formatted form-control mb-3" id="Amount" name="Amount" type="text" inputmode="numeric" min="10000" max="1000000000" step="1000" dir="ltr" value="100000" required>
                 <span class="form-label d-block">درگاه</span>
                 <div class="mb-3"><partial name="_GatewayPicker" model="gateways" /></div>
-                <button class="btn btn-primary w-100" type="submit">شارژ با درگاه</button>
+                <button class="btn btn-primary w-100 btn-lg" type="submit">شارژ کیف پول</button>
             </form>
-        }</section></div>
-    <div class="col-lg-8"><section class="tk-card h-100"><div class="card-head"><h2>تراکنش‌ها</h2></div>
-        <div class="table-responsive"><table class="table align-middle mb-0"><thead><tr><th scope="col">شرح</th><th scope="col">کد پیگیری</th><th scope="col">تاریخ</th><th scope="col">مبلغ (تومان)</th></tr></thead><tbody>
+        }
+        </section>
+    </div>
+    <div class="col-lg-7"><section class="tk-card h-100"><div class="card-head"><h2>تراکنش‌ها</h2></div>
+        <ul class="tx-list">
         @foreach (var t in Model.Entities)
         {
             var plus = t.Type == WalletTransactionType.Deposit;
-            <tr><td>@(t.Description ?? (plus ? "واریز" : "برداشت"))</td><td><bdi data-no-persian>@t.TrackingCode</bdi></td><td><bdi>@t.CreatedDate.ToShamsiDateTime()</bdi></td>
-                <td class="@(plus ? "text-success" : "text-danger")"><bdi>@(plus ? "+" : "−")@t.Price.ToString("N0")</bdi></td></tr>
+            <li><span class="tx-ico @(plus ? "in" : "out")">@if (plus) {<svg class="ico" aria-hidden="true"><use href="#i-arrow"/></svg>} else {<svg class="ico" aria-hidden="true"><use href="#i-arrow"/></svg>}</span>
+                <div class="grow"><strong>@(t.Description ?? (plus ? "واریز" : "برداشت"))</strong><small><bdi>@t.CreatedDate.ToShamsiDateTime()</bdi> · کد <bdi data-no-persian>@t.TrackingCode</bdi></small></div>
+                <b class="@(plus ? "text-success" : "text-danger")"><bdi>@(plus ? "+" : "−")@t.Price.ToString("N0")</bdi></b></li>
         }
-        @if (Model.Entities.Count == 0) { <tr><td colspan="4" class="text-center text-secondary py-4">تراکنشی نیست.</td></tr> }
-        </tbody></table></div>
+        @if (Model.Entities.Count == 0) { <li class="text-center text-secondary py-4 d-block">تراکنشی نیست.</li> }
+        </ul>
         @if (Model.PageCount > 1) {
             <nav class="mt-3 d-flex gap-2 justify-content-center" aria-label="صفحه‌بندی">
                 @if (Model.Page > 1) { <a class="btn btn-outline-secondary btn-sm" asp-action="Index" asp-route-page="@(Model.Page - 1)">قبلی</a> }

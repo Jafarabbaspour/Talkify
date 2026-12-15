@@ -17,6 +17,7 @@ public class OrderFinalizePaymentStrategy(
     IWalletTransactionRepository walletTransactionRepository,
     IWalletRepository walletRepository,
     IOrderService orderService,
+    IOfficialInvoiceService officialInvoiceService,
     IPaymentSmsService paymentSmsService) : IFinalizePaymentStrategy
 {
     public async Task<Result> FinalizePaymentAsync(VerifyPaymentViewModel request)
@@ -25,8 +26,8 @@ public class OrderFinalizePaymentStrategy(
             x => x.Id == request.PaymentRequestId);
 
         if (paymentRequest is null ||
-            paymentRequest.Type != PaymentRequestType.Order ||
-            request.RequestType != PaymentRequestType.Order)
+            paymentRequest.Type == PaymentRequestType.Wallet ||
+            request.RequestType != paymentRequest.Type)
         {
             return Result.Failure(
                 ErrorMessages.PaymentDiscrepancyOfInformationError);
@@ -111,7 +112,10 @@ public class OrderFinalizePaymentStrategy(
         // Step 2: create the order and take the order amount back out of the wallet.
         try
         {
-            var result = await orderService.CreateAfterPaymentAsync(paymentRequest.Id);
+            var isOfficialInvoice = paymentRequest.Type == PaymentRequestType.OfficialInvoice;
+            var result = isOfficialInvoice
+                ? await officialInvoiceService.CompleteAfterPaymentAsync(paymentRequest.Id)
+                : await orderService.CreateAfterPaymentAsync(paymentRequest.Id);
 
             if (result.IsFailure)
                 return await OrderFailedAsync(paymentRequest,
@@ -119,7 +123,7 @@ public class OrderFinalizePaymentStrategy(
                         ? result.Message
                         : ErrorMessages.OrderFailedMoneyInWallet);
 
-            await paymentSmsService.SendAsync(paymentRequest, string.Format(SmsMessages.OrderPaymentSucceeded,
+            await paymentSmsService.SendAsync(paymentRequest, string.Format(isOfficialInvoice ? SmsMessages.OfficialInvoicePaymentSucceeded : SmsMessages.OrderPaymentSucceeded,
                 paymentRequest.Price.ToToman().Trim(), paymentRequest.RefId));
 
             return result;
@@ -132,8 +136,11 @@ public class OrderFinalizePaymentStrategy(
 
     private async Task<Result> OrderFailedAsync(PaymentRequest paymentRequest, string message)
     {
-        await paymentSmsService.SendAsync(paymentRequest, string.Format(SmsMessages.OrderFailedMoneyInWallet,
+        var isOfficialInvoice = paymentRequest.Type == PaymentRequestType.OfficialInvoice;
+        await paymentSmsService.SendAsync(paymentRequest, string.Format(
+            isOfficialInvoice ? SmsMessages.OfficialInvoiceFailedMoneyInWallet : SmsMessages.OrderFailedMoneyInWallet,
             paymentRequest.Price.ToToman().Trim(), paymentRequest.RefId));
+        if (isOfficialInvoice) message = ErrorMessages.OfficialInvoiceFailedMoneyInWallet;
 
         return Result.Failure(message);
     }

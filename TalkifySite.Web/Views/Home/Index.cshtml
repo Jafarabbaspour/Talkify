@@ -1,5 +1,6 @@
 ﻿@{
     ViewData["Title"] = "جلسه آنلاین، گفتگو و همکاری تیمی";
+    ViewData["AlertsInPage"] = true; // the alerts sit under the banner below, not above the page
 }
 <section class="hero">
     <div class="fx" aria-hidden="true">
@@ -9,7 +10,7 @@
     </div>
     <div class="hero-grid">
       <div class="hero-copy">
-        <span class="chip"><span class="tk-badge">جدید</span> وبینار تا <bdi>۵۰۰</bdi> شرکت‌کننده</span>
+        <span class="chip"><span class="tk-badge">جدید</span> وبینار با بیش از <bdi>۵۰۰</bdi> شرکت‌کننده</span>
         <h1>
           <span class="visually-hidden">یک لینک برای جلسه، وبینار، کلاس و مشاوره</span>
           <span aria-hidden="true">یک لینک برای
@@ -38,19 +39,19 @@
             <button type="button" class="leave">ترک جلسه</button>
           </div>
         </div>
-        <div class="float one"><span class="tk-icon"><svg class="ico" aria-hidden="true"><use href="#i-chat"/></svg></span><span><strong>محمد:</strong> فایل را فرستادم</span></div>
+        <div class="float one"><span class="tk-icon"><svg class="ico" aria-hidden="true"><use href="#i-chat"/></svg></span><span><strong>محمد:</strong> صدایتان عالی است</span></div>
         <div class="float two"><span class="tk-icon"><svg class="ico" aria-hidden="true"><use href="#i-users"/></svg></span><span><bdi>۱۲</bdi> نفر در جلسه</span></div>
       </div>
     </div>
   </section>
 
 @await Component.InvokeAsync("ReportageBanner", new { placement = TalkifySite.Domain.Enums.Reportage.ReportagePlacement.HomeUnderHero })
-@await Component.InvokeAsync("SiteAlerts", new { destination = TalkifySite.Domain.Enums.SiteAlerts.SiteAlertDestination.HomeUnderHero })
+@await Component.InvokeAsync("SiteAlerts", new { destination = TalkifySite.Domain.Enums.SiteAlerts.SiteAlertDestination.HomeUnderHero, withAllPages = true })
 <section aria-label="مناسب برای">
     <div class="marquee"><div class="marquee-track"><div class="strip"><span>شرکت‌ها</span><span>تیم‌های دورکار</span><span>مشاوران و مربیان</span><span>مراکز آموزشی</span><span>برگزارکنندگان رویداد</span><span>فریلنسرها</span></div><div class="strip" aria-hidden="true"><span>شرکت‌ها</span><span>تیم‌های دورکار</span><span>مشاوران و مربیان</span><span>مراکز آموزشی</span><span>برگزارکنندگان رویداد</span><span>فریلنسرها</span></div></div></div>
   </section>
 
-<section aria-label="تاکیفای در یک نگاه (داده نمونه)"><div class="stats"><div class="reveal"><strong><bdi data-count="500">۵۰۰</bdi>+</strong><span>ظرفیت وبینار</span></div><div class="reveal"><strong><bdi data-count="49">۴۹</bdi></strong><span>تصویر همزمان</span></div><div class="reveal"><strong><bdi data-count="14">۱۴</bdi></strong><span>ابزار همکاری</span></div><div class="reveal"><strong><bdi data-count="3">۳</bdi></strong><span>گام تا اولین جلسه</span></div></div></section>
+<section aria-label="تاکیفای در یک نگاه"><div class="stats"><div class="reveal"><strong><bdi data-count="500">۵۰۰</bdi>+</strong><span>ظرفیت وبینار</span></div><div class="reveal"><strong><bdi data-count="12">۱۲</bdi></strong><span>تصویر همزمان</span></div><div class="reveal"><strong><bdi data-count="14">۱۴</bdi></strong><span>ابزار همکاری</span></div><div class="reveal"><strong><bdi data-count="3">۳</bdi></strong><span>گام تا اولین جلسه</span></div></div></section>
 
 @await Component.InvokeAsync("MainPageSoftwareFeatures")
 
@@ -61,6 +62,7 @@
 <section id="security">
     <div class="cta-box safety reveal">
       <div><h2>امنیت و حریم خصوصی</h2><p>رمز جلسه، اتاق انتظار، قفل جلسه و کنترل دسترسی در دست میزبان است.</p></div>
+      <svg class="safety-icon" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M32 6 10 14v16c0 14 9 24 22 28 13-4 22-14 22-28V14L32 6Z" fill="currentColor" fill-opacity=".12"/><rect x="22" y="28" width="20" height="15" rx="3"/><path d="M26 28v-5a6 6 0 0 1 12 0v5"/><circle cx="32" cy="35.5" r="1.8" fill="currentColor"/></svg>
     </div>
   </section>
 
@@ -81,7 +83,7 @@
 <section id="start">
     <div class="start-band reveal">
       <div><h2>جلسه بعدی را همین‌جا برگزار کنید</h2><p>شروع رایگان است و چند ثانیه بیشتر طول نمی‌کشد.</p></div>
-      <div class="d-flex flex-wrap gap-2"><a class="btn btn-primary btn-lg" href="/register">شروع رایگان</a><a class="btn btn-outline-secondary btn-lg" href="#features">مشاهده امکانات</a></div>
+      <div class="d-flex flex-wrap gap-2"><a class="btn btn-primary btn-lg" href="/register">شروع رایگان</a><a class="btn btn-outline-secondary btn-lg" asp-controller="Home" asp-action="Features">مشاهده امکانات</a></div>
     </div>
   </section>
 @await Component.InvokeAsync("SiteAlerts", new { destination = TalkifySite.Domain.Enums.SiteAlerts.SiteAlertDestination.HomeAboveFooter })

@@ -39,6 +39,12 @@ public class AdminNotificationService(
             request.UserDescription,
             request.UserId is { } userId ? await AccountNameAsync(userId) : request.Mobile));
 
+    public Task OfficialInvoiceRequestedAsync(Domain.Models.Order.OfficialInvoice invoice, string trackingCode) =>
+        PublishAsync(AdminNotificationType.NewOfficialInvoiceRequest, invoice.Id.ToString(), async () => (
+            "درخواست فاکتور رسمی",
+            $"سفارش {trackingCode} - مبلغ پرداختی {invoice.Amount:#,0} تومان",
+            await AccountNameAsync(invoice.UserId)));
+
     public Task PurchaseCompletedAsync(Domain.Models.Order.Order order) =>
         PublishAsync(AdminNotificationType.NewPurchase, order.Id.ToString(), async () => (
             "خرید جدید",

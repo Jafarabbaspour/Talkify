@@ -20,7 +20,6 @@ public interface IPaymentGatewayService
 
     Task<Result> MarkGatewayAsDefault(short id);
 
-    Task<Result> MarkGatewayAsBackup(short id);
     
     Task<PaymentGatewayViewModel?> GetPaymentGatewayByTypeAsync(PaymentGatewayType type); 
     Task<PaymentGatewayInfoViewModel> GetDefaultGateway();

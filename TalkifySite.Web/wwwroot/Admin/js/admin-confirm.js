@@ -443,6 +443,38 @@ function RemoveCustomersReviewInMainPage(element, requestUrl, formId = null) {
     });
 
 }
+function SetDefaultGateway(requestUrl) {
+    Swal.fire({
+        title: "درگاه پیش فرض",
+        text: "این درگاه پیش فرض شود؟",
+        icon: "question",
+        showCancelButton: true,
+        confirmButtonText: "تایید",
+        cancelButtonText: "لغو",
+    }).then((result) => {
+        if (!result.isConfirmed) return;
+
+        $.ajax({
+            url: requestUrl,
+            type: "Post",
+            data: {__RequestVerificationToken: $('input[name="__RequestVerificationToken"]').first().val()},
+            beforeSend: function () {
+                open_waiting();
+            },
+            success: function (response) {
+                close_waiting();
+                // reload the list: the old default loses its star too
+                ajaxSubstitutionFormId("filter-search");
+                showToaster(response, "success");
+            },
+            error: function (xhr) {
+                close_waiting();
+                showToaster(xhr.responseText, "error");
+            }
+        });
+    });
+}
+
 function ConfirmHardDelete(element, requestUrl, formId = null) {    
     Swal.fire({
         title: "حذف",

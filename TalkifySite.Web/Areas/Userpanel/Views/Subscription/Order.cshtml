@@ -8,5 +8,6 @@
     <dt class="col-sm-3">پایان اشتراک</dt><dd class="col-sm-9">@(Model.ExpireDate?.ToShamsiDateTime() ?? "بدون محدودیت زمانی")</dd>
     <dt class="col-sm-3">قیمت طرح</dt><dd class="col-sm-9">@Model.PlanPrice.ToString("N0") تومان</dd>
     <dt class="col-sm-3">تخفیف</dt><dd class="col-sm-9">@Model.DiscountAmount.ToString("N0") تومان</dd>
-    <dt class="col-sm-3">مبلغ پرداختی</dt><dd class="col-sm-9 fw-bold">@Model.FinalAmount.ToString("N0") تومان</dd>
-</dl><button class="btn btn-outline-secondary mt-3" type="button" onclick="window.print()">چاپ</button></section>
+    @if (Model.TaxAmount + Model.TaxPaidLater > 0) { <dt class="col-sm-3">مالیات بر ارزش افزوده</dt><dd class="col-sm-9">@((Model.TaxAmount + Model.TaxPaidLater).ToString("N0")) تومان</dd> }
+    <dt class="col-sm-3">مبلغ پرداختی</dt><dd class="col-sm-9 fw-bold">@((Model.FinalAmount + Model.TaxPaidLater).ToString("N0")) تومان</dd>
+</dl><div class="d-flex flex-wrap gap-2 mt-3 no-print">@if (Model.FinalAmount > 0) { <a class="btn btn-primary" asp-action="Receipt" asp-route-id="@Model.Id">دریافت PDF رسید پرداخت</a> }<button class="btn btn-outline-secondary" type="button" onclick="window.print()">چاپ</button></div></section>

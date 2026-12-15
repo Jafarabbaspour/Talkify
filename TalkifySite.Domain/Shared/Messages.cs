@@ -50,6 +50,8 @@ public static class ErrorMessages
 
     public const string OrderFailedMoneyInWallet = "پرداخت شما موفق بود و مبلغ به کیف پول شما اضافه شد، اما ثبت سفارش انجام نشد. می‌توانید از صفحه پلن‌ها با موجودی کیف پول دوباره خرید کنید.";
 
+    public const string OfficialInvoiceFailedMoneyInWallet = "پرداخت شما موفق بود و مبلغ به کیف پول شما اضافه شد، اما درخواست فاکتور رسمی ثبت نشد.";
+
     public const string OrderFailedPlaceTakenMoneyInWallet = "پرداخت شما موفق بود و مبلغ به کیف پول شما اضافه شد، اما مهلت نگه‌داشتن جای شما تمام شد و این جا پر شده است. از صفحه خرید پلن، اولین زمان شروع آزاد را رزرو کنید و با موجودی کیف پول پرداخت کنید.";
    
     public const string PaymentCallbackError =

@@ -15,37 +15,23 @@ namespace TalkifySite.Web.Areas.Userpanel.Controllers;
 [AutoValidateAntiforgeryToken]
 public class PasswordController(IUserService users) : UserpanelBaseController
 {
-    private const string CodeSentKey = "PasswordCodeSent";
-
     private int UserId => int.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!);
-
-    [HttpGet]
-    public async Task<IActionResult> Index()
-    {
-        var codeSent = TempData[CodeSentKey] is true;
-        return await PageAsync(codeSent ? "set" : null, codeSent);
-    }
 
     [HttpPost]
     [EnableRateLimiting(SecurityExtensions.PasswordChange)]
     public async Task<IActionResult> Change([IgnoreSanitize][Bind(Prefix = "Change")] ClientChangeCurrentPasswordViewModel model)
     {
         if (!ModelState.IsValid)
-            return await PageAsync("change", false);
+            return BackToProfile("change", FirstError());
 
         var result = await users.ChangePasswordAsync(UserId, model);
         if (result.IsFailure)
-        {
-            ModelState.AddModelError("Change.CurrentPassword", result.Message!);
-            // without a password the change form is not shown, so the field error would not be seen
-            if (!await users.HasPasswordAsync(UserId)) ShowToasterErrorMessage(result.Message!);
-            return await PageAsync("change", false);
-        }
+            return BackToProfile("change", result.Message);
 
         // the stamp changed with the hash: this device gets a new sign-in, all others are signed out
         await HttpContext.SignInUserAsync(result.Value);
         ShowToasterSuccessMessage("رمز تغییر کرد. از دستگاه‌های دیگر خارج شدید.");
-        return RedirectToAction(nameof(Index));
+        return BackToProfile();
     }
 
     /// <summary>Sends a code to the account's own mobile; every call is a paid SMS, so it is rate limited.</summary>
@@ -55,14 +41,11 @@ public class PasswordController(IUserService users) : UserpanelBaseController
     {
         var result = await users.SendConfirmationCodeAsync(UserId);
         if (result.IsFailure)
-            ShowToasterErrorMessage(result.Message!);
-        else
-        {
-            ShowToasterSuccessMessage("کد تأیید پیامک شد.");
-            TempData[CodeSentKey] = true;
-        }
+            return BackToProfile("set", result.Message);
 
-        return RedirectToAction(nameof(Index));
+        ShowToasterSuccessMessage("کد تأیید پیامک شد.");
+        TempData["PasswordCodeSent"] = true;
+        return BackToProfile("set");
     }
 
     [HttpPost]
@@ -70,33 +53,30 @@ public class PasswordController(IUserService users) : UserpanelBaseController
     public async Task<IActionResult> Set([IgnoreSanitize][Bind(Prefix = "Set")] ClientSetPasswordWithCodeViewModel model)
     {
         if (!ModelState.IsValid)
-            return await PageAsync("set", true);
+            return CodeFailed(FirstError());
 
         var result = await users.SetPasswordWithCodeAsync(UserId, model);
         if (result.IsFailure)
-        {
-            ModelState.AddModelError("Set.Code", result.Message!);
-            return await PageAsync("set", true);
-        }
+            return CodeFailed(result.Message);
 
         await HttpContext.SignInUserAsync(result.Value);
         ShowToasterSuccessMessage("رمز تعیین شد. حالا با موبایل و رمز هم وارد می‌شوید.");
-        return RedirectToAction(nameof(Index));
+        return BackToProfile();
     }
 
-    private async Task<IActionResult> PageAsync(string? activeTab, bool codeSent)
+    private string FirstError() => ModelState.Values.SelectMany(v => v.Errors).First().ErrorMessage;
+
+    private IActionResult CodeFailed(string? error)
     {
-        var user = await users.GetByIdForUserPanelAsync(UserId);
-        if (user.IsFailure) return NotFound();
+        TempData["PasswordCodeSent"] = true;
+        return BackToProfile("set", error);
+    }
 
-        var model = new ClientPasswordPageViewModel
-        {
-            HasPassword = await users.HasPasswordAsync(UserId),
-            Mobile = user.Value.Mobile
-        };
-
-        ViewBag.ActiveTab = model.HasPassword ? activeTab ?? "change" : "set";
-        ViewBag.CodeSent = codeSent;
-        return View("Index", model);
+    /// <summary>The forms live in a window of the profile page; a tab name opens it again.</summary>
+    private IActionResult BackToProfile(string? tab = null, string? error = null)
+    {
+        if (tab is not null) TempData["PasswordTab"] = tab;
+        if (error is not null) TempData["PasswordError"] = error;
+        return RedirectToAction("Index", "Profile");
     }
 }

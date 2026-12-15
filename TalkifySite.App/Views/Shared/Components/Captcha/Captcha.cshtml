@@ -1,0 +1,45 @@
+﻿@using TalkifySite.Domain.Enums.Captcha
+@model TalkifySite.Domain.ViewModels.Captcha.ClientCaptchaViewModel
+
+<div class="captcha-wrapper" data-captcha-type="@Model.CaptchaType">
+    <link rel="stylesheet" href="~/talkify/css/captcha.css" asp-append-version="true">
+
+    @switch (Model.CaptchaType)
+    {
+        case CaptchaType.MathCaptcha:
+        case CaptchaType.ImageCaptcha:
+            <input type="hidden" name="CaptchaChallengeId" value="@Model.CaptchaChallengeId">
+            <div class="captcha-challenge">
+                @if (Model.CaptchaType == CaptchaType.MathCaptcha)
+                {
+                    <span class="captcha-question" dir="ltr">@Model.CaptchaQuestion</span>
+                }
+                else
+                {
+                    <img src="@Model.CaptchaImageDataUrl" alt="تصویر کد امنیتی" width="160" height="56">
+                }
+                <button type="button" class="captcha-refresh" title="کد امنیتی جدید" aria-label="کد امنیتی جدید"
+                        data-captcha-refresh-url="@Url.Action("Refresh", "Captcha", new { area = "", section = Model.CaptchaSection })">&#8635;</button>
+            </div>
+            <input type="text" name="CaptchaToken" class="captcha-input persian-number" autocomplete="off" required maxlength="10" data-msg-required="لطفا کد امنیتی را وارد کنید"
+                   aria-label="@(Model.CaptchaType == CaptchaType.MathCaptcha ? "پاسخ سوال امنیتی" : "متن داخل تصویر")"
+                   placeholder="@(Model.CaptchaType == CaptchaType.MathCaptcha ? "پاسخ را وارد کنید" : "متن داخل تصویر را وارد کنید")">
+            break;
+
+        case CaptchaType.GoogleRecaptchaV2:
+            <div class="captcha-recaptcha-v2" data-site-key="@Model.SiteKey"></div>
+            break;
+
+        case CaptchaType.GoogleRecaptchaV3:
+            <input type="hidden" name="CaptchaToken" class="captcha-v3-token"
+                   data-site-key="@Model.SiteKey" data-action="@Model.CaptchaSection">
+            break;
+
+        case CaptchaType.ARCaptcha:
+            <div class="site-arcaptcha" data-site-key="@Model.SiteKey"></div>
+            break;
+    }
+
+    @* a form that is added to the page later cannot run this: its page loads captcha.js itself *@
+    <script src="~/talkify/js/captcha.js" asp-append-version="true"></script>
+</div>

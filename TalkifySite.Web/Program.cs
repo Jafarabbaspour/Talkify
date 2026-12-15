@@ -9,6 +9,7 @@ try
         .AddApplicationServices();
 
     app.UseApplicationPipelines();
+    TalkifySite.Application.Extensions.InvoicePdf.Configure(app.Environment.WebRootPath);
 
     app.Run();
 }

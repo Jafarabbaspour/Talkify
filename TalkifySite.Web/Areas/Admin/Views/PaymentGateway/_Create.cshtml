@@ -44,6 +44,12 @@
                                         <span class="bar"></span>
                                     </div>
                                 </div>
+                                <div class="col-12 mb-4">
+                                    <div class="form-check form-switch">
+                                        <input no-validation class="form-check-input success" type="checkbox" asp-for="IsActive">
+                                        <label class="form-check-label" asp-for="IsActive"></label>
+                                    </div>
+                                </div>
                                
                             </div>
 
@@ -80,13 +86,6 @@
                                         <label asp-for="TerminalId" class="mb-2 label-floating"></label>
                                         <span asp-validation-for="TerminalId"></span>
                                         
-                                    </div>
-                                </div>
-                                <div class="floating-labels col-12 mt-4 mb-2 mb-md-0">
-                                    <div class="form-group">
-                                        <textarea asp-for="AdditionalData" class="mt-1" ckeditor></textarea>
-                                        <span class="bar"></span>
-                                        <label asp-for="AdditionalData" class="mb-2 label-floating"></label>
                                     </div>
                                 </div>
                             </div>

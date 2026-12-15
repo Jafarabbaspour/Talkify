@@ -1,0 +1,26 @@
+@model TalkifySite.Domain.ViewModels.Setting.TaxDetailsViewModel
+@{
+    (string Name, string Label, string? Value, int Max, string? Pattern, string Col)[] fields =
+    [
+        ("NationalId", "شناسه ملی", Model.NationalId, 11, @"[0-9۰-۹٠-٩]{10,11}", "col-md-4"),
+        ("EconomicCode", "کد اقتصادی", Model.EconomicCode, 20, null, "col-md-4"),
+        ("RegistrationNumber", "شماره ثبت", Model.RegistrationNumber, 20, null, "col-md-4"),
+        ("PostalCode", "کد پستی", Model.PostalCode, 10, @"[0-9۰-۹٠-٩]{10}", "col-md-6"),
+        ("TaxNumber", "شماره مالیاتی", Model.TaxNumber, 30, null, "col-md-6")
+    ];
+}
+<div class="row g-3">
+    @foreach (var field in fields)
+    {
+        <div class="col-12 @field.Col">
+            <label class="d-block"><span class="form-label">@field.Label</span>
+                <input class="form-control" name="@field.Name" value="@field.Value" maxlength="@field.Max" pattern="@field.Pattern" data-no-persian>
+            </label>
+        </div>
+    }
+    <div class="col-12">
+        <label class="d-block"><span class="form-label">نشانی</span>
+            <textarea class="form-control" name="Address" rows="3" maxlength="500" data-no-persian>@Model.Address</textarea>
+        </label>
+    </div>
+</div>

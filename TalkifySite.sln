@@ -12,6 +12,8 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "TalkifySite.Ioc", "TalkifyS
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "TalkifySite.Web.Tests", "TalkifySite.Web.Tests\TalkifySite.Web.Tests.csproj", "{A89D1525-493B-4580-BFAF-FA82E31C2D54}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "TalkifySite.App", "TalkifySite.App\TalkifySite.App.csproj", "{4A8D7A0B-9139-4490-83F4-6F9E29964B95}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -94,6 +96,18 @@ Global
 		{A89D1525-493B-4580-BFAF-FA82E31C2D54}.Release|x64.Build.0 = Release|Any CPU
 		{A89D1525-493B-4580-BFAF-FA82E31C2D54}.Release|x86.ActiveCfg = Release|Any CPU
 		{A89D1525-493B-4580-BFAF-FA82E31C2D54}.Release|x86.Build.0 = Release|Any CPU
+		{4A8D7A0B-9139-4490-83F4-6F9E29964B95}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{4A8D7A0B-9139-4490-83F4-6F9E29964B95}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{4A8D7A0B-9139-4490-83F4-6F9E29964B95}.Debug|x64.ActiveCfg = Debug|Any CPU
+		{4A8D7A0B-9139-4490-83F4-6F9E29964B95}.Debug|x64.Build.0 = Debug|Any CPU
+		{4A8D7A0B-9139-4490-83F4-6F9E29964B95}.Debug|x86.ActiveCfg = Debug|Any CPU
+		{4A8D7A0B-9139-4490-83F4-6F9E29964B95}.Debug|x86.Build.0 = Debug|Any CPU
+		{4A8D7A0B-9139-4490-83F4-6F9E29964B95}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{4A8D7A0B-9139-4490-83F4-6F9E29964B95}.Release|Any CPU.Build.0 = Release|Any CPU
+		{4A8D7A0B-9139-4490-83F4-6F9E29964B95}.Release|x64.ActiveCfg = Release|Any CPU
+		{4A8D7A0B-9139-4490-83F4-6F9E29964B95}.Release|x64.Build.0 = Release|Any CPU
+		{4A8D7A0B-9139-4490-83F4-6F9E29964B95}.Release|x86.ActiveCfg = Release|Any CPU
+		{4A8D7A0B-9139-4490-83F4-6F9E29964B95}.Release|x86.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE

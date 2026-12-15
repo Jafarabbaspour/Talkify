@@ -11,6 +11,7 @@ public interface IAdminNotificationService
     Task TicketCreatedAsync(Ticket ticket, string message);
     Task ContactMessageReceivedAsync(ContactForm contact);
     Task ApiRequestReceivedAsync(TalkifySite.Domain.Models.Api.ApiRequest request);
+    Task OfficialInvoiceRequestedAsync(TalkifySite.Domain.Models.Order.OfficialInvoice invoice, string trackingCode);
     Task PurchaseCompletedAsync(Domain.Models.Order.Order order);
     Task SupportMessageReceivedAsync(int conversationId, int messageId, int? userId, string preview);
     Task SupportConversationReadAsync(int conversationId);

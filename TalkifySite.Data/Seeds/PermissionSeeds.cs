@@ -171,6 +171,10 @@ public static class PermissionSeeds
         Create(372, PermissionName.ApiRequestList, "لیست درخواست‌های وب‌سرویس", 371),
         Create(373, PermissionName.SendApiRequestSms, "ارسال پیامک به متقاضی", 371),
         Create(374, PermissionName.UpdateApiRequest, "ثبت نتیجه و قرارداد", 371),
+        Create(381, PermissionName.OfficialInvoiceManagement, "مدیریت فاکتورهای رسمی"),
+        Create(382, PermissionName.OfficialInvoiceList, "لیست درخواست‌های فاکتور رسمی", 381),
+        Create(383, PermissionName.GenerateOfficialInvoice, "صدور دستی فاکتور رسمی", 381),
+        Create(391, PermissionName.UpdateTaxInfo, "مدیریت اطلاعات مالیاتی"),
     ];
 
     private static Permission Create(short id, string uniqueName, string displayName, short? parentId = null) =>

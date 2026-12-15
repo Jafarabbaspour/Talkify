@@ -46,6 +46,15 @@ public class FinancialReportRepository(TalkifySiteDbContext context) : IFinancia
         return r is null ? new SalesTotals(0, 0, 0, 0) : new SalesTotals(r.Count, r.Gross, r.Discount, r.Net);
     }
 
+    public async Task<TaxTotals> GetTaxTotalsAsync(DateTime? from, DateTime? to, CancellationToken ct = default)
+    {
+        var orderTax = await InRange(Orders, from, to).SumAsync(x => (decimal?)x.TaxAmount, ct) ?? 0;
+        var fees = await context.OfficialInvoices.AsNoTracking()
+            .Where(x => !x.IsDeleted && x.Amount > 0 && (from == null || x.CreatedDate >= from) && (to == null || x.CreatedDate < to))
+            .GroupBy(_ => 1).Select(g => new { Count = g.Count(), Amount = g.Sum(x => x.Amount) }).ToListAsync(ct);
+        return new TaxTotals(orderTax, fees.FirstOrDefault()?.Count ?? 0, fees.FirstOrDefault()?.Amount ?? 0);
+    }
+
     public async Task<List<SalesDay>> GetDailySalesAsync(DateTime? from, DateTime? to, CancellationToken ct = default) =>
         (await InRange(Orders, from, to)
             .GroupBy(x => x.CreatedDate.Date)
@@ -142,9 +151,9 @@ public class FinancialReportRepository(TalkifySiteDbContext context) : IFinancia
     public async Task<List<WalletCategoryRow>> GetWalletFlowsAsync(DateTime? from, DateTime? to, CancellationToken ct = default)
     {
         var rows = await InRange(Transactions, from, to).Where(x => x.Status == WalletTransactionStatus.Successful)
-            .Select(x => new { Type = (int)x.Type, Manual = x.AdminUserId != null, HasOrder = x.OrderId != null, PaymentType = x.PaymentRequest == null ? (int?)null : (int)x.PaymentRequest.Type, x.Price })
+            .Select(x => new { Type = (int)x.Type, Manual = x.AdminUserId != null, HasOrder = x.OrderId != null, PaymentType = x.PaymentRequest == null ? (int?)null : (int)x.PaymentRequest.Type, Case = (int?)x.Case, x.Price })
             .ToListAsync(ct);
-        return rows.GroupBy(x => FinanceRules.Categorize(x.Type, x.Manual, x.HasOrder, x.PaymentType))
+        return rows.GroupBy(x => FinanceRules.Categorize(x.Type, x.Manual, x.HasOrder, x.PaymentType, x.Case))
             .Select(g => new WalletCategoryRow(g.Key, g.Count(), g.Sum(x => x.Price))).ToList();
     }
 
@@ -247,7 +256,9 @@ public class FinancialReportRepository(TalkifySiteDbContext context) : IFinancia
                 FinanceWalletCategory.ManualCredit => query.Where(x => x.AdminUserId != null && x.Type == WalletTransactionType.Deposit),
                 FinanceWalletCategory.ManualDebit => query.Where(x => x.AdminUserId != null && x.Type == WalletTransactionType.Withdrawal),
                 FinanceWalletCategory.Purchase => query.Where(x => x.AdminUserId == null && x.Type == WalletTransactionType.Withdrawal && x.OrderId != null),
-                FinanceWalletCategory.OtherWithdrawal => query.Where(x => x.AdminUserId == null && x.Type == WalletTransactionType.Withdrawal && x.OrderId == null),
+                FinanceWalletCategory.OtherWithdrawal => query.Where(x => x.AdminUserId == null && x.Type == WalletTransactionType.Withdrawal && x.OrderId == null && x.Case != WalletTransactionCase.OfficialInvoice),
+                FinanceWalletCategory.OfficialInvoicePayment => query.Where(x => x.AdminUserId == null && x.Type == WalletTransactionType.Withdrawal && x.Case == WalletTransactionCase.OfficialInvoice),
+                FinanceWalletCategory.OfficialInvoiceGatewayDeposit => query.Where(x => x.AdminUserId == null && x.Type == WalletTransactionType.Deposit && x.PaymentRequest != null && x.PaymentRequest.Type == PaymentRequestType.OfficialInvoice),
                 FinanceWalletCategory.TopUp => query.Where(x => x.AdminUserId == null && x.Type == WalletTransactionType.Deposit && x.PaymentRequest != null && x.PaymentRequest.Type == PaymentRequestType.Wallet),
                 FinanceWalletCategory.OrderGatewayDeposit => query.Where(x => x.AdminUserId == null && x.Type == WalletTransactionType.Deposit && x.PaymentRequest != null && x.PaymentRequest.Type == PaymentRequestType.Order),
                 _ => query.Where(x => x.AdminUserId == null && x.Type == WalletTransactionType.Deposit && x.PaymentRequest == null)
@@ -268,12 +279,12 @@ public class FinancialReportRepository(TalkifySiteDbContext context) : IFinancia
         var rows = await query.Skip(skip).Take(take).Select(x => new
         {
             x.Id, Date = x.CreatedDate, x.TrackingCode, x.User, Type = (int)x.Type, Status = (int)x.Status, Amount = x.Price, x.BalanceBefore, x.BalanceAfter,
-            x.OrderId, x.AdminUserId, PaymentType = x.PaymentRequest == null ? (int?)null : (int)x.PaymentRequest.Type, x.Description
+            x.OrderId, x.AdminUserId, PaymentType = x.PaymentRequest == null ? (int?)null : (int)x.PaymentRequest.Type, Case = (int?)x.Case, x.Description
         }).ToListAsync(ct);
         return new(rows.Select(x => new WalletTransactionListRow
         {
             Id = x.Id, Date = x.Date, TrackingCode = x.TrackingCode, Owner = Name(x.User), Type = x.Type, Status = x.Status, Amount = x.Amount,
-            BalanceBefore = x.BalanceBefore, BalanceAfter = x.BalanceAfter, OrderId = x.OrderId, AdminUserId = x.AdminUserId, PaymentType = x.PaymentType, Description = x.Description
+            BalanceBefore = x.BalanceBefore, BalanceAfter = x.BalanceAfter, OrderId = x.OrderId, AdminUserId = x.AdminUserId, PaymentType = x.PaymentType, Case = x.Case, Description = x.Description
         }).ToList(), total);
     }
 
@@ -306,11 +317,11 @@ public class FinancialReportRepository(TalkifySiteDbContext context) : IFinancia
         switch (check)
         {
             case FinanceCheck.PaidWithoutOrder:
-                return InRange(Payments, q.From, q.To).Where(x => x.Payed && x.Type == PaymentRequestType.Order && x.OrderId == null)
+                return InRange(Payments, q.From, q.To).Where(x => x.Payed && x.Type != PaymentRequestType.Wallet && x.OrderId == null)
                     .Select(x => new FinanceIssue { Date = x.CreatedDate, Reference = x.WalletTransaction.TrackingCode, Owner = x.User.Mobile, Amount = x.Price, Action = "Payment", Id = x.Id.ToString() });
             case FinanceCheck.OrderAmountMismatch:
-                return InRange(Orders, q.From, q.To).Where(x => x.PlanPrice - x.DiscountAmount != x.FinalAmount && !(x.PlanPrice - x.DiscountAmount < 0 && x.FinalAmount == 0))
-                    .Select(x => new FinanceIssue { Date = x.CreatedDate, Reference = x.TrackingCode, Owner = x.User.Mobile, Amount = x.FinalAmount, Expected = x.PlanPrice - x.DiscountAmount, Controller = "Order", Action = "Detail", Id = x.Id.ToString() });
+                return InRange(Orders, q.From, q.To).Where(x => x.PlanPrice - x.DiscountAmount + x.TaxAmount != x.FinalAmount && !(x.PlanPrice - x.DiscountAmount < 0 && x.FinalAmount == 0))
+                    .Select(x => new FinanceIssue { Date = x.CreatedDate, Reference = x.TrackingCode, Owner = x.User.Mobile, Amount = x.FinalAmount, Expected = x.PlanPrice - x.DiscountAmount + x.TaxAmount, Controller = "Order", Action = "Detail", Id = x.Id.ToString() });
             case FinanceCheck.OrderWithdrawalMismatch:
                 return InRange(Orders, q.From, q.To).Where(x => x.FinalAmount > 0 &&
                         (x.WalletTransactions.Where(t => !t.IsDeleted && t.Type == WalletTransactionType.Withdrawal && t.Status == WalletTransactionStatus.Successful).Sum(t => (decimal?)t.Price) ?? 0) != x.FinalAmount)

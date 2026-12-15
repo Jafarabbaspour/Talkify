@@ -39,19 +39,6 @@ public class PaymentController(
 
             var requestPaymentResult = await TryStartPayAsync(startPayValidationsResult.Value);
 
-            // the gateway gave us no payment page: send the payer to the backup one instead of failing
-            if (requestPaymentResult.IsFailure &&
-                await paymentRequestService.SwitchToBackupGatewayAsync(paymentRequestId))
-            {
-                logger.LogWarning("Payment {PaymentRequestId} moved to the backup gateway: {Reason}",
-                    paymentRequestId, requestPaymentResult.Message);
-
-                // again, because the gateway and its callback url changed
-                startPayValidationsResult = await StartPayValidations(paymentRequestId);
-                if (startPayValidationsResult.IsSuccess)
-                    requestPaymentResult = await TryStartPayAsync(startPayValidationsResult.Value);
-            }
-
             if (requestPaymentResult.IsFailure)
                 return ErrorPayment(new ErrorPaymentViewModel
                 {
@@ -68,7 +55,7 @@ public class PaymentController(
     [Route("/payment/wallet-success")]
     public IActionResult WalletSuccess() => TempData["WalletPurchase"] is null
         ? Redirect("/")
-        : SuccessPayment(new SuccessPaymentViewModel { Price = "" });
+        : SuccessPayment(new SuccessPaymentViewModel { Price = "", Type = Domain.Enums.Payment.PaymentRequestType.Order });
 
     #region Callback
 
@@ -101,13 +88,19 @@ public class PaymentController(
             // the bank address opened again (reload, back button, second tap): report what already happened
             var done = requestPaymentResult.Value;
             if (done.IsProcessed)
-                return done.Type == Domain.Enums.Payment.PaymentRequestType.Order && done.OrderId is null
-                    ? ErrorPayment(new ErrorPaymentViewModel { Message = ErrorMessages.OrderFailedMoneyInWallet })
+                return done.Type != Domain.Enums.Payment.PaymentRequestType.Wallet && done.OrderId is null
+                    ? ErrorPayment(new ErrorPaymentViewModel
+                    {
+                        Message = done.Type == Domain.Enums.Payment.PaymentRequestType.OfficialInvoice
+                            ? ErrorMessages.OfficialInvoiceFailedMoneyInWallet : ErrorMessages.OrderFailedMoneyInWallet,
+                        Type = done.Type
+                    })
                     : SuccessPayment(new SuccessPaymentViewModel
                     {
                         GatewayRefId = done.RefId,
                         PaymentRefId = done.Id.ToString(),
                         Price = done.Price.ToString("#,##0"),
+                        Type = done.Type,
                     });
 
             var gatewayStrategy =
@@ -145,7 +138,8 @@ public class PaymentController(
 
                 return ErrorPayment(new ErrorPaymentViewModel()
                 {
-                    Message = result.Message!
+                    Message = result.Message!,
+                    Type = done.Type
                 });
             }
 
@@ -163,7 +157,8 @@ public class PaymentController(
 
                 return ErrorPayment(new ErrorPaymentViewModel
                 {
-                    Message = finalizePaymentResult.Message!
+                    Message = finalizePaymentResult.Message!,
+                    Type = result.Value.RequestType
                 });
             }
 
@@ -174,6 +169,7 @@ public class PaymentController(
                 GatewayRefId = result.Value.RefId,
                 PaymentRefId = result.Value.PaymentRequestId.ToString(),
                 Price = result.Value.Price.ToString("#,##0"),
+                Type = result.Value.RequestType,
             });
         }
     }

@@ -10,6 +10,7 @@ public interface IFinancialReportRepository
     Task<Dictionary<short, string>> GetGatewaysAsync(CancellationToken ct = default);
 
     Task<SalesTotals> GetSalesTotalsAsync(DateTime? from, DateTime? to, CancellationToken ct = default);
+    Task<TaxTotals> GetTaxTotalsAsync(DateTime? from, DateTime? to, CancellationToken ct = default);
     Task<List<SalesDay>> GetDailySalesAsync(DateTime? from, DateTime? to, CancellationToken ct = default);
     Task<List<PlanSalesRow>> GetPlanSalesAsync(DateTime? from, DateTime? to, CancellationToken ct = default);
     Task<List<GatewayRevenueRow>> GetGatewayRevenueAsync(DateTime? from, DateTime? to, CancellationToken ct = default);

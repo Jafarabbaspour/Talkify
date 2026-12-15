@@ -11,17 +11,19 @@
 <div class="row g-3"><div class="col-xl-8"><div class="tk-card">
     <form method="post" class="row g-3">
         <input type="hidden" asp-for="Type" value="@MeetingType.Scheduled">
+        <h2 class="form-sec"><b>۱</b>اطلاعات جلسه</h2>
         <div class="col-12"><label class="form-label" asp-for="Title">عنوان جلسه</label><input class="form-control" asp-for="Title" maxlength="200" required placeholder="مثلاً: بازبینی هفتگی"><span class="text-danger small" asp-validation-for="Title"></span></div>
         <div class="col-12"><label class="form-label" asp-for="Description">توضیحات</label><textarea class="form-control" asp-for="Description" rows="3" placeholder="دستور جلسه"></textarea></div>
+        <h2 class="form-sec"><b>۲</b>زمان و ظرفیت</h2>
         <div class="col-md-4"><label class="form-label" asp-for="Date">تاریخ</label><input class="form-control" asp-for="Date" type="date" dir="ltr" required></div>
         <div class="col-md-4"><label class="form-label" asp-for="Time">ساعت شروع</label><input class="form-control" asp-for="Time" type="time" dir="ltr" required></div>
         <div class="col-md-4"><label class="form-label" asp-for="DurationMinutes">مدت (دقیقه)</label><input class="persian-number form-control" asp-for="DurationMinutes" type="text" inputmode="numeric" min="15" max="@(limits.MaxMinutes > 0 ? limits.MaxMinutes : 480)" dir="ltr" required></div>
         <div class="col-md-6"><label class="form-label" asp-for="MaxParticipants">حداکثر شرکت‌کننده</label><input class="persian-number form-control" asp-for="MaxParticipants" type="text" inputmode="numeric" min="2" max="@limits.Capacity" dir="ltr" required><div class="form-text">سقف طرح «@limits.PlanName»: @limits.Capacity نفر@(limits.MaxMinutes > 0 ? $"، هر جلسه تا {limits.MaxMinutes} دقیقه" : "")</div></div>
         <div class="col-md-6"><label class="form-label" asp-for="Password">رمز ورود (اختیاری)</label><input class="form-control" asp-for="Password" minlength="4" dir="ltr" autocomplete="off"><span class="text-danger small" asp-validation-for="Password"></span></div>
-        <fieldset class="col-12"><legend class="h6">گزینه‌های جلسه</legend><div class="row g-2">
+        <fieldset class="col-12"><legend class="form-sec"><b>۳</b>گزینه‌های جلسه</legend><div class="row g-2">
             <div class="col-md-6"><div class="form-check form-switch"><input class="form-check-input" type="checkbox" role="switch" asp-for="WaitingRoom"><label class="form-check-label" asp-for="WaitingRoom">اتاق انتظار</label></div></div>
         </div></fieldset>
-        <fieldset class="col-12"><legend class="h6">اجازه شرکت‌کنندگان</legend><div class="row g-2">
+        <fieldset class="col-12"><legend class="form-sec"><b>۴</b>اجازه شرکت‌کنندگان</legend><div class="row g-2">
             <div class="col-md-6"><div class="form-check form-switch"><input class="form-check-input" type="checkbox" role="switch" asp-for="AllowMic"><label class="form-check-label" asp-for="AllowMic">روشن کردن میکروفون</label></div></div>
             <div class="col-md-6"><div class="form-check form-switch"><input class="form-check-input" type="checkbox" role="switch" asp-for="AllowCamera"><label class="form-check-label" asp-for="AllowCamera">روشن کردن دوربین</label></div></div>
             <div class="col-md-6"><div class="form-check form-switch"><input class="form-check-input" type="checkbox" role="switch" asp-for="AllowShare"><label class="form-check-label" asp-for="AllowShare">اشتراک صفحه</label></div></div>

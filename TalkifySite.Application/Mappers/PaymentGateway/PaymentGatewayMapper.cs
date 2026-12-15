@@ -13,7 +13,7 @@ public static class PaymentGatewayMapper
             GatewayType = model.GatewayType,
             Image = model.Image,
             IsDefault = model.IsDefault,
-            IsBackup = model.IsBackup,
+            IsActive = model.IsActive,
             IsDeleted = model.IsDeleted,
             Title = model.Title
         };
@@ -23,11 +23,10 @@ public static class PaymentGatewayMapper
         new()
         {
             Title = model.Title,
-            AdditionalData = model.AdditionalData,
             GatewayType = model.GatewayType,
             MerchantId = model.MerchantId,
             TerminalId = model.TerminalId,
-            IsActive = true, // admin switches a gateway off by deleting it
+            IsActive = model.IsActive,
         };
 
     public static AdminSideUpdatePaymentGatewayViewModel ToAdminSideUpdatePaymentGatewayViewModel(
@@ -38,12 +37,10 @@ public static class PaymentGatewayMapper
             TerminalId = model.TerminalId,
             GatewayType = model.GatewayType,
             MerchantId = model.MerchantId,
-            AdditionalData = model.AdditionalData,
             ImageName = model.Image,
             Title = model.Title,
-            GatewayStatus = model.IsDefault ? GatewayStatus.Default
-                : model.IsBackup ? GatewayStatus.Backup
-                : GatewayStatus.Other,
+            IsActive = model.IsActive,
+            GatewayStatus = model.IsDefault ? GatewayStatus.Default : GatewayStatus.Other,
 
         };
 
@@ -53,7 +50,7 @@ public static class PaymentGatewayMapper
         gateway.Title = model.Title;
         gateway.TerminalId = model.TerminalId;
         gateway.MerchantId = model.MerchantId;
-        gateway.AdditionalData = model.AdditionalData;
+        gateway.IsActive = model.IsActive;
         gateway.GatewayType = model.GatewayType;
     }
     
@@ -63,7 +60,6 @@ public static class PaymentGatewayMapper
             {
                 MerchantId = model.MerchantId,
                 TerminalId = model.TerminalId,
-                AdditionalData = model.AdditionalData,
                 GatewayType = model.GatewayType,
             };
 }

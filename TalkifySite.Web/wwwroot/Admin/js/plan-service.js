@@ -23,6 +23,11 @@ class Plan {
 
     static SaveChangesAndHideModal() {
         this.SaveChanges();
+        // the plan-type icon of this discount works only while it has plans
+        const hasPlans = Plan.planIds.length > 0;
+        $(`[data-plan-items-for="${$("#DiscountId").val()}"]`)
+            .toggleClass("disabled-link", !hasPlans)
+            .attr("aria-disabled", hasPlans ? "false" : "true");
         $("#modal-center-lg").modal("hide");
     }
 

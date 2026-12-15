@@ -12,8 +12,7 @@ using PaymentRequestEntity = TalkifySite.Domain.Models.PaymentRequest.PaymentReq
 namespace TalkifySite.Application.Services.Implementations;
 
 public class PaymentRequestService(
-    IPaymentRequestRepository paymentRequestRepository,
-    IPaymentGatewayRepository paymentGatewayRepository)
+    IPaymentRequestRepository paymentRequestRepository)
     : IPaymentRequestService
 {
     public async Task<Result<AdminFilterPaymentRequestsViewModel>> FilterAsync(
@@ -137,23 +136,6 @@ public class PaymentRequestService(
         return paymentRequest.ToClientPaymentRequestViewModel();
     }
     
-    public async Task<bool> SwitchToBackupGatewayAsync(Guid paymentRequestId)
-    {
-        var paymentRequest = await paymentRequestRepository.GetByIdAsync(paymentRequestId);
-        if (paymentRequest is null || paymentRequest.Payed)
-            return false;
-
-        var backup = await paymentGatewayRepository.FirstOrDefaultAsync(g =>
-            g.IsBackup && !g.IsDeleted && g.Id != paymentRequest.GatewayId);
-        if (backup is null)
-            return false;
-
-        paymentRequest.GatewayId = backup.Id;
-        paymentRequest.Gateway = backup;
-        await paymentRequestRepository.SaveChangesAsync();
-        return true;
-    }
-
     public async Task<Result> ValidateForPayAsync(ValidatePaymentRequestViewModel model)
     {
         if (model is null || model.RequestPaymentId == Guid.Empty)

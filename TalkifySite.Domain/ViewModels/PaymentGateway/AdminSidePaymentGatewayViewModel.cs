@@ -14,7 +14,7 @@ public class AdminSidePaymentGatewayViewModel
 
     public bool IsDefault { get; set; }
 
-    public bool IsBackup { get; set; }
+    public bool IsActive { get; set; }
 
     public bool IsDeleted { get; set; }
 }

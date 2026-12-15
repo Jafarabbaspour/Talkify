@@ -1,4 +1,4 @@
-@using TalkifySite.Application.Extensions
+﻿@using TalkifySite.Application.Extensions
 @using TalkifySite.Domain.Enums.Meeting
 @model List<TalkifySite.Domain.ViewModels.Meeting.ContactListItemViewModel>
 @{
@@ -8,7 +8,7 @@
 }
 <div class="page-head"><div><h1>مخاطبان</h1><p>افرادی که با آن‌ها جلسه دارید.</p></div>
     <div class="d-flex flex-wrap gap-2"><a class="btn btn-primary" asp-action="Edit"><svg class="ico" aria-hidden="true"><use href="#i-plus"/></svg>مخاطب تازه</a></div></div>
-<div class="tk-card">
+<div>
     <form class="toolbar" method="get" role="search">
         <div class="chips" role="group" aria-label="گروه مخاطب">
             <a class="chip" asp-action="Index" asp-route-q="@ViewBag.Query" aria-pressed="@On(null)">همه</a>
@@ -17,24 +17,25 @@
         <input type="hidden" name="group" value="@group">
         <label class="find"><svg class="ico" aria-hidden="true"><use href="#i-search"/></svg><span class="visually-hidden">جستجوی نام یا ایمیل</span><input type="search" name="q" value="@ViewBag.Query" placeholder="جستجوی نام یا ایمیل"></label>
     </form>
-    <div class="table-responsive"><table class="table align-middle mb-0" aria-label="فهرست مخاطبان">
-        <thead><tr><th scope="col">نام</th><th scope="col">ایمیل / موبایل</th><th scope="col">گروه</th><th scope="col">آخرین تعامل</th><th scope="col">عملیات</th></tr></thead>
-        <tbody>
-        @foreach (var c in Model)
-        {
-            <tr>
-                <th scope="row" class="fw-medium">@c.Name @if (c.IsMember) { <span class="tk-badge is-success">کاربر تاکیفای</span> }</th>
-                <td><bdi dir="ltr">@(c.Email ?? c.Mobile)</bdi></td>
-                <td>@c.Group.GetEnumName()</td>
-                <td>@(c.LastInteractionAt is { } d ? d.ToShamsi() : "—")</td>
-                <td><div class="d-flex gap-1">
+    <div class="row g-3">
+    @foreach (var c in Model)
+    {
+        <div class="col-md-6 col-xxl-4">
+            <article class="tk-card ct-card">
+                <span class="ct-av" aria-hidden="true">@(string.IsNullOrWhiteSpace(c.Name) ? "?" : c.Name.Trim()[..1])</span>
+                <div class="ct-main">
+                    <strong>@c.Name</strong>
+                    <small dir="ltr">@(c.Email ?? c.Mobile)</small>
+                    <div class="tc-meta"><span class="tk-badge">@c.Group.GetEnumName()</span>@if (c.IsMember) { <span class="tk-badge is-success">کاربر تاکیفای</span> }<span>@(c.LastInteractionAt is { } d ? d.ToShamsi() : "—")</span></div>
+                </div>
+                <div class="ct-actions">
                     @if (c.IsMember) { <a class="btn btn-outline-secondary btn-icon" title="پیام" aria-label="پیام به @c.Name" asp-action="Message" asp-route-id="@c.Id"><svg class="ico" aria-hidden="true"><use href="#i-chat"/></svg></a> }
                     <a class="btn btn-outline-secondary btn-icon" title="ویرایش" aria-label="ویرایش @c.Name" asp-action="Edit" asp-route-id="@c.Id"><svg class="ico" aria-hidden="true"><use href="#i-gear"/></svg></a>
                     <form method="post" asp-action="Delete" asp-route-id="@c.Id" onsubmit="return confirm('«@c.Name» حذف شود؟')"><button class="btn btn-outline-secondary btn-icon" type="submit" title="حذف" aria-label="حذف @c.Name"><svg class="ico" aria-hidden="true"><use href="#i-trash"/></svg></button></form>
-                </div></td>
-            </tr>
-        }
-        @if (Model.Count == 0) { <tr><td colspan="5" class="text-center text-secondary py-4">موردی پیدا نشد.</td></tr> }
-        </tbody>
-    </table></div>
+                </div>
+            </article>
+        </div>
+    }
+    </div>
+    @if (Model.Count == 0) { <p class="text-center text-secondary py-5">موردی پیدا نشد.</p> }
 </div>

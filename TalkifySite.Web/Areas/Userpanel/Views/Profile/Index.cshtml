@@ -8,38 +8,39 @@
     var mobile = user.Mobile ?? "";
     var mobileShown = mobile.Length == 11 ? $"{mobile[..4]} {mobile[4..7]} {mobile[7..]}" : mobile;
 }
-<div class="page-head"><div><h1>ویرایش پروفایل</h1><p>نام و تصویر خود را تغییر دهید.</p></div>
-    <div class="d-flex flex-wrap gap-2"><a class="btn btn-outline-secondary" asp-controller="Password" asp-action="Index"><svg class="ico" aria-hidden="true"><use href="#i-lock"/></svg>رمز عبور</a></div></div>
-<div class="row g-3">
-    <div class="col-xl-4"><section class="tk-card h-100">
-        <div class="text-center">
+<div class="page-head"><div><h1>ویرایش پروفایل</h1><p>نام و تصویر خود را تغییر دهید.</p></div></div>
+<section class="pf-hero tk-card">
+    <div class="pf-cover" aria-hidden="true"><span></span><span></span><span></span></div>
+    <div class="pf-id">
+        <div class="pf-avatar">
             @await Component.InvokeAsync("UserpanelAvatar", new { size = 112, cssClass = "face" })
-            <h2 class="h5 mt-3 mb-1">@(user.FullName ?? "بدون نام")</h2>
-            <p class="text-secondary" dir="ltr">@mobileShown</p>
-            <span class="tk-badge">طرح @ViewBag.PlanName</span>
-        </div>
-        <dl class="facts mt-3 mb-0">
-            <div><dt>عضویت</dt><dd><bdi>@user.CreatedDate.ToShamsi()</bdi></dd></div>
-            <div><dt>جلسه برگزارشده</dt><dd>@ViewBag.EndedMeetings</dd></div>
-        </dl>
-    </section></div>
-    <div class="col-xl-8"><section class="tk-card h-100">
-        <div class="card-head"><h2>اطلاعات من</h2></div>
-        <div class="d-flex flex-wrap align-items-center gap-3 mb-3">
-            @await Component.InvokeAsync("UserpanelAvatar", new { size = 72, cssClass = "face" })
-            <form method="post" asp-action="Avatar" enctype="multipart/form-data" class="d-flex flex-wrap align-items-center gap-2">
-                <label class="btn btn-outline-secondary mb-0" for="avatar-file">تغییر تصویر</label>
+            <form method="post" asp-action="Avatar" enctype="multipart/form-data">
+                <label class="pf-cam" for="avatar-file" title="تغییر تصویر"><svg class="ico" aria-hidden="true"><use href="#i-pen"/></svg><span class="visually-hidden">تغییر تصویر</span></label>
                 <input class="visually-hidden" id="avatar-file" name="avatar" type="file" accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp" required onchange="this.form.requestSubmit()" aria-describedby="avatar-help">
-                <noscript><button class="btn btn-primary" type="submit">بارگذاری</button></noscript>
+                <noscript><button class="btn btn-primary btn-sm" type="submit">بارگذاری</button></noscript>
             </form>
+        </div>
+        <div class="pf-name">
+            <h2>@(user.FullName ?? "بدون نام")</h2>
+            <p dir="ltr">@mobileShown</p>
+            <small id="avatar-help">JPG، PNG یا WebP، حداکثر ۲ مگابایت.</small>
             @if (hasAvatar)
             {
-                <form method="post" asp-action="DeleteAvatar" onsubmit="return confirm('تصویر پروفایل حذف شود؟')">
-                    <button class="btn btn-outline-secondary btn-icon" type="submit" title="حذف تصویر" aria-label="حذف تصویر پروفایل"><svg class="ico" aria-hidden="true"><use href="#i-trash"/></svg></button>
+                <form method="post" asp-action="DeleteAvatar" onsubmit="return confirm('تصویر پروفایل حذف شود؟')" class="d-inline">
+                    <button class="pf-link" type="submit">حذف تصویر</button>
                 </form>
             }
-            <small class="text-secondary w-100" id="avatar-help">JPG، PNG یا WebP، حداکثر ۲ مگابایت.</small>
         </div>
+        <dl class="pf-stats">
+            <div><dt>طرح فعلی</dt><dd>@ViewBag.PlanName</dd></div>
+            <div><dt>جلسه برگزارشده</dt><dd>@ViewBag.EndedMeetings</dd></div>
+            <div><dt>عضویت از</dt><dd><bdi>@user.CreatedDate.ToShamsi()</bdi></dd></div>
+        </dl>
+    </div>
+</section>
+<div class="row g-3">
+    <div class="col-lg-7"><section class="tk-card h-100">
+        <div class="card-head"><h2>اطلاعات شخصی</h2></div>
         <form method="post" asp-action="Index" class="row g-3">
             <div class="col-md-6">
                 <label class="form-label" for="f-first">نام</label>
@@ -51,23 +52,25 @@
                 <input class="form-control" id="f-last" name="LastName" value="@Model.LastName" type="text" maxlength="50" autocomplete="family-name" aria-describedby="f-last-err">
                 <span class="text-danger small" id="f-last-err" asp-validation-for="LastName"></span>
             </div>
-            <div class="col-md-6">
+            <div class="col-12">
                 <label class="form-label" for="f-phone">شماره موبایل</label>
                 <input class="persian-number form-control" id="f-phone" type="tel" value="@mobile" dir="ltr" readonly aria-describedby="f-phone-help">
                 <div class="form-text" id="f-phone-help">شماره موبایل راه ورود شماست و از اینجا تغییر نمی‌کند.</div>
             </div>
-            <div class="col-12 d-flex flex-wrap gap-2"><button class="btn btn-primary" type="submit">ذخیره پروفایل</button></div>
+            <div class="col-12 d-flex flex-wrap gap-2"><button class="btn btn-primary" type="submit">ذخیره تغییرات</button></div>
         </form>
     </section></div>
-    <div class="col-12"><section class="tk-card h-100">
-        <div class="card-head"><h2>راه‌های ورود</h2></div>
-        <ul class="rows">
+    <div class="col-lg-5"><section class="tk-card h-100">
+        <div class="card-head"><h2>امنیت و ورود</h2></div>
+        <ul class="pf-sec">
             <li><span class="tk-icon"><svg class="ico" aria-hidden="true"><use href="#i-phone"/></svg></span>
-                <div class="grow"><strong>موبایل و کد پیامکی</strong><small dir="ltr" class="text-end">@mobileShown</small></div>
-                <span class="tk-badge is-success">تأییدشده</span></li>
+                <div><strong>کد پیامکی</strong><small dir="ltr">@mobileShown</small></div>
+                <span class="tk-badge is-success">فعال</span></li>
             <li><span class="tk-icon"><svg class="ico" aria-hidden="true"><use href="#i-lock"/></svg></span>
-                <div class="grow"><strong>رمز عبور</strong><small>@(hasPassword ? "تعیین شده است" : "هنوز رمزی تعیین نکرده‌اید")</small></div>
-                <a class="btn btn-outline-secondary" asp-controller="Password" asp-action="Index">@(hasPassword ? "تغییر رمز" : "تعیین رمز")</a></li>
+                <div><strong>رمز عبور</strong><small>@(hasPassword ? "تعیین شده است" : "هنوز رمزی تعیین نکرده‌اید")</small></div>
+                <span class="tk-badge @(hasPassword ? "is-success" : "is-warning")">@(hasPassword ? "فعال" : "ندارید")</span></li>
         </ul>
+        <button class="btn btn-primary w-100 mt-3" type="button" data-bs-toggle="modal" data-bs-target="#password-modal"><svg class="ico" aria-hidden="true"><use href="#i-lock"/></svg>@(hasPassword ? "تغییر رمز عبور" : "تعیین رمز عبور")</button>
     </section></div>
 </div>
+<partial name="_PasswordModal" model="new TalkifySite.Domain.ViewModels.Client.User.ClientPasswordPageViewModel { HasPassword = hasPassword, Mobile = mobile }" />

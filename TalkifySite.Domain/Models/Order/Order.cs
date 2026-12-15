@@ -19,7 +19,10 @@ public class Order : BaseEntity
     /// <summary>The plan price before any discount.</summary>
     public decimal PlanPrice { get; set; }
     public decimal DiscountAmount { get; set; }
-    /// <summary>PlanPrice - DiscountAmount: what left the wallet.</summary>
+    /// <summary>VAT percent and amount at purchase time; both 0 when the buyer did not ask for it.</summary>
+    public decimal TaxPercent { get; set; }
+    public decimal TaxAmount { get; set; }
+    /// <summary>PlanPrice - DiscountAmount + TaxAmount: what left the wallet.</summary>
     public decimal FinalAmount { get; set; }
     public DiscountType DiscountType { get; set; }
     public int? DiscountCodeId { get; set; }

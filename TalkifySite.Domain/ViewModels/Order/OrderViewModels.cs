@@ -15,6 +15,8 @@ public class AdminOrderViewModel
     public string LengthTitle { get; set; } = "";
     public decimal PlanPrice { get; set; }
     public decimal DiscountAmount { get; set; }
+    public decimal TaxPercent { get; set; }
+    public decimal TaxAmount { get; set; }
     public decimal FinalAmount { get; set; }
     public DiscountType DiscountType { get; set; }
     public DateTime CreatedDate { get; set; }
@@ -62,20 +64,34 @@ public class OrderPaymentLineViewModel
 
 public class ClientOrderViewModel
 {
+    public OrderOfficialInvoice? OfficialInvoice { get; set; }
+
+    /// <summary>VAT paid afterwards, with the official invoice request; 0 when it was paid at checkout.</summary>
+    public decimal TaxPaidLater => OfficialInvoice is { RequestId: not null } request ? request.Fee : 0;
     public int Id { get; set; }
     public string TrackingCode { get; set; } = "";
     public string PlanTitle { get; set; } = "";
     public string LengthTitle { get; set; } = "";
     public decimal PlanPrice { get; set; }
     public decimal DiscountAmount { get; set; }
+    public decimal TaxPercent { get; set; }
+    public decimal TaxAmount { get; set; }
     public decimal FinalAmount { get; set; }
     public DateTime CreatedDate { get; set; }
     public DateTime StartDate { get; set; }
     public DateTime? ExpireDate { get; set; }
 }
 
+/// <summary>VAT on the price after discount, in whole tomans.</summary>
+public static class Vat
+{
+    public static decimal Of(decimal amount, decimal percent) => Math.Round(amount * percent / 100, 0, MidpointRounding.AwayFromZero);
+}
+
 public class CheckoutQuoteViewModel
 {
+    /// <summary>What the account already knows of the buyer, for the official invoice form.</summary>
+    public TalkifySite.Domain.ViewModels.Setting.TaxDetailsViewModel Buyer { get; set; } = new();
     public bool IsPass { get; set; }
     public int MaxCameras { get; set; }
     public int PlanItemId { get; set; }
@@ -83,7 +99,14 @@ public class CheckoutQuoteViewModel
     public string LengthTitle { get; set; } = "";
     public decimal PlanPrice { get; set; }
     public decimal DiscountAmount { get; set; }
-    public decimal FinalAmount => Math.Max(0, PlanPrice - DiscountAmount);
+    /// <summary>The percent from the site settings; 0 means VAT is not offered.</summary>
+    public decimal TaxPercent { get; set; }
+    public bool IsTaxed { get; set; }
+    /// <summary>What the discount is worth as a percent of the plan price (fixed amounts too).</summary>
+    public int DiscountPercent => PlanPrice > 0 ? (int)Math.Round(DiscountAmount / PlanPrice * 100) : 0;
+    public decimal NetAmount => Math.Max(0, PlanPrice - DiscountAmount);
+    public decimal TaxAmount => IsTaxed ? Vat.Of(NetAmount, TaxPercent) : 0;
+    public decimal FinalAmount => NetAmount + TaxAmount;
     public string? DiscountCode { get; set; }
     public string? DiscountTitle { get; set; }
     public string? DiscountMessage { get; set; }

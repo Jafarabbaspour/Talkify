@@ -16,6 +16,12 @@ namespace TalkifySite.Data.Configurations.UserConfigs
 
             #region Validations
 
+            builder.Property(u => u.NationalId).HasMaxLength(11);
+            builder.Property(u => u.EconomicCode).HasMaxLength(20);
+            builder.Property(u => u.RegistrationNumber).HasMaxLength(20);
+            builder.Property(u => u.Address).HasMaxLength(500);
+            builder.Property(u => u.PostalCode).HasMaxLength(10);
+            builder.Property(u => u.TaxNumber).HasMaxLength(30);
             builder.Property(x => x.FirstName)
                 .HasMaxLength(50)
                 .IsRequired(false);

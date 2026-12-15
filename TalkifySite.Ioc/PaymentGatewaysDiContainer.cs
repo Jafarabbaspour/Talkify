@@ -51,6 +51,10 @@ public static class PaymentGatewaysDiContainer
         services.AddKeyedScoped<IFinalizePaymentStrategy, OrderFinalizePaymentStrategy>(
             nameof(PaymentRequestType.Order).ToLowerInvariant());
 
+        // the same checks and wallet charge as an order; only what is bought differs
+        services.AddKeyedScoped<IFinalizePaymentStrategy, OrderFinalizePaymentStrategy>(
+            nameof(PaymentRequestType.OfficialInvoice).ToLowerInvariant());
+
         return services;
     }
 }

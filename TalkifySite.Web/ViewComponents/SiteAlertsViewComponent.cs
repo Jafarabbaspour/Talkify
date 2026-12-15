@@ -26,12 +26,17 @@ public class SiteAlertsViewComponent(ISiteAlertService siteAlertService) : ViewC
         ["Rooms/Index"] = SiteAlertDestination.UserpanelRooms
     };
 
-    public async Task<IViewComponentResult> InvokeAsync(SiteAlertDestination? destination = null)
+    /// <param name="withAllPages">A page that places its own alerts (the home page, under the banner) also asks for the "all pages" ones here.</param>
+    public async Task<IViewComponentResult> InvokeAsync(SiteAlertDestination? destination = null, bool withAllPages = false)
     {
         var cancellationToken = HttpContext.RequestAborted;
 
         if (destination is { } place)
-            return View(await siteAlertService.GetByDestinationAsync(place, cancellationToken));
+        {
+            var placed = await siteAlertService.GetByDestinationAsync(place, cancellationToken);
+            if (withAllPages) placed.InsertRange(0, await siteAlertService.GetForAllPagesAsync(false, cancellationToken));
+            return View(placed);
+        }
 
         var route = ViewContext.RouteData.Values;
         var isUserpanel = string.Equals(route["area"] as string, "Userpanel", StringComparison.OrdinalIgnoreCase);

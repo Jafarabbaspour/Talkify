@@ -34,7 +34,5 @@ public enum GatewayStatus
     [Display(Name = "پیش فرض")]
     Default,
     [Display(Name = "سایر")]
-    Other,
-    [Display(Name = "پشتیبان")]
-    Backup
+    Other
 }

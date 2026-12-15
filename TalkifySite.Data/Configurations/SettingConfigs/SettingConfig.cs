@@ -24,6 +24,7 @@ public class SettingConfig:IEntityTypeConfiguration<Setting>
         builder.Property(u => u.Copyright).HasMaxLength(1500).IsRequired();
         builder.Property(u => u.Rules).HasMaxLength(5000).IsRequired();
         builder.Property(u => u.MainPageImage).HasMaxLength(50);
+        builder.Property(u => u.TaxPercent).HasPrecision(5, 2);
 
         #endregion
     }

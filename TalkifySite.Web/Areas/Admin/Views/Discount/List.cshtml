@@ -217,11 +217,13 @@
                                            asp-ajax-success="Plan.FillFromModel(); Plan.UpdateTable();">
                                             <i class="fa-regular fa-tag" style="width: 22px; height: 22px;"></i>
                                         </a>
-                                        <a invoke-permission="@PermissionName.UpdateDiscount" class="text-success cursor-pointer "
+                                        <a invoke-permission="@PermissionName.UpdateDiscount" class="text-success cursor-pointer @(item.HasPlans ? "" : "disabled-link")"
+                                           data-plan-items-for="@item.Id"
+                                           aria-disabled="@(item.HasPlans ? "false" : "true")"
                                            data-bs-toggle="tooltip"
                                            data-bs-custom-class="custom-tooltip"
                                            data-bs-placement="top"
-                                           data-bs-title="افزودن آیتم به تخفیف"
+                                           data-bs-title="@(item.HasPlans ? "افزودن نوع پلن به تخفیف (بدون انتخاب: همه‌ی انواع پلن‌های انتخاب‌شده)" : "ابتدا پلن را انتخاب کنید")"
                                            asp-area="Admin"
                                            asp-controller="Discount"
                                            asp-action="SetPlanItemToDiscount"

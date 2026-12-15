@@ -20,6 +20,14 @@ public sealed class User : BaseEntity
     public DateTime? ActiveCodeExpireTime { get; set; }
     public int ActiveCodeAttempts { get; set; }
 
+    /// <summary>Legal details printed on the buyer's invoices; all optional.</summary>
+    public string? NationalId { get; set; }
+    public string? EconomicCode { get; set; }
+    public string? RegistrationNumber { get; set; }
+    public string? Address { get; set; }
+    public string? PostalCode { get; set; }
+    public string? TaxNumber { get; set; }
+
     #endregion
 
     #region Relations

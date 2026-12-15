@@ -47,7 +47,7 @@ public static class FileGeneratorExtensions
 
     public static byte[] GeneratePdf<T>(this IEnumerable<T> data, string? fontPath = null)
     {
-        fontPath ??= FileGeneratorStatics.PdfFont;
+        fontPath ??= Path.Combine(Directory.GetCurrentDirectory(), "wwwroot", FileGeneratorStatics.PdfFont);
 
         using MemoryStream memoryStream = new MemoryStream();
         // Create a new PDF document
@@ -154,7 +154,7 @@ public static class FileGeneratorExtensions
         return package.GetAsByteArray();
     }
 
-    /// <summary>right-to-left landscape PDF for a table whose columns are only known at run time</summary>
+    /// <summary>right-to-left PDF for a table whose columns are only known at run time</summary>
     public static byte[] GeneratePdf(string title, IReadOnlyList<string> headers, IEnumerable<string[]> rows,
         string fontPath)
     {

@@ -9,12 +9,9 @@ public class Reportage:BaseEntity<short>
 
     public string Title { get; set; }
     
-    public string Description { get; set; }
-    
     public string LinkAddress { get; set; }
     
-    public string LinkTitle { get; set; }
-    
+
     public string Image { get; set; }
     
     public DateTime? FromDate { get; set; }

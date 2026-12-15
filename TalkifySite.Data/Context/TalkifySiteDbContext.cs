@@ -68,6 +68,7 @@ namespace TalkifySite.Data.Context
         public DbSet<Role> Roles { get; set; }
         public DbSet<UserRoleMapping> UserRoleMappings { get; set; }
         public DbSet<Setting> Settings { get; set; }
+        public DbSet<TaxInfo> TaxInfos { get; set; }
         public DbSet<TalkifySite.Domain.Models.Seo.SeoSetting> SeoSettings { get; set; }
         public DbSet<TalkifySite.Domain.Models.Seo.SeoPage> SeoPages { get; set; }
         public DbSet<TalkifySite.Domain.Models.Seo.SeoRedirect> SeoRedirects { get; set; }
@@ -90,6 +91,7 @@ namespace TalkifySite.Data.Context
         public DbSet<WalletTransactionAudit> WalletTransactionAudits { get; set; }
         public DbSet<PaymentRequest> PaymentRequests { get; set; }
         public DbSet<Order> Orders { get; set; }
+        public DbSet<TalkifySite.Domain.Models.Order.OfficialInvoice> OfficialInvoices { get; set; }
         public DbSet<TalkifySite.Domain.Models.Meeting.Contact> Contacts { get; set; }
         public DbSet<TalkifySite.Domain.Models.Meeting.Notification> Notifications { get; set; }
         public DbSet<TalkifySite.Domain.Models.Meeting.Conversation> Conversations { get; set; }

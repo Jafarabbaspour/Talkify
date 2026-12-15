@@ -15,6 +15,9 @@ public class Setting:BaseEntity
     public string Rules { get; set; }
     public string? MainPageImage { get; set; }
     public string? Privacy { get; set; }
+    /// <summary>VAT percent offered on the invoice; 0 hides the option.</summary>
+    public decimal TaxPercent { get; set; }
     /// <summary>Private messages between users; the support chat is separate and stays on.</summary>
     public bool IsUserChatEnabled { get; set; } = true;
+
 }

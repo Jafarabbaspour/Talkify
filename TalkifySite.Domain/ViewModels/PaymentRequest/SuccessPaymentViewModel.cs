@@ -8,5 +8,8 @@ public class SuccessPaymentViewModel
 
     public  string? PaymentRefId  { get; set; }
 
-    public string Price { get; set; }   
+    public string Price { get; set; }
+
+    /// <summary>What was paid for; the page offers the matching next step.</summary>
+    public Enums.Payment.PaymentRequestType? Type { get; set; }   
 }

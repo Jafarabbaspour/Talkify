@@ -21,7 +21,15 @@
 
   const thread = Chat.createThread(root.querySelector(".sc-thread"), {
     mineIsAdmin: true,
-    emptyText: "پیامی در این گفت‌وگو نیست."
+    emptyText: "پیامی در این گفت‌وگو نیست.",
+    onEdit: async (message, text) => {
+      const result = await post(urls.editUrl, new URLSearchParams({ messageId: message.id, text }));
+      if (result.success) {
+        thread.update(result.message);
+        refreshConversation(message.conversationId);
+      }
+      return result;
+    }
   });
 
   const get = (url, params) => {
@@ -203,6 +211,10 @@
         // the row was read from the server before our own "read" may have reached it
         if (conversationId === selectedId) markRead();
       });
+    });
+    hub.on("supportMessageEdited", ({ conversationId, message }) => {
+      if (conversationId === selectedId) thread.update(message);
+      refreshConversation(conversationId);
     });
     hub.on("supportRead", ({ conversationId, byAdmin, readAt }) => {
       if (conversationId === selectedId) thread.markRead(!byAdmin, readAt);

@@ -17,9 +17,7 @@ public class ReportageConfig:IEntityTypeConfiguration<Reportage>
         #region Validation
 
         builder.Property(s => s.Title).HasMaxLength(400);
-        builder.Property(s => s.Description).HasMaxLength(800);
         builder.Property(s => s.LinkAddress).HasMaxLength(400);
-        builder.Property(s => s.LinkTitle).HasMaxLength(400);
         builder.Property(s => s.Image).HasMaxLength(150);
 
         #endregion

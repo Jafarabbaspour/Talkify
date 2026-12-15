@@ -18,7 +18,9 @@ public enum WalletTransactionCase:byte
     
     [Display(Name = "موارد دیگر")]
     OtherCase ,
-    
+
+    [Display(Name = "فاکتور رسمی")]
+    OfficialInvoice
 }
 
 public enum TransactionWay:byte

@@ -132,13 +132,13 @@
                                         <p class="mb-0 fw-normal fs-4">@item.GatewayType.GetEnumName()</p>
                                     </td>
                                     <td>
-                                        @if (item.IsDefault)
+                                        @if (item.IsActive)
                                         {
-                                            <span class="badge bg-success">پیش فرض</span>
+                                            <span class="badge bg-success">فعال</span>
                                         }
-                                        else if (item.IsBackup)
+                                        else
                                         {
-                                            <span class="badge bg-info">پشتیبان</span>
+                                            <span class="badge bg-danger">غیرفعال</span>
                                         }
                                     </td>
                                    
@@ -147,23 +147,13 @@
                                         {
                                             <button type="button"
                                                     invoke-permission="@PermissionName.UpdatePaymentGateway"
-                                                    class="btn btn-link p-0 @(item.IsDefault ? "text-success" : "text-muted")"
-                                                    onclick="SetGatewayStatus(this, '@Url.Action("MarkAsDefault", "PaymentGateway", new { area = "Admin", id = item.Id })')"
+                                                    class="btn btn-link p-0 me-2 @(item.IsDefault ? "text-success" : "text-muted")"
+                                                    onclick="SetDefaultGateway('@Url.Action("MarkAsDefault", "PaymentGateway", new { area = "Admin", id = item.Id })')"
                                                     title="انتخاب به عنوان درگاه پیش فرض"
                                                     aria-label="انتخاب به عنوان درگاه پیش فرض"
                                                     aria-pressed="@(item.IsDefault ? "true" : "false")"
-                                                    disabled="@item.IsDefault">
+                                                    disabled="@(item.IsDefault || !item.IsActive)">
                                                 <i class="@(item.IsDefault ? "fa-solid" : "fa-regular") fa-star" style="width: 22px; height: 22px;"></i>
-                                            </button>
-                                            <button type="button"
-                                                    invoke-permission="@PermissionName.UpdatePaymentGateway"
-                                                    class="btn btn-link p-0 mx-2 @(item.IsBackup ? "text-info" : "text-muted")"
-                                                    onclick="SetGatewayStatus(this, '@Url.Action("MarkAsBackup", "PaymentGateway", new { area = "Admin", id = item.Id })')"
-                                                    title="انتخاب به عنوان درگاه پشتیبان"
-                                                    aria-label="انتخاب به عنوان درگاه پشتیبان"
-                                                    aria-pressed="@(item.IsBackup ? "true" : "false")"
-                                                    disabled="@(item.IsDefault || item.IsBackup)">
-                                                <i class="@(item.IsBackup ? "fa-solid" : "fa-regular") fa-life-ring" style="width: 22px; height: 22px;"></i>
                                             </button>
                                         }
                                         <a invoke-permission="@PermissionName.UpdatePaymentGateway"

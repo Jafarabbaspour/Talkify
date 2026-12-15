@@ -427,3 +427,7 @@ FodyWeavers.xsd
 
 # meeting recordings (user data)
 **/App_Data/
+
+# shared sign-in keys of the two hosts (secret)
+/keys/
+**/Logs/

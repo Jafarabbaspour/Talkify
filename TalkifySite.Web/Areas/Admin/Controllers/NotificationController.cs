@@ -51,6 +51,7 @@ public class NotificationController(IAdminNotificationService notificationServic
         AdminNotificationType.NewContactMessage => RedirectToAction("Answer", "Contact", new { id = notification.SourceId }),
         AdminNotificationType.NewApiRequest => RedirectToAction("List", "ApiRequest", new { requestId = notification.SourceId }),
         AdminNotificationType.NewPurchase => RedirectToAction("Detail", "Order", new { id = notification.SourceId }),
+        AdminNotificationType.NewOfficialInvoiceRequest => RedirectToAction("List", "OfficialInvoice", new { requestId = notification.SourceId }),
         // SourceId is "{conversationId}:{messageId}"
         AdminNotificationType.NewSupportChatMessage => RedirectToAction("Index", "SupportChat",
             new { conversationId = notification.SourceId.Split(':')[0] }),

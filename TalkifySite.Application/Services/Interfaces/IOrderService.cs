@@ -19,13 +19,13 @@ public interface IOrderService
     Task<Result<ClientOrderViewModel>> GetUserOrderAsync(int userId, int orderId);
 
     /// <summary>The checkout page: the price the buyer will pay today, with the code applied when it is valid.</summary>
-    Task<Result<CheckoutQuoteViewModel>> QuoteAsync(int userId, int planItemId, string? discountCode);
+    Task<Result<CheckoutQuoteViewModel>> QuoteAsync(int userId, int planItemId, string? discountCode, bool withTax = false);
 
     /// <summary>Pays from the wallet balance and activates the plan at once.</summary>
-    Task<Result> BuyWithWalletAsync(int userId, int planItemId, string? discountCode, string? ip);
+    Task<Result> BuyWithWalletAsync(int userId, int planItemId, string? discountCode, string? ip, bool withTax = false);
 
     /// <summary>Opens a payment request for the gateway; the plan is activated after the bank confirms (<see cref="CreateAfterPaymentAsync"/>).</summary>
-    Task<Result<RegisterChargeWalletDto>> CreateGatewayPaymentAsync(int userId, int planItemId, string? discountCode, short gatewayId, string? ip, bool useWallet = false);
+    Task<Result<RegisterChargeWalletDto>> CreateGatewayPaymentAsync(int userId, int planItemId, string? discountCode, short gatewayId, string? ip, bool useWallet = false, bool withTax = false);
 
     #endregion
 

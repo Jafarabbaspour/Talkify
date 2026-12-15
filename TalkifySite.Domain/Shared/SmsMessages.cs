@@ -19,6 +19,10 @@ public static class SmsMessages
 
     public const string OrderPaymentSucceeded = "تاکیفای\nپرداخت {0} موفق بود و طرح شما فعال شد.\nکد پیگیری بانک: {1}";
 
+    public const string OfficialInvoicePaymentSucceeded = "تاکیفای\nپرداخت {0} موفق بود. فاکتور رسمی طی ۲۴ ساعت آینده آماده می‌شود.\nکد پیگیری بانک: {1}";
+
+    public const string OfficialInvoiceFailedMoneyInWallet = "تاکیفای\nپرداخت {0} موفق بود اما درخواست فاکتور رسمی ثبت نشد. مبلغ در کیف پول شماست.\nکد پیگیری بانک: {1}";
+
     public const string OrderFailedMoneyInWallet = "تاکیفای\nپرداخت {0} موفق بود اما فعال‌سازی طرح انجام نشد. مبلغ در کیف پول شماست.\nکد پیگیری بانک: {1}";
 
     #endregion

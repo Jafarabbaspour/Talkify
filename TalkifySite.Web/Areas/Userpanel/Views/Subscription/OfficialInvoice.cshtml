@@ -1,0 +1,53 @@
+@using TalkifySite.Application.Extensions
+@using TalkifySite.Domain.ViewModels.PaymentGateway
+@model TalkifySite.Domain.ViewModels.Order.OfficialInvoiceQuoteViewModel
+@{
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    ViewData["Title"] = "فاکتور رسمی";
+    var gateways = (List<PaymentGatewayInfoViewModel>)ViewBag.Gateways;
+    var order = Model.Order;
+    var fee = Model.Fee;
+    var balance = Model.WalletBalance;
+    var canGate = gateways.Count > 0 && fee > 0;
+    var canWallet = balance >= fee;
+    var canSplit = canGate && balance > 0 && balance < fee;
+    var method = canGate ? "gate" : canWallet ? "wallet" : null;
+}
+<div class="page-hero"><h1>فاکتور رسمی</h1><p>جزئیات درخواست خود را بررسی کنید.</p></div>
+
+<form method="post" asp-action="PayOfficialInvoice" asp-route-id="@order.Id" class="row g-4 checkout">
+    <div class="col-lg-7">
+        <section class="tk-card mb-3">
+            <dl class="sum mb-0">
+                <div><dt>سفارش</dt><dd><bdi data-no-persian>@order.TrackingCode</bdi></dd></div>
+                <div><dt>طرح</dt><dd>@order.PlanTitle · @order.LengthTitle</dd></div>
+                <div><dt>تاریخ خرید</dt><dd><bdi>@order.CreatedDate.ToShamsi()</bdi></dd></div>
+                <div><dt>مبلغ طرح پس از تخفیف</dt><dd>@((order.FinalAmount - order.TaxAmount).ToString("N0")) <small>تومان</small></dd></div>
+                <div><dt>مالیات بر ارزش افزوده (@Model.TaxPercent.ToString("0.##")٪)</dt><dd>@((fee > 0 ? fee : order.TaxAmount).ToString("N0")) <small>تومان</small></dd></div>
+                <div class="total"><dt>قابل پرداخت</dt><dd>@fee.ToString("N0") <small>تومان</small></dd></div>
+            </dl>
+            <p class="alert alert-info mt-3 mb-0">فاکتور رسمی طی ۲۴ ساعت آینده برای شما آماده می‌شود. هر فاکتور را فقط یک بار می‌توانید دانلود کنید.</p>
+        </section>
+    </div>
+    <div class="col-lg-5">
+        <fieldset class="tk-card">
+            <legend class="visually-hidden">روش پرداخت</legend>
+            @if (fee > 0)
+            {
+                <div class="choices">
+                    <label class="choice"><input type="radio" name="method" value="gate" checked="@(method == "gate")" disabled="@(!canGate)" required><span><strong>درگاه بانکی</strong><small>@(gateways.Count == 0 ? "درگاه فعالی تنظیم نشده است" : gateways.Count == 1 ? gateways[0].Title : "پرداخت آنلاین")</small></span></label>
+                    <label class="choice"><input type="radio" name="method" value="wallet" checked="@(method == "wallet")" disabled="@(!canWallet)"><span><strong>کیف پول</strong><small>موجودی: @balance.ToString("N0") تومان</small></span></label>
+                    <label class="choice"><input type="radio" name="method" value="split" disabled="@(!canSplit)"><span><strong>کیف پول + درگاه</strong><small>@(canSplit ? $"مبلغ {balance:N0} تومان از کیف پول و مبلغ {fee - balance:N0} تومان از طریق درگاه پرداخت نمایید" : "همه موجودی از کیف پول، باقی‌مانده از درگاه")</small></span></label>
+                </div>
+                <div class="mt-3"><partial name="_GatewayPicker" model="gateways" /></div>
+                <button class="btn btn-primary btn-lg w-100 mt-3" type="submit" disabled="@(method is null)">ادامه و پرداخت</button>
+            }
+            else
+            {
+                <input type="hidden" name="method" value="wallet">
+                <button class="btn btn-primary btn-lg w-100" type="submit">ثبت درخواست فاکتور رسمی</button>
+            }
+            <a class="btn btn-outline-secondary w-100 mt-2" asp-action="Orders">بازگشت</a>
+        </fieldset>
+    </div>
+</form>

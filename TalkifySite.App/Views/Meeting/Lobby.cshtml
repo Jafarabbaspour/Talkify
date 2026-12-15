@@ -1,0 +1,66 @@
+@using TalkifySite.Domain.Enums.Meeting
+@using TalkifySite.Domain.Shared
+@model TalkifySite.Domain.ViewModels.Meeting.MeetingLobbyViewModel
+@{
+    Layout = "_MeetingLayout";
+    ViewData["Title"] = Model.Title;
+    var error = TempData[MessageKey.ToasterErrorMessage] as string;
+}
+<partial name="_StageBar"/>
+<main id="main" class="prejoin">
+    <div>
+        <div class="preview">
+            <img id="avatar" src="/talkify/images/person-1.svg" alt="" width="720" height="600">
+            <video id="local" class="mirror" autoplay muted playsinline hidden style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transform:scaleX(-1)"></video>
+            <p class="off-note" id="off-note">دوربین خاموش است</p>
+            <div class="preview-ctrls">
+                <button class="ctrl" type="button" data-pref="mic" aria-pressed="true"><svg class="ico" aria-hidden="true"><use href="#i-mic"/></svg><span>میکروفون</span></button>
+                <button class="ctrl" type="button" data-pref="cam" aria-pressed="false"><svg class="ico" aria-hidden="true"><use href="#i-cam"/></svg><span>دوربین</span></button>
+            </div>
+        </div>
+    </div>
+    <form class="tk-card" method="post" asp-action="Join" asp-route-code="@Model.Code">
+        <h1>آماده ورود هستید؟</h1>
+        <p class="text-secondary">@Model.Title · میزبان: @Model.HostName</p>
+        @if (!string.IsNullOrEmpty(error)) { <div class="alert alert-danger" role="alert">@error</div> }
+        <div class="mb-3"><label class="form-label" for="who">نام شما</label>
+            <input class="form-control" id="who" name="name" value="@Model.DefaultName" maxlength="60" autocomplete="name" required></div>
+        @if (Model.HasPassword && !Model.IsHost)
+        {
+            <div class="mb-3"><label class="form-label" for="pw">رمز جلسه</label>
+                <input class="form-control" id="pw" name="password" type="password" dir="ltr" autocomplete="off" required></div>
+        }
+        <button class="btn btn-primary w-100" type="submit">@(Model.IsHost ? (Model.Status == MeetingStatus.Live ? "ورود به جلسه" : "شروع جلسه") : "ورود به جلسه")</button>
+        @if (User.Identity?.IsAuthenticated == true)
+        { <a class="btn btn-link w-100" href="@Configuration["SiteUrl"]/userpanel">بازگشت به داشبورد</a> }
+    </form>
+</main>
+@section Scripts {
+    <script>
+        // Remember the mic/camera choice for the room. The preview only shows you your own camera; nothing is sent from here.
+        (() => {
+            const prefs = { mic: true, cam: false };
+            const video = document.getElementById('local');
+            let stream;
+            const save = () => sessionStorage.setItem('tk-prefs', JSON.stringify(prefs));
+            document.querySelectorAll('[data-pref]').forEach(btn => btn.addEventListener('click', async () => {
+                const key = btn.dataset.pref;
+                prefs[key] = !prefs[key];
+                btn.setAttribute('aria-pressed', prefs[key]);
+                if (key === 'cam') {
+                    document.getElementById('off-note').style.display = prefs.cam ? 'none' : '';
+                    if (prefs.cam) {
+                        try {
+                            stream = await navigator.mediaDevices.getUserMedia({ video: true });
+                            video.srcObject = stream; video.hidden = false;
+                            document.getElementById('avatar').hidden = true;
+                        } catch { prefs.cam = false; btn.setAttribute('aria-pressed', 'false'); document.getElementById('off-note').style.display = ''; }
+                    } else { stream?.getTracks().forEach(t => t.stop()); video.hidden = true; document.getElementById('avatar').hidden = false; }
+                }
+                save();
+            }));
+            document.querySelector('form').addEventListener('submit', () => { save(); stream?.getTracks().forEach(t => t.stop()); });
+            save();
+        })();
+    </script>
+}

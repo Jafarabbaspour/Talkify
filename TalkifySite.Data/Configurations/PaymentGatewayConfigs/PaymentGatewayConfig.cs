@@ -28,9 +28,6 @@ public class PaymentGatewayConfig : IEntityTypeConfiguration<PaymentGateway>
             .IsRequired()
             .HasMaxLength(100);
 
-        builder.Property(s => s.AdditionalData)
-            .HasColumnType("nvarchar(max)");
-
         builder.Property(s => s.Image)
             .HasMaxLength(500);
 

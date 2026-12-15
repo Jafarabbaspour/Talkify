@@ -3,12 +3,14 @@ using TalkifySite.Application.Mappers.SettingMappings;
 using TalkifySite.Application.Services.Interfaces;
 using TalkifySite.Application.Statics;
 using TalkifySite.Domain.Contracts;
+using TalkifySite.Domain.Models.Setting;
+using TalkifySite.Domain.ViewModels.Setting;
 using TalkifySite.Domain.Shared;
 using TalkifySite.Domain.ViewModels.Admin.SiteSetting;
 
 namespace TalkifySite.Application.Services.Implementations;
 
-public class SettingService(ISettingRepository settingRepository) : ISettingService
+public class SettingService(ISettingRepository settingRepository, ITaxInfoRepository taxInfoRepository) : ISettingService
 {
     private SiteInfo? _site;
 
@@ -16,7 +18,9 @@ public class SettingService(ISettingRepository settingRepository) : ISettingServ
     {
         if (_site is not null) return _site;
 
-        var setting = await settingRepository.GetByIdAsync(1);
+        // every page asks for this: only these columns, never the signature image
+        var setting = (await settingRepository.GetAllAsync(
+            x => new { x.SiteName, x.Favicon, x.IsUserChatEnabled, x.Privacy }, x => x.Id == 1)).FirstOrDefault();
         // "Default" and default-*.* are the seed placeholders
         return _site = new SiteInfo(
             string.IsNullOrWhiteSpace(setting?.SiteName) || setting.SiteName == "Default" ? "تاکیفای" : setting.SiteName,
@@ -24,6 +28,64 @@ public class SettingService(ISettingRepository settingRepository) : ISettingServ
             setting?.IsUserChatEnabled ?? true,
             string.IsNullOrWhiteSpace(setting?.Privacy) ? null : setting.Privacy);
     }
+
+    public async Task<InvoiceSeller> GetSellerAsync()
+    {
+        var info = await taxInfoRepository.FirstOrDefaultAsync(x => !x.IsDeleted);
+        var name = string.IsNullOrWhiteSpace(info?.Name) ? (await GetSiteAsync()).Name : info.Name;
+        return new InvoiceSeller(name, info?.Phone, info is null ? new TaxDetailsViewModel() : DetailsOf(info), info?.Signature);
+    }
+
+    public async Task<AdminTaxInfoViewModel> GetTaxInfoAsync()
+    {
+        var info = await taxInfoRepository.FirstOrDefaultAsync(x => !x.IsDeleted) ?? new TaxInfo();
+        return new AdminTaxInfoViewModel
+        {
+            Name = info.Name, Phone = info.Phone,
+            NationalId = info.NationalId,
+            EconomicCode = info.EconomicCode,
+            RegistrationNumber = info.RegistrationNumber,
+            Address = info.Address,
+            PostalCode = info.PostalCode,
+            TaxNumber = info.TaxNumber,
+            SignaturePreview = info.Signature is null ? null : "data:image/png;base64," + Convert.ToBase64String(info.Signature)
+        };
+    }
+
+    public async Task<Result> UpdateTaxInfoAsync(AdminTaxInfoViewModel model)
+    {
+        var info = await taxInfoRepository.FirstOrDefaultAsync(x => !x.IsDeleted);
+        if (info is null) await taxInfoRepository.InsertAsync(info = new TaxInfo());
+
+        if (model.SignatureFile is { } signature)
+        {
+            const string invalid = "امضا باید تصویر PNG با حجم حداکثر ۵۰۰ کیلوبایت باشد.";
+            if (signature.Length > 500 * 1024 || !Path.GetExtension(signature.FileName).Equals(".png", StringComparison.OrdinalIgnoreCase) || !signature.IsImage())
+                return Result.Failure(invalid);
+            using var bytes = new MemoryStream();
+            await signature.CopyToAsync(bytes);
+            // the invoice is drawn with it: a renamed file of another kind would break every official invoice
+            if (!bytes.ToArray().AsSpan().StartsWith(new byte[] { 0x89, (byte)'P', (byte)'N', (byte)'G' })) return Result.Failure(invalid);
+            info.Signature = bytes.ToArray();
+        }
+
+        info.Name = model.Name?.Trim();
+        info.Phone = model.Phone?.Trim().ToEnglishNumbers();
+        info.NationalId = model.NationalId?.Trim().ToEnglishNumbers();
+        info.EconomicCode = model.EconomicCode?.Trim().ToEnglishNumbers();
+        info.RegistrationNumber = model.RegistrationNumber?.Trim().ToEnglishNumbers();
+        info.Address = model.Address?.Trim().ToEnglishNumbers();
+        info.PostalCode = model.PostalCode?.Trim().ToEnglishNumbers();
+        info.TaxNumber = model.TaxNumber?.Trim().ToEnglishNumbers();
+
+        await taxInfoRepository.SaveChangesAsync();
+        return Result.Success(SuccessMessages.SuccessfullyDone);
+    }
+
+    private static TaxDetailsViewModel DetailsOf(TaxInfo info) => new()
+    {
+        NationalId = info.NationalId, EconomicCode = info.EconomicCode, RegistrationNumber = info.RegistrationNumber, Address = info.Address, PostalCode = info.PostalCode, TaxNumber = info.TaxNumber
+    };
 
     #region FillModelForUpdateASync
 

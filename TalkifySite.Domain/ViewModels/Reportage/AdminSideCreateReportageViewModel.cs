@@ -13,21 +13,11 @@ public class AdminSideCreateReportageViewModel
     [MaxLength(350,ErrorMessage = ErrorMessages.MaxLengthError)]
     public string Title { get; set; }
 
-    [Display(Name = "توضیحات")]
-    [Required(ErrorMessage = ErrorMessages.RequiredError)]
-    [MaxLength(750, ErrorMessage = ErrorMessages.MaxLengthError)]
-    public string Description { get; set; }
-
     [Display(Name = "آدرس لینک")]
     [Required(ErrorMessage = ErrorMessages.RequiredError)]
     [MaxLength(350, ErrorMessage = ErrorMessages.MaxLengthError)]
     [Url(ErrorMessage = ErrorMessages.RegexIncorrectFormat)]
     public string LinkAddress { get; set; }
-
-    [Display(Name = "عنوان لینک")]
-    [Required(ErrorMessage = ErrorMessages.RequiredError)]
-    [MaxLength(350, ErrorMessage = ErrorMessages.MaxLengthError)]
-    public string LinkTitle { get; set; }
 
     [Display(Name = "تصویر")]
     [Required(ErrorMessage = ErrorMessages.RequiredError)]

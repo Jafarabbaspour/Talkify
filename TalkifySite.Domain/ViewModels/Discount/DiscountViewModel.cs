@@ -17,6 +17,9 @@ public class DiscountViewModel
     public int? Percent { get; set; }
     
     public bool IsActive { get; set; }
+
+    // plan items can only be narrowed once the discount is tied to plans
+    public bool HasPlans { get; set; }
     
     public string? StartDateUtc { get; set; }
 

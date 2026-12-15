@@ -10,8 +10,7 @@
         ("Home", "داشبورد", "i-home"), ("Meetings", "جلسه‌ها", "i-cam"), ("Rooms", "اتاق‌ها", "i-door"), ("Webinars", "وبینارها", "i-megaphone"),
         ("Recordings", "ضبط‌ها", "i-record"), ("Contacts", "مخاطبان", "i-users"), ("Messages", "پیام‌ها", "i-chat"), ("Notifications", "اعلان‌ها", "i-bell"),
         ("Subscription", "اشتراک و سفارش‌ها", "i-card"), ("Wallet", "کیف پول", "i-wallet"),
-        ("Tickets", "پشتیبانی", "i-life"), ("Profile", "پروفایل", "i-user"),
-        ("Password", "رمز عبور", "i-lock"), ("Settings", "تنظیمات", "i-gear")
+        ("Tickets", "پشتیبانی", "i-life"), ("Profile", "پروفایل", "i-user")
     ];
     var name = string.IsNullOrWhiteSpace(User.Identity?.Name) ? User.FindFirstValue(ClaimTypes.MobilePhone) : User.Identity!.Name;
     var userChat = (await SiteSettings.GetSiteAsync()).IsUserChatEnabled;
@@ -78,8 +77,6 @@
           <button class="user-btn" type="button" data-bs-toggle="dropdown" aria-expanded="false">@await Component.InvokeAsync("UserpanelAvatar", new { size = 40 })<span class="d-none d-sm-inline">@name</span></button>
           <ul class="dropdown-menu dropdown-menu-end">
             <li><a class="dropdown-item" asp-area="Userpanel" asp-controller="Profile" asp-action="Index">ویرایش پروفایل</a></li>
-            <li><a class="dropdown-item" asp-area="Userpanel" asp-controller="Password" asp-action="Index">رمز عبور</a></li>
-            <li><a class="dropdown-item" asp-area="Userpanel" asp-controller="Settings" asp-action="Index">تنظیمات</a></li>
             <li><hr class="dropdown-divider"></li>
             <li><a class="dropdown-item" asp-area="" asp-controller="Account" asp-action="Logout">خروج</a></li>
           </ul>
@@ -93,7 +90,7 @@
     </div>
 </div>
 <partial name="_Scripts"/>
-<partial name="~/Views/Shared/_SupportChatWidget.cshtml" model="false"/>
+<partial name="~/Views/Shared/_SupportChatWidget.cshtml" model="true"/>
 @await RenderSectionAsync("Scripts", required: false)
 <script src="~/talkify/panel/js/panel.js" asp-append-version="true"></script>
 </body>

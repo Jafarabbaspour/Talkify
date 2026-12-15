@@ -1,6 +1,7 @@
 using System.Net;
 using System.Text.RegularExpressions;
 using Microsoft.AspNetCore.Mvc.Testing;
+using Microsoft.AspNetCore.Mvc.Testing.Handlers;
 using Microsoft.EntityFrameworkCore;
 using TalkifySite.Application.Extensions;
 using TalkifySite.Domain.Models.User;
@@ -14,25 +15,41 @@ public sealed partial class TestClient
     private static int _addresses;
 
     private readonly AppFixture _app;
+    private readonly CookieContainer _cookies = new();
+    private readonly string _address;
+    private string _tokenPage = "/";
 
     public HttpClient Http { get; }
 
     public TestClient(AppFixture app, string? address = null)
     {
         _app = app;
-        // https: the auth and antiforgery cookies are Secure
-        Http = app.CreateClient(new WebApplicationFactoryClientOptions
-        {
-            BaseAddress = new Uri("https://localhost"), AllowAutoRedirect = false
-        });
-
         var number = Interlocked.Increment(ref _addresses);
-        Http.DefaultRequestHeaders.Add(AppFixture.ClientIpHeader, address ?? $"10.{number / 250 % 250}.{number % 250}.1");
+        _address = address ?? $"10.{number / 250 % 250}.{number % 250}.1";
+        Http = CreateHttp(app.CreateDefaultClient);
+    }
+
+    private TestClient(TestClient visitor, string tokenPage)
+    {
+        (_app, _address, _cookies, _tokenPage) = (visitor._app, visitor._address, visitor._cookies, tokenPage);
+        Http = CreateHttp(_app.Meetings.CreateDefaultClient);
+    }
+
+    /// <summary>The same browser, now on the meeting app. Like a browser, it sends the site's cookies there too.</summary>
+    public TestClient OnMeetingApp(string tokenPage) => new(this, tokenPage);
+
+    private HttpClient CreateHttp(Func<Uri, DelegatingHandler[], HttpClient> create)
+    {
+        // https: the auth and antiforgery cookies are Secure
+        var http = create(new Uri("https://localhost"), [new CookieContainerHandler(_cookies)]);
+        http.DefaultRequestHeaders.Add(AppFixture.ClientIpHeader, _address);
+        return http;
     }
 
     /// <summary>The token belongs to the signed-in user, so it is read again before every post.</summary>
-    public async Task<string> TokenAsync(string page = "/")
+    public async Task<string> TokenAsync(string? page = null)
     {
+        page ??= _tokenPage;
         var response = await Http.GetAsync(page);
         var html = await response.Content.ReadAsStringAsync();
         var match = TokenPattern().Match(html);

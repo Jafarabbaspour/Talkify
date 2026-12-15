@@ -1,4 +1,4 @@
-@using TalkifySite.Application.Extensions
+﻿@using TalkifySite.Application.Extensions
 @using TalkifySite.Domain.Enums.Meeting
 @model List<TalkifySite.Domain.ViewModels.Meeting.WebinarListItemViewModel>
 @{
@@ -10,10 +10,10 @@
 }
 <div class="page-head"><div><h1>وبینارها</h1><p>رویدادهای آنلاین، ثبت‌نام و آمار حضور.</p></div>
     <div class="d-flex flex-wrap gap-2"><a class="btn btn-primary" asp-action="New"><svg class="ico" aria-hidden="true"><use href="#i-plus"/></svg>وبینار تازه</a></div></div>
-<div class="row g-3 mb-3">
-    <div class="col-sm-4"><div class="tk-card stat"><span class="text-secondary">کل ثبت‌نام</span><strong class="fs-3">@Model.Sum(w => w.Registered)</strong></div></div>
-    <div class="col-sm-4"><div class="tk-card stat"><span class="text-secondary">میانگین حضور (برگزارشده‌ها)</span><strong class="fs-3">@avg٪</strong></div></div>
-    <div class="col-sm-4"><div class="tk-card stat"><span class="text-secondary">وبینار پیش رو</span><strong class="fs-3">@Model.Count(w => Cat(w.Status) == "up")</strong></div></div>
+<div class="mini-stats">
+    <div><span class="tk-icon"><svg class="ico" aria-hidden="true"><use href="#i-users"/></svg></span><strong>@Model.Sum(w => w.Registered)</strong><small>کل ثبت‌نام</small></div>
+    <div><span class="tk-icon"><svg class="ico" aria-hidden="true"><use href="#i-eye"/></svg></span><strong>@avg٪</strong><small>میانگین حضور برگزارشده‌ها</small></div>
+    <div><span class="tk-icon"><svg class="ico" aria-hidden="true"><use href="#i-megaphone"/></svg></span><strong>@Model.Count(w => Cat(w.Status) == "up")</strong><small>وبینار پیش رو</small></div>
 </div>
 <div data-filter>
     <div class="toolbar"><div class="chips" role="group" aria-label="وضعیت وبینار"><button type="button" data-cat-set="" aria-pressed="true">همه</button><button type="button" data-cat-set="up" aria-pressed="false">پیش رو</button><button type="button" data-cat-set="past" aria-pressed="false">گذشته</button></div></div>
@@ -21,15 +21,17 @@
     @foreach (var w in Model)
     {
         var (label, kind) = MeetingLabels.StatusOf(w.Status);
-        <div class="col-md-6" data-item data-cat="@Cat(w.Status)">
-            <article class="tk-card h-100">
-                <div class="card-head"><h2>@w.Title</h2><span class="tk-badge @(kind == "" ? "" : "is-" + kind)">@label</span></div>
-                <dl class="facts">
+        <div class="col-md-6 col-xxl-4" data-item data-cat="@Cat(w.Status)">
+            <article class="tk-card room-card">
+                <div class="room-top"><span class="room-ico"><svg class="ico" aria-hidden="true"><use href="#i-megaphone"/></svg></span><span class="tk-badge @(kind == "" ? "" : "is-" + kind)">@label</span></div>
+                <div class="card-head" style="margin-inline:1.25rem"><h2>@w.Title</h2></div>
+                <div class="room-desc"><div class="d-flex justify-content-between small"><span>ثبت‌نام</span><span>@w.Registered از @w.Capacity</span></div><div class="progress mt-1" role="progressbar" aria-valuenow="@w.Registered" aria-valuemin="0" aria-valuemax="@w.Capacity"><div class="progress-bar" style="width:@(w.Capacity > 0 ? Math.Min(100, w.Registered * 100 / w.Capacity) : 0)%"></div></div></div>
+                <dl class="facts room-facts-dl" style="margin-inline:1.25rem">
                     <div><dt>زمان</dt><dd><bdi>@w.StartAt.ToShamsiDateTime()</bdi></dd></div>
                     <div><dt>ثبت‌نام</dt><dd>@w.Registered از @w.Capacity</dd></div>
                     @if (w.Status == MeetingStatus.Ended) { <div><dt>حاضر شدند</dt><dd>@w.Attended نفر</dd></div> }
                 </dl>
-                <div class="d-flex flex-wrap gap-2">
+                <div class="room-actions flex-wrap">
                     @if (w.Status is MeetingStatus.Scheduled or MeetingStatus.Live) { <a class="btn btn-primary" href="/m/@w.Code">ورود به عنوان میزبان</a> }
                     <a class="btn btn-outline-secondary" asp-action="Details" asp-route-id="@w.Id">جزئیات و آمار</a>
                     <button type="button" class="btn btn-outline-secondary btn-icon" title="کپی لینک ثبت‌نام" aria-label="کپی لینک ثبت‌نام @w.Title" data-copy="@host/w/@w.Code"><svg class="ico" aria-hidden="true"><use href="#i-link"/></svg></button>

@@ -164,6 +164,10 @@ public class DiscountController(
     [InvokePermission(PermissionName.UpdateDiscount)]
     public async Task<IActionResult> SetPlanItemToDiscount(AdminFilterPlanItemViewModel filter, int itemId)
     {
+        var planIds = await discountService.GetPlanIdsAsync(itemId);
+        if (planIds.Count == 0) return BadRequest("ابتدا پلن‌های این تخفیف را انتخاب کنید.");
+
+        filter.PlanIds = planIds; // only the types of the discount's plans
         var result = await planItemService.FilterModalAsync(filter);
         ViewBag.DiscountId = itemId;
         ViewBag.PlanItemIds = await discountService.GetPlanItemsIdsJoinByCommaAsync(itemId);

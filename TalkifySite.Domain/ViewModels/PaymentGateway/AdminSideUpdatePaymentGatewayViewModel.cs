@@ -25,11 +25,6 @@ public class AdminSideUpdatePaymentGatewayViewModel
     [MaxLength(100, ErrorMessage = ErrorMessages.MaxLengthError)]
     public string TerminalId { get; set; }
 
-    [Display(Name = "اطلاعات")]
-    [Required(ErrorMessage = ErrorMessages.RequiredError)]
-    [MaxLength(700, ErrorMessage = ErrorMessages.MaxLengthError)]
-    public string AdditionalData { get; set; }
-
     [Display(Name = "تصویر")]
     public IFormFile? Image { get; set; }
 
@@ -38,6 +33,9 @@ public class AdminSideUpdatePaymentGatewayViewModel
     [Display(Name = "نوع")]
     public PaymentGatewayType GatewayType { get; set; }
     
+    [Display(Name = "فعال")]
+    public bool IsActive { get; set; }
+
     [Display(Name = "وضعیت")]
     public GatewayStatus GatewayStatus { get; set; }
 }

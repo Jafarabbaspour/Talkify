@@ -95,18 +95,8 @@
     if (from.dataset.play) $('.modal-title', e.target).textContent = from.dataset.play;
   });
 
-  // Theme picker in settings (the header toggle lives in theme.js)
-  $$('[data-theme-select]').forEach(select => {
-    try { select.value = localStorage.getItem('tk-theme') || ''; } catch { /* storage blocked */ }
-    select.addEventListener('change', () => {
-      const system = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
-      root.setAttribute('data-bs-theme', select.value || system);
-      try {
-        if (select.value) localStorage.setItem('tk-theme', select.value);
-        else localStorage.removeItem('tk-theme');
-      } catch { /* storage blocked */ }
-    });
-  });
+  // a window the server wants open again, e.g. after a refused password change
+  $$('.modal[data-open="true"]').forEach(m => bootstrap.Modal.getOrCreateInstance(m).show());
 
   // Wallet: preset amounts fill the box; the amount travels to the test gateway
   const charge = byId('charge');

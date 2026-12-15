@@ -1,4 +1,4 @@
-@using TalkifySite.Application.Extensions
+﻿@using TalkifySite.Application.Extensions
 @using TalkifySite.Domain.Enums.Meeting
 @model List<TalkifySite.Domain.ViewModels.Meeting.NotificationItemViewModel>
 @{
@@ -8,15 +8,15 @@
 }
 <div class="page-head"><div><h1>اعلان‌ها</h1><p>دعوت‌ها، یادآوری‌ها و خبرهای سامانه.</p></div>
     <div class="d-flex flex-wrap gap-2"><form method="post" asp-action="ReadAll"><button class="btn btn-outline-secondary" type="submit">خواندن همه</button></form></div></div>
-<div class="tk-card">
+<div>
     <div class="toolbar"><div class="chips" role="group" aria-label="نوع اعلان">
         <a class="chip" asp-action="Index" aria-pressed="@On(null)">همه</a>
         @foreach (var t in Enum.GetValues<NotificationType>()) { <a class="chip" asp-action="Index" asp-route-type="@t" aria-pressed="@On(t)">@t.GetEnumName()</a> }
     </div></div>
-    <ul class="rows">
+    <ul class="nt-list">
     @foreach (var n in Model)
     {
-        <li>
+        <li class="@(n.IsRead ? "" : "unread")">
             <span class="tk-icon"><svg class="ico" aria-hidden="true"><use href="#i-bell"/></svg></span>
             <div class="grow">
                 @if (!string.IsNullOrEmpty(n.Link)) { <a asp-action="Go" asp-route-id="@n.Id" asp-route-to="@n.Link"><strong>@n.Title</strong></a> } else { <strong>@n.Title</strong> }

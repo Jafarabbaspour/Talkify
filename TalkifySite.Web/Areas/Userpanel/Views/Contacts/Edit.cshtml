@@ -3,7 +3,7 @@
 @model TalkifySite.Domain.ViewModels.Meeting.ContactFormViewModel
 @{ ViewData["Title"] = Model.Id == 0 ? "مخاطب تازه" : "ویرایش مخاطب"; }
 <div class="page-head"><div><h1>@ViewData["Title"]</h1><p>اگر موبایل مخاطب در تاکیفای ثبت‌نام کرده باشد، می‌توانید به او پیام بدهید و دعوت درون‌برنامه‌ای بفرستید.</p></div></div>
-<form class="tk-card" method="post" asp-action="Edit" novalidate>
+<form class="tk-card form-narrow" method="post" asp-action="Edit" novalidate>
     <input type="hidden" asp-for="Id">
     <div asp-validation-summary="ModelOnly" class="text-danger"></div>
     <div class="row g-3">

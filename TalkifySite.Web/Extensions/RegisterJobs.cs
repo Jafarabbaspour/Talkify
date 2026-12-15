@@ -8,10 +8,11 @@ public static class RegisterJobs
     {
         services.AddQuartz(quartz =>
         {
-            var endMeetings = new JobKey("EndExpiredMeetings");
-            quartz.AddJob<TalkifySite.Web.Jobs.EndExpiredMeetingsJob>(o => o.WithIdentity(endMeetings));
-            quartz.AddTrigger(t => t.ForJob(endMeetings).WithIdentity("EndExpiredMeetingsTrigger")
-                .WithSimpleSchedule(x => x.WithIntervalInMinutes(1).RepeatForever()));
+            var invoices = new JobKey("GenerateOfficialInvoices");
+            quartz.AddJob<TalkifySite.Web.Jobs.GenerateOfficialInvoicesJob>(o => o.WithIdentity(invoices));
+            // 01:30 every night, server local time
+            quartz.AddTrigger(t => t.ForJob(invoices).WithIdentity("GenerateOfficialInvoicesTrigger")
+                .WithCronSchedule("0 30 1 * * ?"));
 
             // var getUsdPriceJobKey = new JobKey("GetUsdPriceJobKey");
             // quartz.AddJob<UsdPriceJob>(getUsdPriceJobKey);

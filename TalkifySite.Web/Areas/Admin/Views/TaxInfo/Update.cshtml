@@ -1,0 +1,75 @@
+@using TalkifySite.Web.Helpers.TagHelpers
+@model TalkifySite.Domain.ViewModels.Setting.AdminTaxInfoViewModel
+@{
+    ViewData["Title"] = "مدیریت اطلاعات مالیاتی";
+}
+
+@section Breadcrumb
+{
+    <breadcrumb page-title="@ViewData["Title"]">
+        <breadcrumb-item last-active-item="true">@ViewData["Title"]</breadcrumb-item>
+    </breadcrumb>
+}
+
+<div class="row">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-body">
+                <p class="text-secondary">این اطلاعات در بخش «فروشنده» پیش‌فاکتور، رسید و فاکتور رسمی چاپ می‌شود. امضا فقط روی فاکتور رسمی است.</p>
+                <form asp-area="Admin" asp-controller="TaxInfo" asp-action="Update" method="post" enctype="multipart/form-data">
+                    <div class="row g-4">
+                        <div class="col-12 col-md-4">
+                            <label asp-for="Name" class="form-label"></label>
+                            <input asp-for="Name" class="form-control"/>
+                            <span asp-validation-for="Name" class="text-danger"></span>
+                        </div>
+                        <div class="col-12 col-md-4">
+                            <label asp-for="Phone" class="form-label"></label>
+                            <input asp-for="Phone" class="form-control"/>
+                            <span asp-validation-for="Phone" class="text-danger"></span>
+                        </div>
+                        <div class="col-12 col-md-4">
+                            <label asp-for="NationalId" class="form-label"></label>
+                            <input asp-for="NationalId" class="form-control"/>
+                            <span asp-validation-for="NationalId" class="text-danger"></span>
+                        </div>
+                        <div class="col-12 col-md-4">
+                            <label asp-for="EconomicCode" class="form-label"></label>
+                            <input asp-for="EconomicCode" class="form-control"/>
+                            <span asp-validation-for="EconomicCode" class="text-danger"></span>
+                        </div>
+                        <div class="col-12 col-md-4">
+                            <label asp-for="RegistrationNumber" class="form-label"></label>
+                            <input asp-for="RegistrationNumber" class="form-control"/>
+                            <span asp-validation-for="RegistrationNumber" class="text-danger"></span>
+                        </div>
+                        <div class="col-12 col-md-12">
+                            <label asp-for="Address" class="form-label"></label>
+                            <input asp-for="Address" class="form-control"/>
+                            <span asp-validation-for="Address" class="text-danger"></span>
+                        </div>
+                        <div class="col-12 col-md-4">
+                            <label asp-for="PostalCode" class="form-label"></label>
+                            <input asp-for="PostalCode" class="form-control"/>
+                            <span asp-validation-for="PostalCode" class="text-danger"></span>
+                        </div>
+                        <div class="col-12 col-md-4">
+                            <label asp-for="TaxNumber" class="form-label"></label>
+                            <input asp-for="TaxNumber" class="form-control"/>
+                            <span asp-validation-for="TaxNumber" class="text-danger"></span>
+                        </div>
+                        <div class="col-12 col-md-6">
+                            <label asp-for="SignatureFile" class="form-label"></label>
+                            <input asp-for="SignatureFile" type="file" accept=".png,image/png" class="form-control"/>
+                            @if (Model.SignaturePreview is not null)
+                            {
+                                <img src="@Model.SignaturePreview" alt="امضای فعلی فروشنده" class="mt-2 border rounded bg-white p-2" style="max-height: 90px"/>
+                            }
+                        </div>
+                    </div>
+                    <button type="submit" class="btn btn-primary mt-4">ذخیره</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>

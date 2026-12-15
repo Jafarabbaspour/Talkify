@@ -10,9 +10,6 @@ public class AdminSideReportageViewModel
     [Display(Name = "عنوان ")]
     public string Title { get; set; }
 
-    [Display(Name = "عنوان لینک")]
-    public string LinkTitle { get; set; }
-
     [Display(Name = "تصویر")]
     public string Image { get; set; }
 

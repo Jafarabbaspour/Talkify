@@ -1,5 +1,6 @@
 ﻿using TalkifySite.Domain.Shared;
 using TalkifySite.Domain.ViewModels.Admin.SiteSetting;
+using TalkifySite.Domain.ViewModels.Setting;
 
 namespace TalkifySite.Application.Services.Interfaces;
 
@@ -18,6 +19,9 @@ public interface ISettingService
 
     /// <summary>What every page needs from the settings; read once per request.</summary>
     Task<SiteInfo> GetSiteAsync();
+    Task<TalkifySite.Application.Extensions.InvoiceSeller> GetSellerAsync();
+    Task<AdminTaxInfoViewModel> GetTaxInfoAsync();
+    Task<Result> UpdateTaxInfoAsync(AdminTaxInfoViewModel model);
 }
 
 /// <param name="Favicon">The uploaded icon's file name, or null to keep the built-in one.</param>

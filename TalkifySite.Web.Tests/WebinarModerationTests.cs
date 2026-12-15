@@ -5,6 +5,7 @@ using Microsoft.Extensions.DependencyInjection;
 using TalkifySite.Application.Services.Interfaces;
 using TalkifySite.Domain.Enums.Meeting;
 using TalkifySite.Domain.Models.Meeting;
+using TalkifySite.Domain.ViewModels.Meeting;
 
 namespace TalkifySite.Web.Tests;
 
@@ -64,7 +65,10 @@ public sealed class WebinarModerationTests(AppFixture app)
         Assert.True(intruder.IsFailure);
         var client = new TestClient(app);
         await client.LoginAsync(other.Mobile);
-        var answer = await client.PostAsync($"/m/{meeting.Code}/speak", ("id", guest.Id.ToString()), ("allow", "false"));
+        // the post needs a token of this user: the lobby of their own meeting has one
+        var own = await MeetingsAsync(s => s.CreateAsync(other.Id, new CreateMeetingViewModel
+            { Title = "o", Type = MeetingType.Instant, MaxParticipants = 2, DurationMinutes = 30 }));
+        var answer = await client.OnMeetingApp($"/m/{own.Value}").PostAsync($"/m/{meeting.Code}/speak", ("id", guest.Id.ToString()), ("allow", "false"));
         Assert.Equal(HttpStatusCode.BadRequest, answer.StatusCode);
         Assert.Equal((true, false), await Token());
     }

@@ -24,7 +24,10 @@
 @await Component.InvokeAsync("Header")
 
 <main id="main" class="container">
-    @await Component.InvokeAsync("SiteAlerts")
+    @if (ViewData["AlertsInPage"] is not true)
+    {
+        @await Component.InvokeAsync("SiteAlerts")
+    }
     @RenderBody()
 </main>
 

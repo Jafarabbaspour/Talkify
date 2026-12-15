@@ -90,6 +90,10 @@ public static class PermissionName
     
     #region ContactUs 
 
+    public const string OfficialInvoiceManagement = "OfficialInvoiceManagement";
+    public const string OfficialInvoiceList = "OfficialInvoiceList";
+    public const string GenerateOfficialInvoice = "GenerateOfficialInvoice";
+
     public const string ApiRequestManagement = "ApiRequestManagement";
     public const string ApiRequestList = "ApiRequestList";
     public const string SendApiRequestSms = "SendApiRequestSms";
@@ -112,6 +116,7 @@ public static class PermissionName
     #region SiteSettings
 
     public const string UpdateSiteSettings = "UpdateSiteSettings";
+    public const string UpdateTaxInfo = "UpdateTaxInfo";
 
     #endregion
     

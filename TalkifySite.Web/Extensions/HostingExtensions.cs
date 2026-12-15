@@ -1,4 +1,6 @@
-﻿using Microsoft.AspNetCore.SignalR;
+﻿using Microsoft.AspNetCore.Authentication.Cookies;
+using Microsoft.AspNetCore.DataProtection;
+using Microsoft.AspNetCore.SignalR;
 using System.Text.Encodings.Web;
 using TalkifySite.Ioc;
 using System.Text.Unicode;
@@ -49,14 +51,14 @@ internal static class HostingExtensions
             .AddApplicationAuthentication()
             .AddApplicationJobs();
 
-        // #region Data protection
-        //
-        //  builder.Services.AddDataProtection()
-        //      .PersistKeysToFileSystem(new DirectoryInfo(SiteTools.keyDirectoryServerPath))
-        //      .SetApplicationName("TalkifySite")
-        //      .SetDefaultKeyLifetime((TimeSpan.FromDays(30)));
-        //
-        // #endregion
+        // the meeting app (TalkifySite.App) is another host and reads this site's sign-in cookie: same keys, same name
+        builder.Services.AddDataProtection()
+            .SetApplicationName("TalkifySite")
+            .PersistKeysToFileSystem(new DirectoryInfo(Path.GetFullPath(
+                builder.Configuration["SharedAuth:KeysPath"] ?? "../keys", builder.Environment.ContentRootPath)));
+        if (builder.Configuration["SharedAuth:CookieDomain"] is { Length: > 0 } cookieDomain)
+            builder.Services.Configure<CookieAuthenticationOptions>(CookieAuthenticationDefaults.AuthenticationScheme,
+                options => options.Cookie.Domain = cookieDomain);
 
         #region Add db context
 
@@ -159,7 +161,8 @@ internal static class HostingExtensions
         builder.Services.Configure<TalkifySite.Application.Options.MeetingOptions>(builder.Configuration.GetSection(TalkifySite.Application.Options.MeetingOptions.Section));
 
         builder.Services.Configure<TalkifySite.Application.Options.RecordingOptions>(o =>
-            o.Root = Path.Combine(builder.Environment.ContentRootPath, "App_Data", "recordings"));
+            o.Root = Path.GetFullPath(builder.Configuration["Recordings:Root"] ?? "App_Data/recordings",
+                builder.Environment.ContentRootPath));
 
         return builder.Build();
     }
@@ -217,6 +220,13 @@ internal static class HostingExtensions
         app.MapControllers();
         app.MapHub<TalkifySite.Web.Hubs.AdminHub>("/hubs/admin");
         app.MapHub<TalkifySite.Web.Hubs.SupportHub>("/hubs/support");
+
+        // meeting screens live in TalkifySite.App. Shared links, and the /m/... links of the panel and of stored
+        // notifications, keep working
+        var appUrl = (app.Configuration["AppUrl"] ?? throw new InvalidOperationException("AppUrl is not set")).TrimEnd('/');
+        foreach (var prefix in new[] { "m", "r", "w" })
+            app.MapGet($"/{prefix}/{{**rest}}",
+                (HttpRequest request) => Results.Redirect(appUrl + request.Path + request.QueryString));
 
         app.MapControllerRoute(
             name: "areas",

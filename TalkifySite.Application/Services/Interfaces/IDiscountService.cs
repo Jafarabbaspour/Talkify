@@ -20,6 +20,7 @@ public interface IDiscountService
     Task<string> GetUserIdsJoinByCommaAsync(int itemId);
     Task<Result> SetUserToDiscountAsync(SetUserToDiscountViewModel model);
     Task<string> GetPlannsIdsJoinByCommaAsync(int itemId);
+    Task<List<int>> GetPlanIdsAsync(int discountId);
     Task<Result> SetPlanToDiscountAsync(SetPlanToDiscountViewModel model);
     Task<string> GetPlanItemsIdsJoinByCommaAsync(int itemId);
     Task<Result> SetPlanItemToDiscountAsync(SetPlanItemToDiscountViewModel model);

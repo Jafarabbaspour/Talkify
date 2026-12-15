@@ -1,0 +1,97 @@
+@using Microsoft.AspNetCore.Mvc.TagHelpers
+@using TalkifySite.Application.Extensions
+@using TalkifySite.Data.Statics
+@using TalkifySite.Domain.ViewModels.Order
+@using TalkifySite.Web.Helpers.TagHelpers
+@model TalkifySite.Domain.ViewModels.Order.AdminFilterOfficialInvoiceViewModel
+@{
+    ViewData["Title"] = "درخواست‌های فاکتور رسمی";
+}
+
+@section Breadcrumb
+{
+    <breadcrumb page-title="@ViewData["Title"]">
+        <breadcrumb-item last-active-item="true">@ViewData["Title"]</breadcrumb-item>
+    </breadcrumb>
+}
+
+<div class="row">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-body">
+                <h2 class="card-title mb-4">فیلتــر</h2>
+                <form asp-area="Admin" asp-controller="OfficialInvoice" asp-action="List" method="get" id="filter-search" no-validation>
+                    <input asp-for="Page" type="hidden"/>
+                    <input asp-for="IsAjax" value="@Model.IsAjax" type="hidden"/>
+                    <div class="row filter-form g-3 align-items-end">
+                        <div class="col-md-4">
+                            <label asp-for="Mobile" class="form-label"></label>
+                            <input asp-for="Mobile" class="form-control" dir="ltr">
+                        </div>
+                        <div class="col-md-4">
+                            <label asp-for="Status" class="form-label"></label>
+                            <select asp-for="Status" class="form-select" asp-items="@Html.GetEnumSelectList<OfficialInvoiceStatus>()">
+                                <option value="">همه</option>
+                            </select>
+                        </div>
+                        <div class="col-md-4 d-flex gap-2">
+                            <button class="btn btn-rounded btn-outline-primary flex-fill" type="submit">جستجو</button>
+                            @if (Model.HasFilters())
+                            {
+                                <a class="btn btn-rounded btn-danger flex-fill" asp-area="Admin" asp-controller="OfficialInvoice" asp-action="List">حذف فیلتر</a>
+                            }
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+    <div class="col-12">
+        <div class="card">
+            <div class="card-body">
+                <h2 class="card-title mb-3">@ViewData["Title"]</h2>
+                @if (Model.Entities is not null && Model.Entities.Any())
+                {
+                    <div class="table-responsive mb-4 border rounded-1">
+                        <table class="table mb-0 align-middle text-nowrap">
+                            <thead class="text-dark fs-4">
+                            <tr><th>شماره فاکتور</th><th>سفارش</th><th>کاربر</th><th>طرح</th><th>مبلغ پرداختی</th><th>تاریخ درخواست</th><th>وضعیت</th><th>عملیات</th></tr>
+                            </thead>
+                            <tbody>
+                            @foreach (var item in Model.Entities)
+                            {
+                                <tr>
+                                    <td>@(item.Number?.ToString() ?? "-")</td>
+                                    <td><a invoke-permission="@PermissionName.OrderList" asp-area="Admin" asp-controller="Order" asp-action="Detail" asp-route-id="@item.OrderId">@item.TrackingCode</a></td>
+                                    <td>@item.UserName <div class="small text-muted" dir="ltr">@item.UserMobile</div></td>
+                                    <td>@item.PlanTitle</td>
+                                    <td>@item.Amount.ToToman()</td>
+                                    <td>@item.CreatedDate.ToShamsiDateTime()</td>
+                                    <td>
+                                        @if (item.GeneratedDate is null) { <span class="badge bg-warning-subtle text-warning">در انتظار صدور</span> }
+                                        else if (item.DownloadedDate is null) { <span class="badge bg-success-subtle text-success">صادر شده</span> }
+                                        else { <span class="badge bg-info-subtle text-info">دریافت شده</span> }
+                                    </td>
+                                    <td>
+                                        @if (item.GeneratedDate is null)
+                                        {
+                                            <form invoke-permission="@PermissionName.GenerateOfficialInvoice" asp-area="Admin" asp-controller="OfficialInvoice" asp-action="Generate" asp-route-id="@item.Id" method="post" class="d-inline">
+                                                <button type="submit" class="btn btn-sm btn-outline-primary" title="صدور فاکتور" aria-label="صدور فاکتور سفارش @item.TrackingCode"><i class="fa-regular fa-file-circle-plus fs-5"></i></button>
+                                            </form>
+                                        }
+                                    </td>
+                                </tr>
+                            }
+                            </tbody>
+                        </table>
+                    </div>
+                    <partial name="~/Areas/Admin/Views/Shared/_PagingPartial.cshtml" model="@Model.GetCurrentPaging()"/>
+                }
+                else
+                {
+                    <partial name="_NotFoundPartial"/>
+                }
+            </div>
+        </div>
+    </div>
+</div>

@@ -32,6 +32,7 @@ public class PlanItemService(IPlanItemRepository planItemRepository) : IPlanItem
         if (filter.CountOfGiftUsersTo is { } giftTo) conditions.Add(s => s.CountOfGiftUsers <= giftTo);
         if (filter.PriceFrom is { } priceFrom) conditions.Add(s => s.Price >= priceFrom);
         if (filter.PriceTo is { } priceTo) conditions.Add(s => s.Price <= priceTo);
+        if (filter.PlanIds is { Count: > 0 } planIds) conditions.Add(s => planIds.Contains(s.PlanId));
         if (filter.PlanLength != FilterPlanLength.All)
         {
             // FilterPlanLength is PlanLength shifted by one for its "all" entry

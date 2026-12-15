@@ -45,9 +45,16 @@ public sealed class AppFixture : WebApplicationFactory<Program>, IAsyncLifetime
         Environment.SetEnvironmentVariable("ConnectionStrings__TalkifySiteMongoDBDatabaseName", _database);
         // the "proxy" of the rate limit tests
         Environment.SetEnvironmentVariable("ReverseProxy__KnownNetworks__0", "192.0.2.0/24");
+        Environment.SetEnvironmentVariable("SharedAuth__KeysPath", Path.Combine(Path.GetTempPath(), _database));
+        Meetings = new MeetingHost(this);
     }
 
-    protected override void ConfigureWebHost(IWebHostBuilder builder)
+    /// <summary>The meeting app (TalkifySite.App), on the same database and sign-in keys.</summary>
+    public WebApplicationFactory<TalkifySite.App.Program> Meetings { get; }
+
+    protected override void ConfigureWebHost(IWebHostBuilder builder) => ConfigureHost(builder);
+
+    private void ConfigureHost(IWebHostBuilder builder)
     {
         // not Development: the production error pages and headers are what gets tested
         builder.UseEnvironment("Testing");
@@ -116,7 +123,13 @@ public sealed class AppFixture : WebApplicationFactory<Program>, IAsyncLifetime
             await log.Client.DropDatabaseAsync(_database);
         }
 
+        await Meetings.DisposeAsync();
         await base.DisposeAsync();
+    }
+
+    private sealed class MeetingHost(AppFixture site) : WebApplicationFactory<TalkifySite.App.Program>
+    {
+        protected override void ConfigureWebHost(IWebHostBuilder builder) => site.ConfigureHost(builder);
     }
 
     /// <summary>TestServer has no remote address, so every client would share one rate limit.</summary>

@@ -1,4 +1,4 @@
-@using System.Security.Claims
+﻿@using System.Security.Claims
 @using TalkifySite.Application.Extensions
 @using TalkifySite.Domain.Enums.Meeting
 @model TalkifySite.Domain.ViewModels.Meeting.DashboardViewModel
@@ -14,6 +14,31 @@
 <div class="page-head"><div><h1>سلام @name</h1>
     <p>امروز @DateTime.Now.ToShamsi() است@(Model.UpcomingCount > 0 ? $" و {Model.UpcomingCount} جلسه پیش رو دارید." : " و جلسه‌ای پیش رو ندارید.")</p></div>
     <form method="post" asp-area="Userpanel" asp-controller="Meetings" asp-action="Instant"><button class="btn btn-primary" type="submit"><svg class="ico" aria-hidden="true"><use href="#i-plus"/></svg>جلسه فوری</button></form></div>
+@{ var next = Model.Upcoming.FirstOrDefault(); }
+<div class="row g-3 align-items-stretch">
+    <div class="col-xl-8"><section class="hero-card"><div class="hero-fx" aria-hidden="true"><span></span><span></span><span></span></div>
+        @if (next is not null)
+        {
+            <div class="hero-body"><p class="eyebrow"><span class="live-dot"></span>جلسه بعدی شما · <bdi>@next.StartAt.ToShamsiDateTime()</bdi></p><h2>@next.Title</h2></div>
+            <div class="hero-actions"><a class="btn btn-light btn-lg" href="/m/@next.Code"><svg class="ico" aria-hidden="true"><use href="#i-cam"/></svg>ورود به جلسه</a>
+                <button class="btn btn-ghost btn-lg" type="button" data-copy="@host/m/@next.Code"><svg class="ico" aria-hidden="true"><use href="#i-copy"/></svg>کپی لینک</button></div>
+        }
+        else
+        {
+            <div class="hero-body"><p class="eyebrow"><span class="live-dot"></span>آماده شروع</p><h2>جلسه‌ای پیش رو ندارید</h2></div>
+            <div class="hero-actions"><form method="post" asp-area="Userpanel" asp-controller="Meetings" asp-action="Instant"><button class="btn btn-light btn-lg" type="submit"><svg class="ico" aria-hidden="true"><use href="#i-cam"/></svg>شروع جلسه فوری</button></form>
+                <a class="btn btn-ghost btn-lg" asp-controller="Meetings" asp-action="New"><svg class="ico" aria-hidden="true"><use href="#i-calendar"/></svg>زمان‌بندی جلسه</a></div>
+        }
+    </section></div>
+    <div class="col-xl-4"><h2 class="visually-hidden">دسترسی سریع</h2>
+        <div class="quick">
+        <a asp-controller="Meetings" asp-action="New"><span class="tk-icon"><svg class="ico" aria-hidden="true"><use href="#i-calendar"/></svg></span>زمان‌بندی</a>
+        <a href="#join-code" data-bs-toggle="modal" data-bs-target="#join-code"><span class="tk-icon"><svg class="ico" aria-hidden="true"><use href="#i-link"/></svg></span>ورود با کد</a>
+        <a asp-controller="Rooms" asp-action="Edit"><span class="tk-icon"><svg class="ico" aria-hidden="true"><use href="#i-door"/></svg></span>اتاق تازه</a>
+        <a asp-controller="Webinars" asp-action="New"><span class="tk-icon"><svg class="ico" aria-hidden="true"><use href="#i-megaphone"/></svg></span>وبینار تازه</a>
+        </div>
+    </div>
+</div>
 <div class="row g-3">
     <div class="col-6 col-md-4 col-xxl-2"><div class="tk-card stat h-100"><span class="tk-icon"><svg class="ico" aria-hidden="true"><use href="#i-cam"/></svg></span><span>کل جلسه‌ها</span><strong>@Model.TotalMeetings</strong><small>از ابتدای عضویت</small></div></div>
     <div class="col-6 col-md-4 col-xxl-2"><div class="tk-card stat h-100"><span class="tk-icon"><svg class="ico" aria-hidden="true"><use href="#i-history"/></svg></span><span>برگزارشده این ماه</span><strong>@Model.EndedThisMonth</strong><small>@(diff == 0 ? "برابر ماه پیش" : diff > 0 ? $"{diff} بیشتر از ماه پیش" : $"{-diff} کمتر از ماه پیش")</small></div></div>
@@ -23,14 +48,6 @@
     <div class="col-6 col-md-4 col-xxl-2"><div class="tk-card stat h-100"><span class="tk-icon"><svg class="ico" aria-hidden="true"><use href="#i-record"/></svg></span><span>فضای ضبط</span>
         @if (Model.StorageQuotaMb > 0) { <strong>@(Math.Max(0, Model.StorageQuotaMb - (int)(Model.StorageUsedBytes >> 20)) / 1024)</strong><small>گیگابایت آزاد از @(Model.StorageQuotaMb / 1024)</small> }
         else { <strong>—</strong><small>طرح شما ضبط ندارد</small> }</div></div>
-</div>
-<h2 class="visually-hidden">دسترسی سریع</h2>
-<div class="quick">
-    <form method="post" asp-controller="Meetings" asp-action="Instant" class="d-contents"><button type="submit" class="quick-btn"><span class="tk-icon"><svg class="ico" aria-hidden="true"><use href="#i-cam"/></svg></span>جلسه فوری</button></form>
-    <a asp-controller="Meetings" asp-action="New"><span class="tk-icon"><svg class="ico" aria-hidden="true"><use href="#i-calendar"/></svg></span>زمان‌بندی</a>
-    <a href="#join-code" data-bs-toggle="modal" data-bs-target="#join-code"><span class="tk-icon"><svg class="ico" aria-hidden="true"><use href="#i-link"/></svg></span>ورود با کد</a>
-    <a asp-controller="Rooms" asp-action="Edit"><span class="tk-icon"><svg class="ico" aria-hidden="true"><use href="#i-door"/></svg></span>اتاق تازه</a>
-    <a asp-controller="Webinars" asp-action="New"><span class="tk-icon"><svg class="ico" aria-hidden="true"><use href="#i-megaphone"/></svg></span>وبینار تازه</a>
 </div>
 <div class="row g-3">
     <div class="col-xl-7"><section class="tk-card h-100"><div class="card-head"><h2>جلسه‌های پیش رو</h2><a asp-controller="Meetings" asp-action="Index">دیدن همه</a></div>

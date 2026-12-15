@@ -26,6 +26,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\TalkifySite.Web\TalkifySite.Web.csproj" />
+    <ProjectReference Include="..\TalkifySite.App\TalkifySite.App.csproj" />
   </ItemGroup>
 
 </Project>

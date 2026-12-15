@@ -63,7 +63,7 @@
    * `open(fetchPage)` shows a conversation; fetchPage(beforeId) resolves to a page or null.
    * A later open() or reset() discards the answers of an earlier one, so chats never mix.
    */
-  const createThread = (list, { mineIsAdmin, emptyText }) => {
+  const createThread = (list, { mineIsAdmin, emptyText, onEdit = null }) => {
     const messages = new Map();
     let fetchPage = null;
     let generation = 0;
@@ -107,9 +107,20 @@
         node.append(text);
       }
 
+      // only the owner of a text message gets the pencil (the server checks again)
+      const editable = onEdit && mine && message.text && !message.isVoice;
+
       const meta = element("span", "sc-meta");
       const time = element("time", "", timeOf(message.createdAt));
       time.dateTime = message.createdAt;
+      if (editable) {
+        const pencil = element("button", "sc-edit", "ویرایش");
+        pencil.type = "button";
+        pencil.title = "ویرایش پیام";
+        pencil.addEventListener("click", () => startEdit(node, message));
+        meta.append(pencil);
+      }
+      if (message.editedAt) meta.append(element("span", "sc-edited", "ویرایش‌شده"));
       meta.append(time);
       if (mine) {
         const tick = element("span", message.readAt ? "sc-tick is-read" : "sc-tick", message.readAt ? "✓✓" : "✓");
@@ -118,6 +129,44 @@
       }
       node.append(meta);
       return node;
+    };
+
+    const startEdit = (node, message) => {
+      const text = node.querySelector("p");
+      if (!text || node.querySelector(".sc-edit-box")) return;
+      const box = element("div", "sc-edit-box");
+      const field = element("textarea");
+      field.value = message.text;
+      field.rows = Math.min(6, message.text.split("\n").length + 1);
+      field.dir = "auto";
+      field.maxLength = 2000;
+      field.setAttribute("aria-label", "ویرایش پیام");
+      const error = element("small", "sc-edit-error");
+      error.hidden = true;
+      const save = element("button", "sc-edit-save", "ذخیره");
+      const cancel = element("button", "sc-edit-cancel", "انصراف");
+      save.type = cancel.type = "button";
+      const close = () => render(true);
+      cancel.addEventListener("click", close);
+      save.addEventListener("click", async () => {
+        const value = field.value.trim();
+        if (!value) { error.textContent = "متن پیام خالی است."; error.hidden = false; return; }
+        if (value === message.text) return close();
+        save.disabled = true;
+        const result = await onEdit(message, value);
+        save.disabled = false;
+        if (result?.success) return; // the new text arrives through update()
+        error.textContent = result?.error || CONNECTION_ERROR;
+        error.hidden = false;
+      });
+      field.addEventListener("keydown", (e) => {
+        if (e.key === "Escape") close();
+        if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) save.click();
+      });
+      box.append(field, error, element("span", "sc-edit-actions", ""));
+      box.lastChild.append(save, cancel);
+      text.replaceWith(box);
+      field.focus();
     };
 
     const render = (keepScroll) => {
@@ -195,6 +244,12 @@
         messages.set(message.id, message);
         render(!stick);
       },
+      /** An edited message replaces the old one in place. */
+      update(message) {
+        if (!messages.has(message.id)) return;
+        messages.set(message.id, message);
+        render(true);
+      },
       /** Marks the messages of one side as read (for the ✓✓ receipt). */
       markRead(fromAdmin, readAt) {
         let changed = false;
@@ -213,6 +268,9 @@
    */
   const createComposer = (form, send, { canRecord = false } = {}) => {
     form.noValidate = true;
+    // the site-wide form validator (forms.js) must leave this form alone: it would show its own
+    // "file type not accepted" next to the picker, because it reads the accept list as MIME types
+    form.setAttribute("no-validation", "");
     form.innerHTML = `
       <div class="sc-chip" hidden><span dir="auto"></span><button type="button" aria-label="حذف پیوست">✕</button></div>
       <p class="sc-error" role="alert" hidden></p>

@@ -483,3 +483,6 @@ textarea{
 .floating-labels .form-group.position-relative .video-uploader {
     top: 20px;
 }
+
+/* icon-link that cannot be used yet (e.g. plan types before a plan is chosen) */
+.disabled-link { opacity: .35; pointer-events: none; cursor: not-allowed; }

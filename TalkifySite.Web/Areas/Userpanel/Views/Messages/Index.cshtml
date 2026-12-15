@@ -1,35 +1,39 @@
-@using TalkifySite.Application.Extensions
+﻿@using TalkifySite.Application.Extensions
 @model TalkifySite.Domain.ViewModels.Meeting.ChatThreadViewModel?
 @{
     ViewData["Title"] = "پیام‌ها";
     var list = (List<TalkifySite.Domain.ViewModels.Meeting.ConversationItemViewModel>)ViewBag.Conversations;
 }
 <div class="page-head"><div><h1>پیام‌ها</h1><p>گفتگو با مخاطبانی که در تاکیفای عضو هستند. برای شروع، از صفحه «مخاطبان» روی دکمه پیام بزنید.</p></div></div>
-<div class="row g-3">
-    <div class="col-lg-4"><section class="tk-card h-100"><div class="card-head"><h2>گفتگوها</h2></div>
-        <ul class="rows">
+<div class="tk-card inbox">
+    <aside>
+        <div class="card-head"><h2>گفتگوها</h2></div>
+        <ul class="convs">
         @foreach (var c in list)
         {
-            <li><div class="grow"><a asp-action="Index" asp-route-with="@c.OtherUserId"><strong>@c.Name</strong></a><small>@c.LastText</small></div>
-                @if (c.Unread > 0) { <span class="tk-badge is-success">@c.Unread</span> }</li>
+            <li><a class="conv @(Model is not null && Model.OtherUserId == c.OtherUserId ? "on" : "")" asp-action="Index" asp-route-with="@c.OtherUserId">
+                <span class="ct-av sm" aria-hidden="true">@(string.IsNullOrWhiteSpace(c.Name) ? "?" : c.Name.Trim()[..1])</span>
+                <span class="grow"><strong>@c.Name</strong><small>@c.LastText</small></span>
+                @if (c.Unread > 0) { <span class="count">@c.Unread</span> }</a></li>
         }
-        @if (list.Count == 0) { <li class="text-secondary">هنوز گفتگویی ندارید.</li> }
-        </ul></section></div>
-    <div class="col-lg-8"><section class="tk-card h-100">
-    @if (Model is null) { <p class="text-secondary m-0">یک گفتگو را انتخاب کنید.</p> }
+        @if (list.Count == 0) { <li class="text-secondary p-2">هنوز گفتگویی ندارید.</li> }
+        </ul>
+    </aside>
+    <section class="thread">
+    @if (Model is null) { <div class="thread-empty"><span class="plan-ico"><svg class="ico" aria-hidden="true"><use href="#i-chat"/></svg></span><p>یک گفتگو را انتخاب کنید.</p></div> }
     else
     {
-        <div class="card-head"><h2>@Model.OtherName</h2></div>
-        <div id="chat" class="chat-log" role="log" aria-live="polite" data-with="@Model.OtherUserId" data-last="@(Model.Messages.Count == 0 ? 0 : Model.Messages.Max(m => m.Id))" style="max-height:50vh;overflow:auto">
+        <header><span class="ct-av sm" aria-hidden="true">@(string.IsNullOrWhiteSpace(Model.OtherName) ? "?" : Model.OtherName.Trim()[..1])</span><strong>@Model.OtherName</strong></header>
+        <div id="chat" class="chat-log" role="log" aria-live="polite" data-with="@Model.OtherUserId" data-last="@(Model.Messages.Count == 0 ? 0 : Model.Messages.Max(m => m.Id))">
             @foreach (var m in Model.Messages) { <div class="msg @(m.Mine ? "mine" : "")" data-id="@m.Id"><p class="mb-0">@m.Text</p><small class="text-secondary"><bdi>@m.At.ToShamsiDateTime()</bdi></small></div> }
         </div>
-        <form id="chat-form" no-validation class="d-flex gap-2 mt-3" autocomplete="off">@Html.AntiForgeryToken()
+        <form id="chat-form" no-validation autocomplete="off">@Html.AntiForgeryToken()
             <label class="visually-hidden" for="chat-text">پیام</label>
             <input class="form-control" id="chat-text" maxlength="1000" placeholder="پیام خود را بنویسید" required>
-            <button class="btn btn-primary" type="submit">ارسال</button>
+            <button class="btn btn-primary btn-icon" type="submit" aria-label="ارسال"><svg class="ico" aria-hidden="true"><use href="#i-send"/></svg></button>
         </form>
     }
-    </section></div>
+    </section>
 </div>
 @section Scripts {
 <script>

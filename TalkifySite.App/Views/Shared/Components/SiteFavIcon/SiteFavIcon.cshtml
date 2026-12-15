@@ -1,0 +1,10 @@
+﻿@using TalkifySite.Application.Statics
+@model string?
+@if (Model is null)
+{
+    <link rel="icon" type="image/svg+xml" href="/talkify/images/favicon.svg">
+}
+else
+{
+    <link rel="icon" href="@(Configuration["SiteUrl"] + FilePaths.SiteSettings + Model)">
+}

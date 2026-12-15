@@ -1,4 +1,4 @@
-@using TalkifySite.Application.Extensions
+﻿@using TalkifySite.Application.Extensions
 @using TalkifySite.Domain.ViewModels.Meeting
 @model List<RecordingListItemViewModel>
 @{
@@ -13,29 +13,27 @@
 {
     <div class="progress mb-3" role="progressbar" aria-label="فضای مصرف‌شده" aria-valuenow="@usage.Percent" aria-valuemin="0" aria-valuemax="100" style="height:.5rem"><div class="progress-bar" style="width:@usage.Percent%"></div></div>
 }
-<div class="tk-card" data-filter data-per="8">
+<div data-filter data-per="9">
     <div class="toolbar"><label class="find"><svg class="ico" aria-hidden="true"><use href="#i-search"/></svg><span class="visually-hidden">جستجوی ضبط</span><input type="search" placeholder="جستجوی ضبط"></label></div>
-    <div class="table-responsive"><table class="table align-middle mb-0" aria-label="فهرست ضبط‌ها">
-        <thead><tr><th scope="col">عنوان</th><th scope="col">تاریخ</th><th scope="col">مدت</th><th scope="col">حجم</th><th scope="col">وضعیت</th><th scope="col">عملیات</th></tr></thead>
-        <tbody>
-        @foreach (var r in Model)
-        {
-            <tr data-item>
-                <th scope="row" class="fw-medium">@r.Title</th>
-                <td><bdi>@r.CreatedDate.ToShamsiDateTime()</bdi></td>
-                <td>@Len(r.DurationSeconds)</td>
-                <td>@Size(r.SizeBytes)</td>
-                <td><span class="tk-badge @(r.Ready ? "is-success" : "is-warning")">@(r.Ready ? "آماده" : "ناتمام")</span></td>
-                <td><div class="d-flex gap-1">
-                    <button type="button" class="btn btn-outline-secondary btn-icon" title="پخش" aria-label="پخش @r.Title" data-bs-toggle="modal" data-bs-target="#player" data-src="@Url.Action("File", new { id = r.Id })" data-title="@r.Title"><svg class="ico" aria-hidden="true"><use href="#i-play"/></svg></button>
-                    <a class="btn btn-outline-secondary btn-icon" title="دانلود" aria-label="دانلود @r.Title" href="@Url.Action("File", new { id = r.Id, download = true })"><svg class="ico" aria-hidden="true"><use href="#i-download"/></svg></a>
-                    <form method="post" asp-action="Delete" asp-route-id="@r.Id" onsubmit="return confirm('این ضبط برای همیشه حذف شود؟')"><button class="btn btn-outline-secondary btn-icon" type="submit" title="حذف" aria-label="حذف @r.Title"><svg class="ico" aria-hidden="true"><use href="#i-trash"/></svg></button></form>
-                </div></td>
-            </tr>
-        }
-        @if (Model.Count == 0) { <tr><td colspan="6" class="text-center text-secondary py-5">هنوز ضبطی ندارید. در یک جلسه، دکمه «ضبط» را بزنید.</td></tr> }
-        </tbody>
-    </table></div>
+    <div class="row g-3">
+    @foreach (var r in Model)
+    {
+        <div class="col-md-6 col-xxl-4" data-item>
+            <article class="tk-card rec-card">
+                <button type="button" class="rec-thumb" title="پخش" aria-label="پخش @r.Title" data-bs-toggle="modal" data-bs-target="#player" data-src="@Url.Action("File", new { id = r.Id })" data-title="@r.Title"><span><svg class="ico" aria-hidden="true"><use href="#i-play"/></svg></span><small>@Len(r.DurationSeconds)</small></button>
+                <div class="rec-body">
+                    <h2>@r.Title</h2>
+                    <div class="tc-meta"><span><bdi>@r.CreatedDate.ToShamsiDateTime()</bdi></span><span>@Size(r.SizeBytes)</span><span class="tk-badge @(r.Ready ? "is-success" : "is-warning")">@(r.Ready ? "آماده" : "ناتمام")</span></div>
+                    <div class="d-flex gap-2 mt-2">
+                        <a class="btn btn-outline-secondary flex-grow-1" title="دانلود" aria-label="دانلود @r.Title" href="@Url.Action("File", new { id = r.Id, download = true })"><svg class="ico" aria-hidden="true"><use href="#i-download"/></svg>دانلود</a>
+                        <form method="post" asp-action="Delete" asp-route-id="@r.Id" onsubmit="return confirm('این ضبط برای همیشه حذف شود؟')"><button class="btn btn-outline-secondary btn-icon" type="submit" title="حذف" aria-label="حذف @r.Title"><svg class="ico" aria-hidden="true"><use href="#i-trash"/></svg></button></form>
+                    </div>
+                </div>
+            </article>
+        </div>
+    }
+    </div>
+    @if (Model.Count == 0) { <p class="text-center text-secondary py-5">هنوز ضبطی ندارید. در یک جلسه، دکمه «ضبط» را بزنید.</p> }
 </div>
 <div class="modal fade" id="player" tabindex="-1" aria-labelledby="player-t" aria-hidden="true"><div class="modal-dialog modal-lg modal-dialog-centered"><div class="modal-content">
     <div class="modal-header"><h2 class="h5 modal-title" id="player-t"></h2><button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="بستن"></button></div>

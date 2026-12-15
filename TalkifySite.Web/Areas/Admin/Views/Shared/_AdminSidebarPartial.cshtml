@@ -51,7 +51,7 @@
                             <i class="fa-regular fa-diagram-project fs-7"></i>
                         </a>
                     </li>
-                    <li class="mini-nav-item" id="mini-5" data-area-name="Companies" invoke-permission="@PermissionName.SmsProviderList|@PermissionName.SeoManagement|@PermissionName.UpdateCaptchaSetting|@PermissionName.CaptchaList|@PermissionName.PaymentGatewayList|@PermissionName.OrderList|@PermissionName.FinancialReports|@PermissionName.ElectronicSymbolList|@PermissionName.UpdateSiteSettings">
+                    <li class="mini-nav-item" id="mini-5" data-area-name="Companies" invoke-permission="@PermissionName.SmsProviderList|@PermissionName.SeoManagement|@PermissionName.UpdateCaptchaSetting|@PermissionName.CaptchaList|@PermissionName.PaymentGatewayList|@PermissionName.OrderList|@PermissionName.FinancialReports|@PermissionName.ElectronicSymbolList|@PermissionName.UpdateSiteSettings|@PermissionName.UpdateTaxInfo">
                         <a href="javascript:void(0)"
                            data-bs-toggle="tooltip"
                            data-bs-custom-class="custom-tooltip"
@@ -370,6 +370,13 @@
                                 </li>
                             </ul>
                         </li>
+                        <li class="sidebar-item" invoke-permission="@PermissionName.OfficialInvoiceManagement">
+                            <a invoke-permission="@PermissionName.OfficialInvoiceList" class="sidebar-link"
+                               asp-area="Admin" asp-controller="OfficialInvoice" asp-action="List">
+                                <i class="fa-regular fa-file-invoice" style="width: 22px; height: 22px;"></i> <span
+                                    class="hide-menu"> درخواست‌های فاکتور رسمی</span>
+                            </a>
+                        </li>
                         <li class="sidebar-item" invoke-permission="@PermissionName.ApiRequestManagement">
                             <a invoke-permission="@PermissionName.ApiRequestList" class="sidebar-link"
                                asp-area="Admin" asp-controller="ApiRequest" asp-action="List">
@@ -526,6 +533,13 @@
                                asp-action="UpdateSetting">
                                 <i class="fa-regular fa-sliders" style="width: 22px; height: 22px;"></i>
                                 <span class="hide-menu">تنظیمات سایت</span>
+                            </a>
+                        </li>
+                        <li class="sidebar-item">
+                            <a invoke-permission="@PermissionName.UpdateTaxInfo" class="sidebar-link" aria-expanded="false"
+                               asp-area="Admin" asp-controller="TaxInfo" asp-action="Update">
+                                <i class="fa-regular fa-file-invoice" style="width: 22px; height: 22px;"></i>
+                                <span class="hide-menu">مدیریت اطلاعات مالیاتی</span>
                             </a>
                         </li>
                     </ul>

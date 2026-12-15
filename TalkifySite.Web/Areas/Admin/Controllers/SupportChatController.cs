@@ -58,6 +58,17 @@ public class SupportChatController(ISupportChatService supportChatService) : Adm
 
     [HttpPost]
     [ValidateAntiForgeryToken]
+    public async Task<IActionResult> Edit(int messageId, [IgnoreSanitize] string? text, CancellationToken cancellationToken)
+    {
+        var result = await supportChatService.EditAsAdminAsync(User.GetUserId(), messageId, text, cancellationToken);
+
+        return result.IsSuccess
+            ? Json(new { success = true, message = result.Value })
+            : Json(new { success = false, error = result.Message });
+    }
+
+    [HttpPost]
+    [ValidateAntiForgeryToken]
     public async Task<IActionResult> Read(int conversationId, CancellationToken cancellationToken)
     {
         await supportChatService.MarkReadByAdminAsync(conversationId, cancellationToken);

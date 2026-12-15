@@ -21,6 +21,7 @@
 
 <form method="post" asp-action="Pay" class="row g-4 checkout">
     <input type="hidden" name="id" value="@Model.PlanItemId"><input type="hidden" name="code" value="@Model.DiscountCode">
+    <input type="hidden" name="tax" value="@(Model.IsTaxed ? "true" : "false")">
     <div class="col-lg-7">
         <section class="tk-card mb-3">
             <h2 class="visually-hidden">طرح انتخابی</h2>
@@ -34,6 +35,26 @@
             @if (Model.IsPass) { <p class="small text-secondary mt-3 mb-0">طرح اشتراک شما سر جای خود می‌ماند.</p> }
             @if (Model.IsExtension && Model.CurrentEndDate is { } end) { <p class="small text-secondary mt-3 mb-0">تمدید طرح فعلی از <bdi>@end.ToString("yyyy/MM/dd")</bdi></p> }
         </section>
+
+        @if (Model.IsTaxed)
+        {
+            @* the official invoice is asked for with the purchase; its details were confirmed in the modal *@
+            <section class="tk-card mb-3" aria-labelledby="official-title">
+                <h2 class="h5" id="official-title">فاکتور رسمی</h2>
+                <p class="small text-secondary">مالیات را همراه این خرید می‌پردازید؛ درخواست فاکتور رسمی با خرید ثبت می‌شود و طی ۲۴ ساعت آینده آماده می‌شود.</p>
+                @{
+                    var known = new[] { ("شناسه ملی", Model.Buyer.NationalId), ("کد اقتصادی", Model.Buyer.EconomicCode), ("شماره ثبت", Model.Buyer.RegistrationNumber),
+                        ("نشانی", Model.Buyer.Address), ("کد پستی", Model.Buyer.PostalCode), ("شماره مالیاتی", Model.Buyer.TaxNumber) }
+                        .Where(x => !string.IsNullOrWhiteSpace(x.Item2)).ToList();
+                }
+                @if (known.Count > 0)
+                {
+                    <dl class="sum">@foreach (var (label, value) in known) { <div><dt>@label</dt><dd><bdi data-no-persian>@value</bdi></dd></div> }</dl>
+                }
+                else { <p class="small mb-2">اطلاعات خریداری وارد نشده است.</p> }
+                <button class="btn btn-outline-secondary btn-sm" type="button" data-bs-toggle="modal" data-bs-target="#buyer-modal">ویرایش اطلاعات</button>
+            </section>
+        }
 
         <fieldset class="tk-card">
             <legend class="visually-hidden">روش پرداخت</legend>
@@ -50,27 +71,62 @@
 
     <div class="col-lg-5">
         <div class="tk-card sticky-side">
-            <h2 class="visually-hidden">خلاصه سفارش</h2>
+            <h2 class="h5">پیش‌فاکتور</h2>
             <dl class="sum">
                 <div><dt>مبلغ طرح</dt><dd>@Model.PlanPrice.ToString("N0") <small>تومان</small></dd></div>
-                <div><dt>تخفیف@(Model.DiscountTitle is null ? "" : $" ({Model.DiscountTitle})")</dt><dd>@Model.DiscountAmount.ToString("N0") <small>تومان</small></dd></div>
+                <div><dt>تخفیف@(Model.DiscountTitle is null ? "" : $" ({Model.DiscountTitle})")</dt><dd>@if (Model.DiscountPercent > 0) { <span class="badge text-bg-success me-1">@Model.DiscountPercent٪</span> }@Model.DiscountAmount.ToString("N0") <small>تومان</small></dd></div>
+                @if (Model.IsTaxed) { <div><dt>مالیات بر ارزش افزوده</dt><dd>@Model.TaxAmount.ToString("N0") <small>تومان</small></dd></div> }
                 <div class="total"><dt>قابل پرداخت</dt><dd>@total.ToString("N0") <small>تومان</small></dd></div>
-                <div><dt>از کیف پول</dt><dd><span id="s-wallet" data-wallet="@total.ToString("N0")" data-split="@balance.ToString("N0")">@fromWallet.ToString("N0")</span> <small>تومان</small></dd></div>
-                <div><dt>از درگاه</dt><dd><span id="s-gate" data-gate="@total.ToString("N0")" data-split="@((total - balance).ToString("N0"))">@((method == "gate" ? total : 0).ToString("N0"))</span> <small>تومان</small></dd></div>
-            </dl>
+                
+                @* <div><dt>از کیف پول</dt><dd><span id="s-wallet" data-wallet="@total.ToString("N0")" data-split="@balance.ToString("N0")">@fromWallet.ToString("N0")</span> <small>تومان</small></dd></div> *@
+                @* <div><dt>از درگاه</dt><dd><span id="s-gate" data-gate="@total.ToString("N0")" data-split="@((total - balance).ToString("N0"))">@((method == "gate" ? total : 0).ToString("N0"))</span> <small>تومان</small></dd></div> *@
+                @* *@
+                </dl>
+            @if (Model.TaxPercent > 0)
+            {
+                <div class="form-check mb-3">
+                    <input class="form-check-input" type="checkbox" form="coupon-form" id="tax" name="tax" value="true" checked="@Model.IsTaxed">
+                    <label class="form-check-label" for="tax">درخواست فاکتور رسمی دارم</label>
+                </div>
+            }
             <label class="form-label" for="coupon">کد تخفیف</label>
             <div class="d-flex gap-2">
                 <input class="form-control" form="coupon-form" id="coupon" name="code" value="@Model.DiscountCode" dir="ltr" maxlength="50" autocomplete="off">
                 <button class="btn btn-outline-secondary" form="coupon-form" type="submit">اعمال</button>
             </div>
+            <button class="btn btn-outline-secondary w-100 mt-3" form="coupon-form" type="submit" asp-action="PreInvoice">دریافت PDF پیش‌فاکتور</button>
             @if (Model.DiscountMessage is not null) { <p class="small mt-2 mb-0 @(Model.DiscountAmount > 0 ? "text-success" : "text-danger")" role="status">@Model.DiscountMessage</p> }
         </div>
     </div>
 </form>
 
+@if (Model.TaxPercent > 0)
+{
+    <div class="modal fade text-start text-wrap" id="buyer-modal" data-applied="@(Model.IsTaxed ? "true" : "false")" tabindex="-1" aria-labelledby="buyer-modal-title" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered modal-lg"><form class="modal-content" method="post" asp-action="SaveBuyerDetails">
+            <input type="hidden" name="id" value="@Model.PlanItemId"><input type="hidden" name="code" value="@Model.DiscountCode">
+            <div class="modal-header"><h2 class="modal-title h5" id="buyer-modal-title">اطلاعات خریدار در فاکتور رسمی</h2><button class="btn-close" type="button" data-bs-dismiss="modal" aria-label="بستن"></button></div>
+            <div class="modal-body">
+                <p class="small text-secondary">هیچ‌کدام اجباری نیست و می‌توانید خالی ثبت کنید. اگر بدون ثبت فرم پنجره را ببندید،  درخواست فاکتور رسمی شما ثبت نی شود.</p>
+                <partial name="_BuyerFields" model="Model.Buyer" />
+            </div>
+            <div class="modal-footer"><button class="btn btn-primary" type="submit">تأیید</button></div>
+        </form></div>
+    </div>
+}
+
 @section Scripts {
     <script>
         (() => {
+            // ticking asks for the details first; the page reloads priced with VAT only after they are confirmed
+            const tax = document.getElementById('tax'), modal = document.getElementById('buyer-modal');
+            tax?.addEventListener('change', e => {
+                if (!tax.checked) return e.target.form.requestSubmit();
+                bootstrap.Modal.getOrCreateInstance(modal).show();
+            });
+            modal?.addEventListener('submit', () => modal.dataset.sent = '1');
+            // closed without confirming: no official invoice, so the box goes back to unticked
+            modal?.addEventListener('hidden.bs.modal', () => { if (modal.dataset.sent !== '1' && modal.dataset.applied !== 'true') tax.checked = false; });
             const wallet = document.getElementById('s-wallet'), gate = document.getElementById('s-gate');
             document.querySelectorAll('input[name=method]').forEach(r => r.addEventListener('change', () => {
                 wallet.textContent = wallet.dataset[r.value] ?? '0';

@@ -29,6 +29,9 @@ public sealed class SupportMessage : BaseEntity
     public int? VoiceSeconds { get; set; }
     public long FileSize { get; set; }
 
+    /// <summary>When an admin last changed the text; null if never edited.</summary>
+    public DateTime? EditedAt { get; set; }
+
     /// <summary>When the other side read it.</summary>
     public DateTime? ReadAt { get; set; }
 

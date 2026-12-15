@@ -19,6 +19,8 @@ public class DiscountService(
     IDiscountPlanItemMappingsRepository discountPlanItemMappingsRepository,
     IPlanItemRepository planItemRepository) : IDiscountService
 {
+    private const string PlanFirstMessage = "ابتدا پلن‌های این تخفیف را انتخاب کنید.";
+
     public async Task<Result<AdminFilterDiscountViewModel>> FilterAsync(AdminFilterDiscountViewModel filter)
     {
         filter ??= new();
@@ -54,6 +56,14 @@ public class DiscountService(
         #endregion
 
         await discountRepository.FilterAsync(filter, conditions, x => x.MapToAdminDiscountViewModel(), orders);
+
+        if (filter.Entities is { Count: > 0 })
+        {
+            var ids = filter.Entities.Select(d => d.Id).ToList();
+            var withPlans = (await discountPlanMappingsRepository.GetAllAsync(m => m.DiscountId, m => ids.Contains(m.DiscountId)) ?? []).ToHashSet();
+            foreach (var discount in filter.Entities) discount.HasPlans = withPlans.Contains(discount.Id);
+        }
+
         return filter;
     }
 
@@ -275,6 +285,15 @@ public class DiscountService(
         return string.Join(",", planIds);
     }
 
+    public async Task<List<int>> GetPlanIdsAsync(int discountId)
+    {
+        if (discountId < 1) return [];
+
+        return await discountPlanMappingsRepository
+                   .GetAllAsync(s => s.PlanId, s => s.DiscountId == discountId && !s.Plan.IsDeleted)
+               ?? [];
+    }
+
     public async Task<string> GetPlanItemsIdsJoinByCommaAsync(int itemId)
     {
         if (itemId < 1) return string.Empty;
@@ -317,6 +336,11 @@ public class DiscountService(
 
         var planIds = model.PlanIds?.ConvertStringToShortList();
 
+        // items of a plan that is no longer selected cannot stay selected
+        var keptPlanIds = planIds?.Select(p => (int)p).ToList() ?? [];
+        await discountPlanItemMappingsRepository.ExecuteDeleteRange(s =>
+            s.DiscountId == model.DiscountId && !keptPlanIds.Contains(s.PlanItem.PlanId));
+
         if (planIds is not null && planIds.Any())
         {
             var mappings = planIds.Select(s => new DiscountPlanMapping
@@ -336,9 +360,20 @@ public class DiscountService(
     {
         if (model.DiscountId < 1) return Result.Failure(ErrorMessages.SomethingWentWrong);
 
-        await discountPlanItemMappingsRepository.ExecuteDeleteRange(s => s.DiscountId == model.DiscountId);
-
         var planItemIds = model.PlanItemIds?.ConvertStringToShortList();
+
+        // no items selected means every item of the selected plans; chosen items must belong to those plans
+        if (planItemIds is { Count: > 0 })
+        {
+            var planIds = await GetPlanIdsAsync(model.DiscountId);
+            if (planIds.Count == 0) return Result.Failure(PlanFirstMessage);
+
+            var chosen = planItemIds.Select(i => (int)i).ToList();
+            var valid = await planItemRepository.GetAllAsync(i => i.Id, i => chosen.Contains(i.Id) && planIds.Contains(i.PlanId));
+            if (valid is null || valid.Count != chosen.Distinct().Count()) return Result.Failure(ErrorMessages.BadRequestError);
+        }
+
+        await discountPlanItemMappingsRepository.ExecuteDeleteRange(s => s.DiscountId == model.DiscountId);
 
         if (planItemIds is not null && planItemIds.Any())
         {

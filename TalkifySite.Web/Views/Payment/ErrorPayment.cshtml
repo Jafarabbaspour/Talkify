@@ -10,7 +10,8 @@
     <p class="text-secondary">@Model.Message</p>
     <p class="small text-secondary">اگر مبلغی از حساب شما کسر شده، تا ۷۲ ساعت به حساب شما برمی‌گردد یا در کیف پول ثبت می‌شود.</p>
     <div class="d-grid gap-2">
-        <a class="btn btn-primary" href="/Pricing">تلاش دوباره</a>
-        <a class="btn btn-outline-secondary" asp-controller="Home" asp-action="ContactUs">پیام به پشتیبانی</a>
+        <a class="btn btn-primary" href="/">بازگشت به صفحه اصلی</a>
+        <partial name="_PaymentNext" model="(Model.Type, true)" />
     </div>
+    <p class="small mt-3 mb-0"><a asp-controller="Home" asp-action="ContactUs">پیام به پشتیبانی</a></p>
 </div>

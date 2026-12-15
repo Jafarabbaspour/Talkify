@@ -8,7 +8,5 @@ public record PaymentGatewayViewModel
     
     public string? TerminalId { get; set; }
     
-    public string? AdditionalData { get; set; }
-    
     public PaymentGatewayType GatewayType { get; set; }
 }

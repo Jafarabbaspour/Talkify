@@ -17,6 +17,7 @@ public static class SettingMapper
           Privacy = model.Privacy,
           IsUserChatEnabled = model.IsUserChatEnabled,
           Slogan = model.Slogan,
+          TaxPercent = model.TaxPercent,
           LogoName = model.Logo,
           FooterLogoName  = model.FooterLogo,
         };
@@ -33,6 +34,7 @@ public static class SettingMapper
         siteSetting.Privacy = model.Privacy;
         siteSetting.IsUserChatEnabled = model.IsUserChatEnabled;
         siteSetting.Slogan = model.Slogan;
+        siteSetting.TaxPercent = model.TaxPercent;
         siteSetting.Logo = model.LogoName;
         siteSetting.FooterLogo = model.FooterLogoName;
     }

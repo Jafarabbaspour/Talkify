@@ -1,0 +1,40 @@
+@using TalkifySite.Domain.ViewModels.Order
+@model ClientOrderViewModel
+@if (Model.OfficialInvoice is { } invoice)
+{
+    if (invoice.RequestId is null)
+    {
+        <button class="btn btn-outline-primary btn-sm" type="button" data-bs-toggle="modal" data-bs-target="#official-@Model.Id">فاکتور رسمی</button>
+        <div class="modal fade text-start text-wrap" id="official-@Model.Id" data-official-modal tabindex="-1" aria-labelledby="official-@Model.Id-title" aria-hidden="true">
+            <div class="modal-dialog modal-dialog-centered modal-lg"><form class="modal-content" method="post" asp-action="OfficialInvoiceDetails" asp-route-id="@Model.Id">
+                <div class="modal-header"><h2 class="modal-title h5" id="official-@Model.Id-title">فاکتور رسمی</h2><button class="btn-close" type="button" data-bs-dismiss="modal" aria-label="بستن"></button></div>
+                <div class="modal-body">
+                    <p>@Model.PlanTitle · @Model.LengthTitle</p>
+                    @if (invoice.Fee > 0)
+                    {
+                        <p>برای دریافت فاکتور رسمی باید مالیات بر ارزش افزوده (@invoice.TaxPercent.ToString("0.##")٪) به مبلغ <strong>@invoice.Fee.ToString("N0") تومان</strong> پرداخت شود.</p>
+                    }
+                    else
+                    {
+                        <p>مالیات این سفارش هنگام خرید پرداخت شده است؛ فاکتور رسمی هزینه‌ای ندارد.</p>
+                    }
+                    <h3 class="h6">اطلاعات خریدار در فاکتور</h3>
+                    <p class="small text-secondary">هیچ‌کدام اجباری نیست و می‌توانید خالی ثبت کنید؛ در حساب شما ذخیره می‌شود. اگر پنجره را ببندید، درخواستی ثبت نمی‌شود.</p>
+                    <partial name="_BuyerFields" model="invoice.Buyer" />
+                </div>
+                <div class="modal-footer"><button class="btn btn-primary" type="submit">@(invoice.Fee > 0 ? "ادامه و پرداخت" : "ثبت درخواست")</button></div>
+            </form></div>
+        </div>
+    }
+    else if (invoice.Status == OfficialInvoiceStatus.Ready)
+    {
+        <span class="small">فاکتور رسمی</span>
+        <form class="d-inline" method="post" asp-action="DownloadOfficialInvoice" asp-route-id="@invoice.RequestId">
+            <button class="btn btn-outline-primary btn-icon" type="submit" title="دانلود فاکتور رسمی (فقط یک بار)" aria-label="دانلود فاکتور رسمی سفارش @Model.TrackingCode، فقط یک بار"><svg class="ico" aria-hidden="true"><use href="#i-download"/></svg></button>
+        </form>
+    }
+    else
+    {
+        <span class="small text-secondary">@(invoice.Status == OfficialInvoiceStatus.Waiting ? "فاکتور رسمی در حال آماده‌سازی" : "فاکتور رسمی دریافت شد")</span>
+    }
+}

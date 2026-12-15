@@ -20,6 +20,7 @@ public sealed class SupportMessageViewModel
     public int? VoiceSeconds { get; set; }
     public DateTime CreatedAt { get; set; }
     public DateTime? ReadAt { get; set; }
+    public DateTime? EditedAt { get; set; }
 }
 
 /// <summary>One page of messages, oldest first.</summary>

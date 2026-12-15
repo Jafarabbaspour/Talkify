@@ -1,0 +1,15 @@
+@using TalkifySite.Domain.Enums.Payment
+@* The second button follows what was paid for: wallet charge, plan, or official invoice. Model: (type, failed) *@
+@model (PaymentRequestType? Type, bool Failed)
+@{
+    var (text, controller, action) = (Model.Type, Model.Failed) switch
+    {
+        (PaymentRequestType.Wallet, false) => ("رفتن به کیف پول", "Wallet", "Index"),
+        (PaymentRequestType.Wallet, true) => ("تلاش دوباره برای شارژ", "Wallet", "Index"),
+        (PaymentRequestType.Order, false) => ("مشاهده اشتراک من", "Subscription", "Index"),
+        (PaymentRequestType.Order, true) => ("انتخاب دوباره طرح", "Subscription", "Plans"),
+        (PaymentRequestType.OfficialInvoice, _) => ("سفارش‌ها و فاکتورها", "Subscription", "Orders"),
+        _ => ("رفتن به پنل کاربری", "Home", "Index")
+    };
+}
+<a class="btn btn-outline-secondary" asp-area="Userpanel" asp-controller="@controller" asp-action="@action">@text</a>

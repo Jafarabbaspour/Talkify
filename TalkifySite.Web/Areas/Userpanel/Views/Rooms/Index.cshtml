@@ -1,4 +1,4 @@
-@using TalkifySite.Application.Extensions
+﻿@using TalkifySite.Application.Extensions
 @using TalkifySite.Domain.ViewModels.Meeting
 @model List<RoomListItemViewModel>
 @{
@@ -15,19 +15,19 @@
     <div class="row g-3">
     @foreach (var r in Model)
     {
-        <div class="col-md-6" data-item data-cat="@(r.IsOpen ? "open" : "closed")">
-            <article class="tk-card h-100">
-                <div class="card-head"><h2>@r.Name</h2><span class="tk-badge @(r.IsOpen ? "is-success" : "")">@(r.IsOpen ? "باز" : "بسته")</span></div>
-                @if (!string.IsNullOrWhiteSpace(r.Description)) { <p class="text-secondary">@r.Description</p> }
-                <p class="mono" dir="ltr">@host/r/@r.Slug</p>
-                <dl class="facts">
-                    <div><dt>دسترسی</dt><dd>@r.Access.GetEnumName()</dd></div>
-                    <div><dt>ظرفیت</dt><dd>@r.Capacity نفر</dd></div>
-                    <div><dt>آخرین فعالیت</dt><dd>@(r.LastActivity is { } d ? d.ToShamsiDateTime() : "—")</dd></div>
-                </dl>
-                <div class="d-flex flex-wrap gap-2">
-                    <a class="btn btn-primary" href="/r/@r.Slug">ورود به اتاق</a>
-                    <button type="button" class="btn btn-outline-secondary btn-icon" title="کپی لینک" aria-label="کپی لینک @r.Name" data-copy="@host/r/@r.Slug"><svg class="ico" aria-hidden="true"><use href="#i-copy"/></svg></button>
+        <div class="col-md-6 col-xxl-4" data-item data-cat="@(r.IsOpen ? "open" : "closed")">
+            <article class="tk-card room-card">
+                <div class="room-top"><span class="room-ico"><svg class="ico" aria-hidden="true"><use href="#i-door"/></svg></span><span class="tk-badge @(r.IsOpen ? "is-success" : "")">@(r.IsOpen ? "باز" : "بسته")</span></div>
+                <h2>@r.Name</h2>
+                @if (!string.IsNullOrWhiteSpace(r.Description)) { <p class="text-secondary room-desc">@r.Description</p> }
+                <button type="button" class="room-link" data-copy="@host/r/@r.Slug" aria-label="کپی لینک @r.Name"><span dir="ltr">@host/r/@r.Slug</span><svg class="ico" aria-hidden="true"><use href="#i-copy"/></svg></button>
+                <ul class="room-facts">
+                    <li><svg class="ico" aria-hidden="true"><use href="#i-lock"/></svg>@r.Access.GetEnumName()</li>
+                    <li><svg class="ico" aria-hidden="true"><use href="#i-users"/></svg>@r.Capacity نفر</li>
+                    <li><svg class="ico" aria-hidden="true"><use href="#i-clock"/></svg>@(r.LastActivity is { } d ? d.ToShamsiDateTime() : "بدون فعالیت")</li>
+                </ul>
+                <div class="room-actions">
+                    <a class="btn btn-primary flex-grow-1" href="/r/@r.Slug">ورود به اتاق</a>
                     <a class="btn btn-outline-secondary btn-icon" title="ویرایش" aria-label="ویرایش @r.Name" asp-action="Edit" asp-route-id="@r.Id"><svg class="ico" aria-hidden="true"><use href="#i-gear"/></svg></a>
                     <form method="post" asp-action="Delete" asp-route-id="@r.Id" onsubmit="return confirm('«@r.Name» حذف شود؟')"><button class="btn btn-outline-secondary btn-icon" type="submit" title="حذف" aria-label="حذف @r.Name"><svg class="ico" aria-hidden="true"><use href="#i-trash"/></svg></button></form>
                 </div>

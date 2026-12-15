@@ -1,35 +1,42 @@
-@using TalkifySite.Application.Extensions
+﻿@using TalkifySite.Application.Extensions
 @model TalkifySite.Domain.ViewModels.Order.SubscriptionOverviewViewModel
 @{
     ViewData["Title"] = "اشتراک";
     string Mb(int mb) => mb <= 0 ? "ندارد" : mb >= 1024 ? $"{mb / 1024.0:0.#} گیگابایت" : $"{mb} مگابایت";
+    var usedMb = Model.UsedStorageBytes >> 20;
+    var usedPercent = Model.StorageMb > 0 ? (int)Math.Min(100, usedMb * 100 / Model.StorageMb) : 0;
 }
-<div class="page-head"><div><h1>اشتراک</h1><p>طرح فعلی، سقف‌ها و سفارش‌های شما.</p></div>
-    <div class="d-flex flex-wrap gap-2"><a class="btn btn-primary" asp-action="Plans">@(Model.IsFree ? "ارتقای طرح" : "تمدید یا تغییر طرح")</a></div></div>
+<div class="page-head"><div><h1>اشتراک</h1><p>طرح فعلی، سقف‌ها و سفارش‌های شما.</p></div></div>
+<section class="plan-hero">
+    <div class="hero-fx" aria-hidden="true"><span></span><span></span><span></span></div>
+    <div class="plan-id"><span class="plan-ico"><svg class="ico" aria-hidden="true"><use href="#i-card"/></svg></span>
+        <div><small>طرح فعلی شما</small><h2>@Model.PlanName <span class="tk-badge @(Model.IsFree ? "" : "is-success")">@(Model.IsFree ? "رایگان" : "فعال")</span></h2></div></div>
+    <dl class="plan-facts">
+        <div><dt>بازه</dt><dd>@(Model.LengthText ?? "بدون محدودیت زمانی")</dd></div>
+        @if (Model.EndDate is { } end)
+        {
+            <div><dt>پایان اعتبار</dt><dd>@end.ToShamsi()</dd></div>
+            <div><dt>روز باقی‌مانده</dt><dd>@Math.Max(0, (end.Date - DateTime.Today).Days) روز</dd></div>
+        }
+    </dl>
+    <a class="btn btn-light btn-lg" asp-action="Plans">@(Model.IsFree ? "ارتقای طرح" : "تمدید یا تغییر طرح")</a>
+</section>
+<h2 class="visually-hidden">سقف‌های طرح و کیف پول</h2>
 <div class="row g-3">
-    <div class="col-lg-7"><section class="tk-card h-100">
-        <div class="card-head"><h2>طرح فعلی: @Model.PlanName</h2></div>
-        <dl class="row mb-0">
-            <dt class="col-sm-4">بازه</dt><dd class="col-sm-8">@(Model.LengthText ?? "رایگان")</dd>
-            @if (Model.EndDate is { } e) { <dt class="col-sm-4">پایان اعتبار</dt><dd class="col-sm-8">@e.ToShamsi()</dd> }
-            <dt class="col-sm-4">ظرفیت جلسه</dt><dd class="col-sm-8">@Model.Capacity نفر</dd>
-            <dt class="col-sm-4">تصویر همزمان</dt><dd class="col-sm-8">@(Model.MaxCameras > 0 ? Model.MaxCameras.ToString() : "نامحدود")</dd>
-            <dt class="col-sm-4">مدت هر جلسه</dt><dd class="col-sm-8">@(Model.MaxMinutes > 0 ? $"{Model.MaxMinutes} دقیقه" : "نامحدود")</dd>
-            <dt class="col-sm-4">فضای ضبط</dt><dd class="col-sm-8">@Mb(Model.StorageMb) <small class="text-secondary">(@(Model.UsedStorageBytes >> 20) مگابایت مصرف‌شده)</small></dd>
-            <dt class="col-sm-4">وبینار این ماه</dt><dd class="col-sm-8">@Model.WebinarsThisMonth</dd>
-        </dl></section></div>
-    <div class="col-lg-5"><section class="tk-card h-100"><div class="card-head"><h2>کیف پول</h2><a asp-controller="Wallet" asp-action="Index">مدیریت</a></div>
-        <strong class="fs-3">@Model.WalletBalance.ToString("N0")</strong> <span class="text-secondary">تومان</span></section></div>
-    @if (Model.Passes.Count > 0)
-    {
-        <div class="col-12"><section class="tk-card"><div class="card-head"><h2>بلیت‌های وبینار</h2><a asp-controller="Webinars" asp-action="New">ساخت وبینار</a></div>
-            <ul class="rows">
-            @foreach (var pass in Model.Passes) { <li><div class="grow"><strong>@pass.Title</strong><small>تا @pass.Capacity نفر · @pass.MaxCameras تصویر همزمان · یک وبینار تا ۲۴ ساعت</small></div></li> }
-            </ul></section></div>
-    }
-    <div class="col-12"><section class="tk-card"><div class="card-head"><h2>آخرین سفارش‌ها</h2><a asp-action="Orders">همه</a></div>
-        <ul class="rows">
-        @foreach (var o in Model.Orders) { <li><div class="grow"><strong data-no-persian>@o.TrackingCode</strong><small>@o.PlanTitle · @o.LengthTitle · <bdi>@o.CreatedDate.ToShamsi()</bdi></small></div><span>@o.FinalAmount.ToString("N0") تومان</span><a class="btn btn-outline-secondary" asp-action="Order" asp-route-id="@o.Id">مشاهده</a></li> }
-        @if (Model.Orders.Count == 0) { <li class="text-secondary">هنوز سفارشی ندارید.</li> }
-        </ul></section></div>
+    <div class="col-6 col-md-4 col-xxl-2"><div class="tk-card stat h-100"><span class="tk-icon"><svg class="ico" aria-hidden="true"><use href="#i-users"/></svg></span><span>ظرفیت جلسه</span><strong>@Model.Capacity</strong><small>نفر در هر جلسه</small></div></div>
+    <div class="col-6 col-md-4 col-xxl-2"><div class="tk-card stat h-100"><span class="tk-icon"><svg class="ico" aria-hidden="true"><use href="#i-cam"/></svg></span><span>تصویر همزمان</span><strong>@(Model.MaxCameras > 0 ? Model.MaxCameras.ToString() : "نامحدود")</strong><small>دوربین روشن</small></div></div>
+    <div class="col-6 col-md-4 col-xxl-2"><div class="tk-card stat h-100"><span class="tk-icon"><svg class="ico" aria-hidden="true"><use href="#i-clock"/></svg></span><span>مدت هر جلسه</span><strong>@(Model.MaxMinutes > 0 ? Model.MaxMinutes.ToString() : "نامحدود")</strong><small>@(Model.MaxMinutes > 0 ? "دقیقه" : "بدون قطع شدن")</small></div></div>
+    <div class="col-6 col-md-4 col-xxl-2"><div class="tk-card stat h-100"><span class="tk-icon"><svg class="ico" aria-hidden="true"><use href="#i-record"/></svg></span><span>فضای ضبط</span><strong>@Mb(Model.StorageMb)</strong><small>@usedMb مگابایت مصرف‌شده</small>
+        @if (Model.StorageMb > 0) { <div class="progress w-100 mt-2" style="height:6px" role="progressbar" aria-label="فضای ضبط مصرف‌شده" aria-valuenow="@usedPercent" aria-valuemin="0" aria-valuemax="100"><div class="progress-bar" style="width:@usedPercent%"></div></div> }</div></div>
+    <div class="col-6 col-md-4 col-xxl-2"><div class="tk-card stat h-100"><span class="tk-icon"><svg class="ico" aria-hidden="true"><use href="#i-megaphone"/></svg></span><span>وبینار این ماه</span><strong>@Model.WebinarsThisMonth</strong><small>ساخته‌شده</small></div></div>
+    <div class="col-6 col-md-4 col-xxl-2"><div class="tk-card stat h-100"><span class="tk-icon"><svg class="ico" aria-hidden="true"><use href="#i-wallet"/></svg></span><span>کیف پول (تومان)</span><strong class="fs-4">@Model.WalletBalance.ToString("N0")</strong><a class="small" asp-controller="Wallet" asp-action="Index">شارژ و تراکنش‌ها</a></div></div>
 </div>
+@if (Model.Passes.Count > 0)
+{
+    <section class="tk-card"><div class="card-head"><h2>بلیت‌های وبینار</h2><a asp-controller="Webinars" asp-action="New">ساخت وبینار</a></div>
+        <ul class="rows">
+        @foreach (var pass in Model.Passes) { <li><span class="tk-icon"><svg class="ico" aria-hidden="true"><use href="#i-megaphone"/></svg></span><div class="grow"><strong>@pass.Title</strong><small>تا @pass.Capacity نفر · @pass.MaxCameras تصویر همزمان · یک وبینار تا ۲۴ ساعت</small></div></li> }
+        </ul></section>
+}
+<section class="tk-card"><div class="card-head"><h2>آخرین سفارش‌ها</h2><a asp-action="Orders">همه</a></div>
+    <partial name="_OrdersTable" model="Model.Orders" /></section>

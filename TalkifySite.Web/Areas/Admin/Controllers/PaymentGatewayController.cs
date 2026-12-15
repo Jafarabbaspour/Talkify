@@ -30,7 +30,7 @@ public class PaymentGatewayController(IPaymentGatewayService paymentGatewayServi
     [InvokePermission(PermissionName.CreatePaymentGateway)]
     public IActionResult Create() =>
         PartialView("_Create",
-            new AdminSideCreatePaymentGatewayViewModel { GatewayStatus = GatewayStatus.Other });
+            new AdminSideCreatePaymentGatewayViewModel { GatewayStatus = GatewayStatus.Other, IsActive = true });
 
     [HttpPost]
     [ValidateAntiForgeryToken]
@@ -86,7 +86,7 @@ public class PaymentGatewayController(IPaymentGatewayService paymentGatewayServi
 
     #endregion
 
-    #region Default / backup
+    #region Default
 
     [HttpPost]
     [ValidateAntiForgeryToken]
@@ -94,15 +94,6 @@ public class PaymentGatewayController(IPaymentGatewayService paymentGatewayServi
     public async Task<IActionResult> MarkAsDefault(short id)
     {
         var result = await paymentGatewayService.MarkGatewayAsDefault(id);
-        return result.IsSuccess ? Ok(result.Message) : BadRequest(result.Message);
-    }
-
-    [HttpPost]
-    [ValidateAntiForgeryToken]
-    [InvokePermission(PermissionName.UpdatePaymentGateway)]
-    public async Task<IActionResult> MarkAsBackup(short id)
-    {
-        var result = await paymentGatewayService.MarkGatewayAsBackup(id);
         return result.IsSuccess ? Ok(result.Message) : BadRequest(result.Message);
     }
 

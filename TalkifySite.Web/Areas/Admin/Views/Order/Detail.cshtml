@@ -25,6 +25,10 @@
             <dt class="col-sm-3 col-lg-2">قیمت طرح</dt><dd class="col-sm-9 col-lg-4">@Model.PlanPrice.ToToman()</dd>
             <dt class="col-sm-3 col-lg-2">تخفیف</dt>
             <dd class="col-sm-9 col-lg-4">@Model.DiscountAmount.ToToman()@(Model.DiscountCodeTitle is null ? "" : $" ({Model.DiscountCodeTitle})")</dd>
+            @if (Model.TaxAmount > 0)
+            {
+                <dt class="col-sm-3 col-lg-2">مالیات بر ارزش افزوده</dt><dd class="col-sm-9 col-lg-4">@Model.TaxAmount.ToToman()</dd>
+            }
             <dt class="col-sm-3 col-lg-2">مبلغ پرداختی</dt><dd class="col-sm-9 col-lg-4 fw-semibold">@Model.FinalAmount.ToToman()</dd>
         </dl>
     </div>

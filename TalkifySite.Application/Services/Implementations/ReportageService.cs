@@ -212,8 +212,7 @@ public class ReportageService(IReportageRepository reportageRepository) : IRepor
         return await reportageRepository.GetAllAsync(
             x => new ClientReportageViewModel
             {
-                Title = x.Title, LinkAddress = x.LinkAddress, Image = x.Image,
-                Description = x.Description, LinkTitle = x.LinkTitle
+                Title = x.Title, LinkAddress = x.LinkAddress, Image = x.Image
             },
             x => !x.IsDeleted && x.Placement == placement
                  && (x.FromDate == null || x.FromDate <= now)

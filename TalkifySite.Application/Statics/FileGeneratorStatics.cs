@@ -11,5 +11,6 @@ public static class FileGeneratorStatics
     public const string JsonContentType = "application/json";
     public const string JsonFileName = "data.json";
     
-    public static readonly string PdfFont = Path.Combine(Directory.GetCurrentDirectory(), "wwwroot/custom-fonts/arial/arial.ttf");
+    /// <summary>A font with Persian letters, relative to wwwroot.</summary>
+    public const string PdfFont = "common/fonts/arial/arial.ttf";
 }

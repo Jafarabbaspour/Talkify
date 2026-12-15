@@ -4,18 +4,11 @@
 
 @foreach (var banner in Model)
 {
-    var description = banner.Description.ToPlainText();
-
     <a class="reportage-banner" href="@banner.LinkAddress" target="_blank" rel="noopener sponsored">
         <img src="@(FilePaths.ReportagePath + banner.Image)" alt="" loading="lazy">
         <span class="reportage-banner-body">
-            <span class="reportage-banner-tag">تبلیغ</span>
             <strong>@banner.Title</strong>
-            @if (description.Length > 0)
-            {
-                <span class="reportage-banner-text">@description</span>
-            }
-            <span class="reportage-banner-button">@(string.IsNullOrWhiteSpace(banner.LinkTitle) ? "مشاهده" : banner.LinkTitle) <span aria-hidden="true">←</span></span>
+            <span class="reportage-banner-button">مشاهده <span aria-hidden="true">←</span></span>
         </span>
     </a>
 }

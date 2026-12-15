@@ -1,0 +1,10 @@
+@model int
+@{
+    Layout = "_MeetingLayout";
+    ViewData["Title"] = Model == 404 ? "صفحه پیدا نشد" : "دسترسی ندارید";
+}
+<main id="main" class="ended">
+    <h1>@ViewData["Title"]</h1>
+    <p class="text-secondary">@(Model == 404 ? "این نشانی جلسه یا وبیناری ندارد." : "اجازه دیدن این صفحه را ندارید.")</p>
+    <div class="d-flex justify-content-center"><a class="btn btn-primary" href="@Configuration["SiteUrl"]">صفحه اصلی تاکیفای</a></div>
+</main>

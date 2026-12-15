@@ -53,7 +53,9 @@ public enum FinanceWalletCategory
     [Display(Name = "واریز بدون منبع")] UnlinkedDeposit,
     [Display(Name = "برداشت بابت سفارش")] Purchase,
     [Display(Name = "برداشت دستی مدیر")] ManualDebit,
-    [Display(Name = "برداشت بدون سفارش")] OtherWithdrawal
+    [Display(Name = "برداشت بدون سفارش")] OtherWithdrawal,
+    [Display(Name = "واریز درگاه برای فاکتور رسمی (عبوری)")] OfficialInvoiceGatewayDeposit,
+    [Display(Name = "برداشت بابت فاکتور رسمی")] OfficialInvoicePayment
 }
 
 public enum FinanceCheck
@@ -139,15 +141,19 @@ public class FinanceDetailViewModel
 public static class FinanceRules
 {
     /// <summary>The money story of one wallet row: where a deposit came from, what a withdrawal paid for.</summary>
-    public static FinanceWalletCategory Categorize(int type, bool isManual, bool hasOrder, int? paymentType)
+    public static FinanceWalletCategory Categorize(int type, bool isManual, bool hasOrder, int? paymentType, int? walletCase = null)
     {
         var deposit = type == (int)WalletTransactionType.Deposit;
         if (isManual) return deposit ? FinanceWalletCategory.ManualCredit : FinanceWalletCategory.ManualDebit;
-        if (!deposit) return hasOrder ? FinanceWalletCategory.Purchase : FinanceWalletCategory.OtherWithdrawal;
+        if (!deposit)
+            return hasOrder ? FinanceWalletCategory.Purchase
+                : walletCase == (int)WalletTransactionCase.OfficialInvoice ? FinanceWalletCategory.OfficialInvoicePayment
+                : FinanceWalletCategory.OtherWithdrawal;
         return paymentType switch
         {
             (int)PaymentRequestType.Wallet => FinanceWalletCategory.TopUp,
             (int)PaymentRequestType.Order => FinanceWalletCategory.OrderGatewayDeposit,
+            (int)PaymentRequestType.OfficialInvoice => FinanceWalletCategory.OfficialInvoiceGatewayDeposit,
             _ => FinanceWalletCategory.UnlinkedDeposit
         };
     }
@@ -178,6 +184,8 @@ public record PaymentStatusRow(FinancePaymentStatus Status, string? Gateway, int
 public record GatewayConversion(int Attempts, int Paid, int Completed);
 public record WalletCategoryRow(FinanceWalletCategory Category, int Count, decimal Amount);
 public record WalletTotals(int Wallets, decimal Balance);
+/// <summary>VAT collected: at checkout with the orders, and later for official invoices.</summary>
+public record TaxTotals(decimal OrderTax, int Invoices, decimal InvoiceFees);
 
 public class PaymentListRow
 {
@@ -234,6 +242,7 @@ public class WalletTransactionListRow
     public int? OrderId { get; set; }
     public int? AdminUserId { get; set; }
     public int? PaymentType { get; set; }
+    public int? Case { get; set; }
     public string? Description { get; set; }
 }
 

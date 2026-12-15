@@ -127,6 +127,13 @@ public class FinancialReportService(IFinancialReportRepository repository) : IFi
 
     #region Overview
 
+    private async Task AddTaxCardsAsync(FinanceReportViewModel model, FinanceQuery query, CancellationToken ct)
+    {
+        var tax = await repository.GetTaxTotalsAsync(query.From, query.To, ct);
+        model.Cards.Add(new FinanceCard("دریافتی فاکتور رسمی", Money(tax.InvoiceFees), "info", $"{tax.Invoices:#,0} درخواست پولی"));
+        model.Cards.Add(new FinanceCard("مالیات بر ارزش افزوده", Money(tax.OrderTax + tax.InvoiceFees), "warning", "سفارش‌ها و فاکتورهای رسمی"));
+    }
+
     private async Task OverviewAsync(FinanceReportViewModel model, FinanceQuery query, CancellationToken ct)
     {
         // the overview is about the whole system: list filters do not apply
@@ -141,6 +148,7 @@ public class FinancialReportService(IFinancialReportRepository repository) : IFi
         model.Cards.Add(new FinanceCard("فروش ناخالص", Money(sales.Gross), "primary", "قیمت طرح‌ها پیش از تخفیف"));
         model.Cards.Add(new FinanceCard("تخفیف‌ها", Money(sales.Discount), "warning"));
         model.Cards.Add(new FinanceCard("درآمد خالص (کل درآمد)", Money(sales.Net), "success", $"{sales.Count:#,0} سفارش موفق"));
+        await AddTaxCardsAsync(model, query, ct);
 
         foreach (var status in Enum.GetValues<FinancePaymentStatus>())
         {
@@ -169,6 +177,7 @@ public class FinancialReportService(IFinancialReportRepository repository) : IFi
             new ChartData(gateways.Select(x => x.Gateway).ToList(), [new ChartSeries("درآمد", gateways.Select(x => x.Amount).ToList())])));
 
         model.Notes.Add("درآمد فقط از سفارش‌های ثبت‌شده محاسبه می‌شود؛ شارژ کیف پول درآمد نیست.");
+        model.Notes.Add("مبلغ فاکتور رسمی مالیات است و جدا از درآمد سفارش‌ها نمایش داده می‌شود.");
         model.Notes.Add("بازه تاریخ روی موجودی کیف پول اثر ندارد.");
         model.Missing.Add(NoFailures);
         model.Missing.Add("هزینه‌ها، کارمزد درگاه، تسویه بانکی و بهای تمام‌شده ثبت نمی‌شوند؛ بنابراین سود محاسبه نمی‌شود.");
@@ -191,6 +200,7 @@ public class FinancialReportService(IFinancialReportRepository repository) : IFi
         model.Cards.Add(new FinanceCard("فروش ناخالص", Money(current.Gross), "primary"));
         model.Cards.Add(new FinanceCard("تخفیف", Money(current.Discount), "warning", Percent(current.Discount, current.Gross) + " از فروش ناخالص"));
         model.Cards.Add(new FinanceCard("درآمد خالص", Money(current.Net), "success"));
+        await AddTaxCardsAsync(model, query, ct);
         model.Cards.Add(new FinanceCard("تعداد سفارش", current.Count.ToString("#,0"), "info"));
         model.Cards.Add(new FinanceCard("میانگین ارزش سفارش", Money(Average(current.Net, current.Count)), "secondary"));
         model.Cards.Add(new FinanceCard("مشتریان خریدار", customers.Customers.ToString("#,0"), "primary", $"{customers.RepeatCustomers:#,0} مشتری تکراری"));
@@ -330,7 +340,7 @@ public class FinancialReportService(IFinancialReportRepository repository) : IFi
     private static FinanceTable TransactionTable(string title, List<WalletTransactionListRow> items) =>
         new(title, ["تاریخ", "کد پیگیری", "مالک", "دسته", "وضعیت", "مبلغ", "موجودی قبل", "موجودی بعد", "توضیح"],
             items.Select(x => new FinanceRow([x.Date, x.TrackingCode, x.Owner,
-                FinanceRules.Categorize(x.Type, x.AdminUserId != null, x.OrderId != null, x.PaymentType).GetEnumName(), TransactionStatusName(x.Status),
+                FinanceRules.Categorize(x.Type, x.AdminUserId != null, x.OrderId != null, x.PaymentType, x.Case).GetEnumName(), TransactionStatusName(x.Status),
                 x.Type == (int)WalletTransactionType.Deposit ? x.Amount : -x.Amount, x.BalanceBefore, x.BalanceAfter, x.Description],
                 new FinanceLink("Finance", "Transaction", x.Id.ToString()))).ToList());
 
@@ -409,7 +419,7 @@ public class FinancialReportService(IFinancialReportRepository repository) : IFi
         var model = new FinanceDetailViewModel { Title = $"تراکنش {t.TrackingCode}" };
         model.Fields.Add(("تاریخ", t.CreatedDate));
         model.Fields.Add(("مالک", UserTitle(t.User)));
-        model.Fields.Add(("دسته", FinanceRules.Categorize((int)t.Type, t.AdminUserId != null, t.OrderId != null, t.PaymentRequest == null ? null : (int)t.PaymentRequest.Type).GetEnumName()));
+        model.Fields.Add(("دسته", FinanceRules.Categorize((int)t.Type, t.AdminUserId != null, t.OrderId != null, t.PaymentRequest == null ? null : (int)t.PaymentRequest.Type, (int?)t.Case).GetEnumName()));
         model.Fields.Add(("وضعیت", TransactionStatusName((int)t.Status)));
         model.Fields.Add(("مبلغ", t.Price));
         model.Fields.Add(("موجودی قبل", t.BalanceBefore));

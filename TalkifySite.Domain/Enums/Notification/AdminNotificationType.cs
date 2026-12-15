@@ -7,5 +7,6 @@ public enum AdminNotificationType
     NewContactMessage = 3,
     NewPurchase = 4,
     NewSupportChatMessage = 6,
-    NewApiRequest = 7
+    NewApiRequest = 7,
+    NewOfficialInvoiceRequest = 8
 }

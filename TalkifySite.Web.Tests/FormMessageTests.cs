@@ -23,7 +23,7 @@ public sealed class FormMessageTests(AppFixture app)
         foreach (var url in new[]
                  {
                      "/Userpanel/Meetings/New", "/Userpanel/Contacts/Edit", "/Userpanel/Rooms/Edit",
-                     "/Userpanel/Webinars/New", "/Userpanel/Settings", "/Userpanel/Profile", "/Userpanel/Password",
+                     "/Userpanel/Webinars/New", "/Userpanel/Profile",
                      "/Userpanel/Wallet", "/Userpanel/Tickets/New"
                  })
         {
@@ -38,7 +38,7 @@ public sealed class FormMessageTests(AppFixture app)
             new CreateMeetingViewModel { Title = "m", Type = MeetingType.Instant, MaxParticipants = 2, DurationMinutes = 30 });
         Assert.True(created.IsSuccess, created.Message);
         var guest = new TestClient(app);
-        pages.Add(await guest.Http.GetStringAsync($"/m/{created.Value}"));
+        pages.Add(await guest.OnMeetingApp("/").Http.GetStringAsync($"/m/{created.Value}"));
 
         Assert.All(pages, page => Assert.Contains("/talkify/js/forms.js", page));
 

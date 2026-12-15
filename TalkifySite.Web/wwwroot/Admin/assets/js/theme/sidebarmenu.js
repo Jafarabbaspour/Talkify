@@ -9,67 +9,55 @@ if ((at = "vertical")) {
         var isSidebar = document.getElementsByClassName("side-mini-panel");
         if (isSidebar.length > 0) {
 
-            let currentLocation = window.location + "";
-            let pageUrl = '/' + currentLocation.replace(
-                window.location.protocol + "//" + window.location.host + "/",
-                "")
-                .split('?')[0]
-                .replace('#', '')
-                .replace('/#', '')
-                .replace(/\/$/, '')
-                .toLowerCase();
+            // Pick the one sidebar link for this page and show only its group. Rail icons are tied to their
+            // panel by id (mini-3 <-> menu-right-mini-3): several icons share one data-area-name.
+            const segments = (path) => path.toLowerCase().split("?")[0].split("#")[0].split("/").filter(Boolean);
+            const pageSegments = segments(window.location.pathname);
 
-            $(".mini-nav-item").each(function () {
-                let $miniNavItem = $(this);
-                let area = $miniNavItem.data("area-name");
+            // how many leading path parts a link shares with this page: an exact match wins, otherwise the
+            // same controller (/Admin/Ticket/Detail/5 belongs to /Admin/Ticket/List)
+            const score = (href) => {
+                const parts = segments(href);
+                if (!parts.length) return 0;
+                let shared = 0;
+                while (shared < parts.length && shared < pageSegments.length && parts[shared] === pageSegments[shared]) shared++;
+                if (shared === parts.length && shared === pageSegments.length) return 1000;
+                return shared >= 2 ? shared : 0;
+            };
 
-                $(".sidebar-nav").each(function () {
-                    let $sidebarNav = $(this);
-                    let targetArea = $sidebarNav.data("target-area");
-
-                    if (targetArea === area) {
-                        $sidebarNav.find("a").each(function () {
-                            let $link = $(this);
-                            let $sidebarItem = $link.closest(".sidebar-item");
-
-                            if (pageUrl === $link.attr("href").toLowerCase()) {
-                                if ($sidebarItem.closest("ul").length < 1)
-                                    $sidebarItem.addClass("selected");
-
-                                removeAllActiveLinks();
-                                
-                                $sidebarItem.children("ul").addClass("in");
-                                $link.addClass("active");
-                                $miniNavItem.addClass("selected");
-                                $sidebarNav.addClass("d-block");
-
-                                localStorage.removeItem("last-active-sidebar-area")
-                                localStorage.setItem("last-active-sidebar-area", area);
-                            } else if ($("a.sidebar-link.active").length < 1) {
-                                let lastActiveArea = localStorage.getItem("last-active-sidebar-area") ?? "Admin";
-                                $(`.sidebar-nav[data-target-area="${lastActiveArea}"]`).addClass("d-block");
-                                $(`.mini-nav-item[data-area-name="${lastActiveArea}"]`).addClass("selected");
-                            }
-                        });
-                    }
-                });
+            let best = null;
+            let bestScore = 0;
+            document.querySelectorAll(".sidebar-nav a.sidebar-link[href]:not(.has-arrow)").forEach((link) => {
+                const href = link.getAttribute("href");
+                if (!href || href.startsWith("javascript") || href === "#") return;
+                const value = score(href);
+                if (value > bestScore) { best = link; bestScore = value; }
             });
 
-            function removeAllActiveLinks(){
-                $(`.mini-nav-item`).removeClass("selected");
-                $(`.sidebar-nav`).removeClass("d-block");
-                $(`a.sidebar-link`).removeClass("active");
-                $(`.sidebar-item`).removeClass("selected");
-                $(`.sidebar-item ul`).removeClass("in");
-            }
-            
-            function isCurrentArea(areaName) {
-                return $(".sidebar-link")
-                    .filter(function () {
-                        $(this).attr("href") === pageUrl
-                    })
-                    .closest(".sidebar-nav")
-                    .data("target-area") === areaName || false;
+            const selectGroup = (nav) => {
+                document.querySelectorAll(".mini-nav-item").forEach((item) => item.classList.remove("selected"));
+                document.querySelectorAll(".sidebar-nav").forEach((item) => item.classList.remove("d-block"));
+                nav.classList.add("d-block");
+                document.getElementById(nav.id.replace("menu-right-", ""))?.classList.add("selected");
+            };
+
+            const firstNav = document.querySelector(".sidebar-nav");
+            if (best) {
+                const nav = best.closest(".sidebar-nav");
+                selectGroup(nav);
+                document.querySelectorAll("a.sidebar-link.active").forEach((link) => link.classList.remove("active"));
+                best.classList.add("active");
+                // open the submenu(s) the link sits in
+                let list = best.closest("ul");
+                while (list && !list.classList.contains("sidebar-menu") && nav.contains(list)) {
+                    list.classList.add("in");
+                    list.parentElement?.classList.add("selected");
+                    list = list.parentElement?.closest("ul");
+                }
+                localStorage.setItem("last-active-sidebar-nav", nav.id);
+            } else if (firstNav) {
+                // a page that is in no menu keeps the group the admin was last in
+                selectGroup(document.getElementById(localStorage.getItem("last-active-sidebar-nav") ?? "") ?? firstNav);
             }
 
             //****************************
@@ -137,16 +125,6 @@ if ((at = "vertical")) {
                     link.closest("ul").classList.add("in");
                     link.closest("ul").parentElement.classList.add("selected");
                 });
-
-            document
-                .querySelectorAll(".mini-nav .mini-nav-item")
-                .forEach(function (item) {
-                    if (isCurrentArea($(item).data("area-name"))) {
-                        $(item).addClass("selected");
-                        $("#menu-right-" + $(item).attr("id")).addClass("d-block");
-                    }
-                });
-
 
             document
                 .querySelectorAll(".mini-nav .mini-nav-item")

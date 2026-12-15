@@ -18,6 +18,7 @@ namespace TalkifySite.Application.Services.Implementations;
 public class PaymentGatewayService(IPaymentGatewayRepository paymentGatewayRepository) : IPaymentGatewayService
 {
     private const string DefaultIsRequiredError = "همیشه باید یک درگاه پیش فرض باشد. ابتدا درگاه دیگری را پیش فرض کنید.";
+    private const string DefaultMustBeActiveError = "درگاه پیش فرض باید فعال باشد.";
 
     public async Task<AdminSideFilterPaymentGatewayViewModel> AdminFilterAsync(
         AdminSideFilterPaymentGatewayViewModel filter)
@@ -60,10 +61,11 @@ public class PaymentGatewayService(IPaymentGatewayRepository paymentGatewayRepos
 
         #region Set Default
 
-        // there is always a default: the first gateway becomes it, whatever was picked
-        var status = await paymentGatewayRepository.AnyAsync(s => s.IsDefault)
-            ? model.GatewayStatus
-            : GatewayStatus.Default;
+        // the first active gateway becomes the default, whatever was picked
+        var makeDefault = model.GatewayStatus == GatewayStatus.Default
+                          || (model.IsActive && !await paymentGatewayRepository.AnyAsync(s => s.IsDefault));
+
+        if (makeDefault && !model.IsActive) return Result.Failure(DefaultMustBeActiveError);
 
         #endregion
 
@@ -80,7 +82,7 @@ public class PaymentGatewayService(IPaymentGatewayRepository paymentGatewayRepos
 
         #endregion
 
-        await ApplyStatusAsync(gateway, status);
+        if (makeDefault) await SetAsDefaultAsync(gateway);
         await paymentGatewayRepository.InsertAsync(gateway);
         await paymentGatewayRepository.SaveChangesAsync();
         return Result.Success(SuccessMessages.InsertSuccessfullyDone);
@@ -106,14 +108,20 @@ public class PaymentGatewayService(IPaymentGatewayRepository paymentGatewayRepos
 
         if (modelFromDatabase is null) return Result.Failure(ErrorMessages.NotFoundError);
 
-        if (modelFromDatabase.IsDefault && model.GatewayStatus != GatewayStatus.Default)
+        if (modelFromDatabase.IsDefault && (model.GatewayStatus != GatewayStatus.Default || !model.IsActive))
             return Result.Failure(DefaultIsRequiredError);
+
+        var makeDefault = model.GatewayStatus == GatewayStatus.Default
+                          || (model.IsActive && !modelFromDatabase.IsDeleted
+                              && !await paymentGatewayRepository.AnyAsync(s => s.IsDefault));
+
+        if (makeDefault && (!model.IsActive || modelFromDatabase.IsDeleted)) return Result.Failure(DefaultMustBeActiveError);
 
         // the stored name, never the posted one: it picks the file to delete and is saved back
         model.ImageName = modelFromDatabase.Image;
 
         model.UpdatePaymentGateWay(modelFromDatabase);
-        await ApplyStatusAsync(modelFromDatabase, model.GatewayStatus);
+        if (makeDefault) await SetAsDefaultAsync(modelFromDatabase);
 
         #region Upload Image
 
@@ -123,7 +131,7 @@ public class PaymentGatewayService(IPaymentGatewayRepository paymentGatewayRepos
                 FilePaths.PaymentGatewayPath, 384, 269, FilePaths.PaymentGatewayPath, deleteFileName: model.ImageName);
             if (result.IsFailure)
                 return Result.Failure(result.Message);
-            model.ImageName = result.Value;
+            modelFromDatabase.Image = result.Value;
         }
 
         #endregion
@@ -144,17 +152,15 @@ public class PaymentGatewayService(IPaymentGatewayRepository paymentGatewayRepos
 
         paymentGatewayRepository.SoftDeleteOrRecover(modelFromDatabase);
         modelFromDatabase.IsDefault = false;
-        modelFromDatabase.IsBackup = false;
         await paymentGatewayRepository.SaveChangesAsync();
 
         #region Check if There is no IsDefault
 
         if (!await paymentGatewayRepository.AnyAsync(s => s.IsDefault && !s.IsDeleted && s.Id != id))
         {
-            var gateway = await paymentGatewayRepository.FirstOrDefaultAsync(s => !s.IsDeleted && s.IsBackup)
-                          ?? await paymentGatewayRepository.FirstOrDefaultAsync(s => !s.IsDeleted);
+            var gateway = await paymentGatewayRepository.FirstOrDefaultAsync(s => !s.IsDeleted && s.IsActive);
             if (gateway is not null)
-                await ApplyStatusAsync(gateway, GatewayStatus.Default);
+                await SetAsDefaultAsync(gateway);
         }
 
         await paymentGatewayRepository.SaveChangesAsync();
@@ -164,11 +170,7 @@ public class PaymentGatewayService(IPaymentGatewayRepository paymentGatewayRepos
         return Result.Success();
     }
 
-    public Task<Result> MarkGatewayAsDefault(short id) => MarkGatewayAsync(id, GatewayStatus.Default);
-
-    public Task<Result> MarkGatewayAsBackup(short id) => MarkGatewayAsync(id, GatewayStatus.Backup);
-
-    private async Task<Result> MarkGatewayAsync(short id, GatewayStatus status)
+    public async Task<Result> MarkGatewayAsDefault(short id)
     {
         if (id < 1) return Result.Failure(ErrorMessages.BadRequestError);
 
@@ -176,34 +178,22 @@ public class PaymentGatewayService(IPaymentGatewayRepository paymentGatewayRepos
 
         if (gateway is null || gateway.IsDeleted) return Result.Failure(ErrorMessages.NotFoundError);
 
-        if (gateway.IsDefault && status != GatewayStatus.Default)
-            return Result.Failure(DefaultIsRequiredError);
+        if (!gateway.IsActive) return Result.Failure(DefaultMustBeActiveError);
 
-        await ApplyStatusAsync(gateway, status);
+        await SetAsDefaultAsync(gateway);
         paymentGatewayRepository.Update(gateway);
         await paymentGatewayRepository.SaveChangesAsync();
         return Result.Success(SuccessMessages.SuccessfullyDone);
     }
 
-    /// <summary>
-    /// One default and one backup at a time, never the same gateway. The old holder loses the flag
-    /// in the same save, so the database never has two.
-    /// </summary>
-    private async Task ApplyStatusAsync(PaymentGateway gateway, GatewayStatus status)
+    /// <summary>The old default loses the flag in the same save, so the database never has two.</summary>
+    private async Task SetAsDefaultAsync(PaymentGateway gateway)
     {
-        gateway.IsDefault = status == GatewayStatus.Default;
-        gateway.IsBackup = status == GatewayStatus.Backup;
+        gateway.IsDefault = true;
 
-        if (status == GatewayStatus.Other) return;
-
-        var others = await paymentGatewayRepository.GetAllAsync(g =>
-            g.Id != gateway.Id && (status == GatewayStatus.Default ? g.IsDefault : g.IsBackup));
-
-        foreach (var other in others)
+        foreach (var other in await paymentGatewayRepository.GetAllAsync(g => g.Id != gateway.Id && g.IsDefault))
         {
-            if (status == GatewayStatus.Default) other.IsDefault = false;
-            else other.IsBackup = false;
-
+            other.IsDefault = false;
             paymentGatewayRepository.Update(other);
         }
     }

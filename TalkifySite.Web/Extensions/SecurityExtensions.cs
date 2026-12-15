@@ -22,7 +22,6 @@ internal static class SecurityExtensions
     internal const string OtpVerify = "otp-verify";
     internal const string OtpSend = "otp-send";
     internal const string Subscribe = "subscribe";
-    internal const string MeetingJoin = "meeting-join";
     internal const string Payment = "payment";
     internal const string SupportChat = "support-chat";
     internal const string ContactForm = "contact-form";
@@ -30,7 +29,6 @@ internal static class SecurityExtensions
     internal const string Upload = "upload";
     internal const string Ticket = "ticket";
     internal const string Message = "message";
-    internal const string MeetingToken = "meeting-token";
     internal const string Feedback = "feedback";
     internal const string JobApplication = "job-application";
 
@@ -46,8 +44,6 @@ internal static class SecurityExtensions
         // every request here sends a paid SMS
         [OtpSend] = (5, 600),
         [Subscribe] = (5, 600),
-        // the meeting password can be tried here
-        [MeetingJoin] = (20, 600),
         // opening a bank page: a few a minute is plenty for a person
         [Payment] = (20, 600),
         // guests can write, so one person cannot flood the admins
@@ -57,8 +53,6 @@ internal static class SecurityExtensions
         [Upload] = (30, 600),
         [Ticket] = (20, 600),
         [Message] = (60, 60),
-        // asked for again when a meeting reconnects
-        [MeetingToken] = (60, 600),
         [Feedback] = (20, 600),
         [JobApplication] = (5, 600)
     };

@@ -123,3 +123,16 @@ body:has(#supportRoom) .customizer-btn { display: none !important; }
 }
 .sc-room.sc-root { --sc-accent: var(--bs-primary); }
 .sc-widget .sc-panel { padding: 0; } /* the site pads every <section> */
+
+/* edit own message (admin side) */
+.sc-meta .sc-edit { border: 0; background: none; padding: 0; color: inherit; font-size: 10px; text-decoration: underline; cursor: pointer; opacity: 0; transition: opacity .15s; }
+.sc-msg:hover .sc-edit, .sc-edit:focus-visible { opacity: 1; }
+.sc-meta .sc-edited { font-style: italic; }
+.sc-edit-box { display: grid; gap: 6px; min-width: min(22rem, 70vw); }
+.sc-edit-box textarea { width: 100%; resize: vertical; padding: 6px 9px; border: 1px solid var(--sc-border); border-radius: 10px; background: var(--sc-bg); color: var(--sc-text); font: inherit; }
+.sc-edit-actions { display: flex; gap: 6px; justify-content: flex-end; }
+.sc-edit-save, .sc-edit-cancel { border: 0; border-radius: 8px; padding: 3px 12px; font-size: 12px; cursor: pointer; }
+.sc-edit-save { background: var(--sc-on-accent); color: var(--sc-accent); font-weight: 700; }
+.sc-edit-save:disabled { opacity: .6; }
+.sc-edit-cancel { background: transparent; color: inherit; text-decoration: underline; }
+.sc-edit-error { color: #fecaca; }

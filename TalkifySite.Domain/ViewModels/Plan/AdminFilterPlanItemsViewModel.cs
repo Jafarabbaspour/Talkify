@@ -35,6 +35,9 @@ public class AdminFilterPlanItemViewModel:BasePaging<PlanItemViewModel>
     
     public long? PriceTo { get; set; }
     public int? PlanId { get; set; }
+
+    // set by the server (discount modal), never read from the request
+    public List<int>? PlanIds { get; set; }
     
     [Display(Name="طول مدت پلن"), FilterInput]
     public FilterPlanLength PlanLength { get; set; }

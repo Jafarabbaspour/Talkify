@@ -42,6 +42,10 @@ public class AdminSiteSettingUpdateViewModel
     [Display(Name = "حریم خصوصی")]
     public string? Privacy { get; set; }
 
+    [Display(Name = "درصد مالیات بر ارزش افزوده")]
+    [Range(0, 100, ErrorMessage = "درصد مالیات باید بین ۰ تا ۱۰۰ باشد.")]
+    public decimal TaxPercent { get; set; }
+
     [Display(Name = "گفتگوی خصوصی بین کاربران فعال باشد")]
     public bool IsUserChatEnabled { get; set; }
     

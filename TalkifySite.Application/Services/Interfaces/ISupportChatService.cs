@@ -35,6 +35,9 @@ public interface ISupportChatService
 
     Task<Result<SupportMessageViewModel>> SendAsAdminAsync(int adminUserId, int conversationId, string? text, IFormFile? file, IFormFile? voice, int? voiceSeconds, CancellationToken cancellationToken = default);
 
+    /// <summary>Changes the text of a message the same admin wrote. Voice messages and other people's messages cannot be edited.</summary>
+    Task<Result<SupportMessageViewModel>> EditAsAdminAsync(int adminUserId, int messageId, string? text, CancellationToken cancellationToken = default);
+
     Task MarkReadByAdminAsync(int conversationId, CancellationToken cancellationToken = default);
 
     /// <summary>A message attachment, for admins and for the conversation's own visitor.</summary>

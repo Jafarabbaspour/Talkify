@@ -1,5 +1,6 @@
 ﻿using System.Text.Json;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Logging;
 using TalkifySite.Application.DTOs.Payment;
 using TalkifySite.Application.Extensions;
 using TalkifySite.Application.Generators;
@@ -27,9 +28,12 @@ public class OrderService(
     IPaymentRequestRepository paymentRequests,
     IPaymentGatewayRepository gateways,
     IDiscountService discounts,
+    ISettingRepository settings,
     INotificationService notifications,
     IPaymentSmsService paymentSms,
-    IAdminNotificationService adminNotifications) : IOrderService
+    IAdminNotificationService adminNotifications,
+    IOfficialInvoiceService officialInvoices,
+    ILogger<OrderService> logger) : IOrderService
 {
     #region Admin
 
@@ -61,7 +65,7 @@ public class OrderService(
             Id = x.Id, TrackingCode = x.TrackingCode, UserId = x.UserId,
             UserName = (x.User.FirstName + " " + x.User.LastName).Trim(), UserMobile = x.User.Mobile,
             PlanTitle = x.PlanTitle, LengthTitle = x.LengthTitle, PlanPrice = x.PlanPrice, DiscountAmount = x.DiscountAmount,
-            FinalAmount = x.FinalAmount, DiscountType = x.DiscountType, CreatedDate = x.CreatedDate, ExpireDate = x.ExpireDate
+            TaxPercent = x.TaxPercent, TaxAmount = x.TaxAmount, FinalAmount = x.FinalAmount, DiscountType = x.DiscountType, CreatedDate = x.CreatedDate, ExpireDate = x.ExpireDate
         }, sort);
         return filter;
     }
@@ -75,7 +79,7 @@ public class OrderService(
         {
             Id = o.Id, TrackingCode = o.TrackingCode, UserId = o.UserId, UserName = $"{o.User.FirstName} {o.User.LastName}".Trim(),
             UserMobile = o.User.Mobile, PlanTitle = o.PlanTitle, LengthTitle = o.LengthTitle, PlanPrice = o.PlanPrice,
-            DiscountAmount = o.DiscountAmount, FinalAmount = o.FinalAmount, DiscountType = o.DiscountType,
+            DiscountAmount = o.DiscountAmount, TaxPercent = o.TaxPercent, TaxAmount = o.TaxAmount, FinalAmount = o.FinalAmount, DiscountType = o.DiscountType,
             CreatedDate = o.CreatedDate, StartDate = o.StartDate, ExpireDate = o.ExpireDate, DiscountCodeTitle = o.DiscountCode?.Title,
             Payments = o.WalletTransactions.OrderBy(t => t.CreatedDate).Select(t => new OrderPaymentLineViewModel
             {
@@ -97,7 +101,7 @@ public class OrderService(
         return o is null ? Result.Failure<ClientOrderViewModel>(ErrorMessages.NotFoundError) : ToClient(o);
     }
 
-    public async Task<Result<CheckoutQuoteViewModel>> QuoteAsync(int userId, int planItemId, string? discountCode)
+    public async Task<Result<CheckoutQuoteViewModel>> QuoteAsync(int userId, int planItemId, string? discountCode, bool withTax = false)
     {
         var item = await planItems.FirstOrDefaultAsync(x => x.Id == planItemId && !x.IsDeleted, null, default, "Plan");
         if (item is null || item.Plan.IsFree || item.Price <= 0)
@@ -109,6 +113,8 @@ public class OrderService(
             CountOfUsers = item.CountOfUsers, StorageMb = item.StorageMb, MaxMeetingMinutes = item.MaxMeetingMinutes,
             WalletBalance = (await wallets.FirstOrDefaultAsync(w => w.UserId == userId))?.Balance ?? 0
         };
+        quote.TaxPercent = await TaxPercentAsync();
+        quote.IsTaxed = withTax && quote.TaxPercent > 0;
 
         var now = DateTime.Now;
         var current = await userPlans.FirstOrDefaultAsync(x => x.UserId == userId && x.PlanItemId == item.Id && !x.IsDeleted
@@ -139,28 +145,29 @@ public class OrderService(
         return quote;
     }
 
-    public async Task<Result> BuyWithWalletAsync(int userId, int planItemId, string? discountCode, string? ip)
+    public async Task<Result> BuyWithWalletAsync(int userId, int planItemId, string? discountCode, string? ip, bool withTax = false)
     {
-        var priced = await PriceAsync(userId, planItemId, discountCode);
+        var priced = await PriceAsync(userId, planItemId, discountCode, withTax);
         if (priced.IsFailure) return Result.Failure(priced.Message!);
 
         var wallet = await wallets.GetOrCreateAsync(userId);
-        var (item, calc) = priced.Value;
-        return await PlaceOrderAsync(userId, item, calc, wallet, ip, paymentRequestId: null);
+        var (item, calc, tax) = priced.Value;
+        return await PlaceOrderAsync(userId, item, calc, tax, wallet, ip, paymentRequestId: null);
     }
 
-    public async Task<Result<RegisterChargeWalletDto>> CreateGatewayPaymentAsync(int userId, int planItemId, string? discountCode, short gatewayId, string? ip, bool useWallet = false)
+    public async Task<Result<RegisterChargeWalletDto>> CreateGatewayPaymentAsync(int userId, int planItemId, string? discountCode, short gatewayId, string? ip, bool useWallet = false, bool withTax = false)
     {
-        var priced = await PriceAsync(userId, planItemId, discountCode);
+        var priced = await PriceAsync(userId, planItemId, discountCode, withTax);
         if (priced.IsFailure) return Result.Failure<RegisterChargeWalletDto>(priced.Message!);
-        var (item, calc) = priced.Value;
+        var (item, calc, tax) = priced.Value;
+        var total = calc.FinalAmount + tax.Amount;
 
         var gateway = await gateways.FirstOrDefaultAsync(g => g.Id == gatewayId && g.IsActive && !g.IsDeleted);
         if (gateway is null) return Result.Failure<RegisterChargeWalletDto>(ErrorMessages.PaymentGatewayNotFound);
 
         var wallet = await wallets.GetOrCreateAsync(userId);
         var fromWallet = useWallet ? wallet.Balance : 0;
-        var fromBank = calc.FinalAmount - fromWallet;
+        var fromBank = total - fromWallet;
         if (fromBank <= 0) return Result.Failure<RegisterChargeWalletDto>("موجودی کیف پول برای این خرید کافی است؛ پرداخت با کیف پول را انتخاب کنید.");
 
         // the bank charges the wallet with its share first; the whole price is taken out of the wallet afterwards (see CreateAfterPaymentAsync)
@@ -176,8 +183,8 @@ public class OrderService(
         var request = new PaymentRequestEntity
         {
             UserId = userId, Wallet = wallet, WalletTransaction = transaction, Price = fromBank, WalletPaymentAmount = fromWallet,
-            OrderTotalAmount = calc.FinalAmount, Type = PaymentRequestType.Order, GatewayId = gatewayId,
-            AdditionalData = JsonSerializer.Serialize(new OrderPaymentData(item.Id, calc.PlanPrice, calc.DiscountAmount, calc.DiscountId, calc.DiscountType))
+            OrderTotalAmount = total, Type = PaymentRequestType.Order, GatewayId = gatewayId,
+            AdditionalData = JsonSerializer.Serialize(new OrderPaymentData(item.Id, calc.PlanPrice, calc.DiscountAmount, calc.DiscountId, calc.DiscountType, tax.Percent, tax.Amount))
         };
         await paymentRequests.InsertAsync(request);
         await paymentRequests.SaveChangesAsync();
@@ -212,9 +219,10 @@ public class OrderService(
             PlanPrice = data.PlanPrice, DiscountAmount = data.DiscountAmount, DiscountId = data.DiscountId, DiscountType = data.DiscountType
         };
         // what the bank took plus the wallet share is the price that was quoted when the payment was opened
-        if (calc.FinalAmount != request.OrderTotalAmount || request.Price + (request.WalletPaymentAmount ?? 0) != request.OrderTotalAmount) return Result.Failure(ErrorMessages.OrderFailedMoneyInWallet);
+        var tax = new OrderTax(data.TaxPercent, data.TaxAmount);
+        if (calc.FinalAmount + tax.Amount != request.OrderTotalAmount || request.Price + (request.WalletPaymentAmount ?? 0) != request.OrderTotalAmount) return Result.Failure(ErrorMessages.OrderFailedMoneyInWallet);
 
-        var placed = await PlaceOrderAsync(request.UserId, item, calc, wallet, request.WalletTransaction?.IP, request.Id);
+        var placed = await PlaceOrderAsync(request.UserId, item, calc, tax, wallet, request.WalletTransaction?.IP, request.Id);
         return placed.IsFailure ? Result.Failure(ErrorMessages.OrderFailedMoneyInWallet) : placed;
     }
 
@@ -222,25 +230,31 @@ public class OrderService(
 
     #region Core
 
-    private async Task<Result<(PlanItem Item, DiscountCalculationViewModel Calc)>> PriceAsync(int userId, int planItemId, string? discountCode)
+    private async Task<decimal> TaxPercentAsync() =>
+        (await settings.GetAllAsync(x => x.TaxPercent, x => x.Id == 1)).FirstOrDefault();
+
+    private async Task<Result<(PlanItem Item, DiscountCalculationViewModel Calc, OrderTax Tax)>> PriceAsync(int userId, int planItemId, string? discountCode, bool withTax)
     {
         var item = await planItems.FirstOrDefaultAsync(x => x.Id == planItemId && !x.IsDeleted, null, default, "Plan");
         if (item is null || item.Plan.IsFree || item.Price <= 0)
-            return Result.Failure<(PlanItem, DiscountCalculationViewModel)>("این طرح قابل خرید نیست.");
+            return Result.Failure<(PlanItem, DiscountCalculationViewModel, OrderTax)>("این طرح قابل خرید نیست.");
 
         var calc = await discounts.CalculateAsync(item.Id, userId, discountCode);
         // a wrong code is refused before any money moves
-        return calc.IsFailure ? Result.Failure<(PlanItem, DiscountCalculationViewModel)>(calc.Message!) : Result.Success((item, calc.Value));
+        if (calc.IsFailure) return Result.Failure<(PlanItem, DiscountCalculationViewModel, OrderTax)>(calc.Message!);
+        // the percent is read here, never taken from the browser
+        var percent = withTax ? await TaxPercentAsync() : 0;
+        return Result.Success((item, calc.Value, new OrderTax(percent, Vat.Of(calc.Value.FinalAmount, percent))));
     }
 
     /// <summary>
     /// Takes the price out of the wallet, then writes the order, the wallet row and the user's plan: all or nothing,
     /// one purchase at a time per buyer.
     /// </summary>
-    private async Task<Result> PlaceOrderAsync(int userId, PlanItem item, DiscountCalculationViewModel calc, Wallet wallet, string? ip, Guid? paymentRequestId)
+    private async Task<Result> PlaceOrderAsync(int userId, PlanItem item, DiscountCalculationViewModel calc, OrderTax tax, Wallet wallet, string? ip, Guid? paymentRequestId)
     {
         var placed = await orders.RunExclusiveAsync($"plan-user-{userId}",
-            () => WriteOrderAsync(userId, item, calc, wallet, ip, paymentRequestId), r => r.IsSuccess);
+            () => WriteOrderAsync(userId, item, calc, tax, wallet, ip, paymentRequestId), r => r.IsSuccess);
         if (placed.IsFailure) return Result.Failure(placed.Message!);
 
         var order = placed.Value;
@@ -249,12 +263,29 @@ public class OrderService(
             item.Plan.Product == PlanProduct.Webinar
                 ? $"{item.Plan.Title} آماده است؛ هنگام ساخت وبینار آن را انتخاب کنید."
                 : $"{item.Plan.Title} ({order.LengthTitle}) تا {(order.ExpireDate is { } end ? end.ToShamsi() : "بدون محدودیت زمانی")} فعال است.", "/Userpanel/Subscription/Orders");
+
+        // VAT paid at checkout means the buyer ticked "official invoice": the request is filed with the purchase (it costs nothing more)
+        if (tax.Amount > 0) await FileOfficialInvoiceAsync(order, ip);
         return Result.Success(SuccessMessages.SuccessfullyDone);
     }
 
-    private async Task<Result<OrderEntity>> WriteOrderAsync(int userId, PlanItem item, DiscountCalculationViewModel calc, Wallet wallet, string? ip, Guid? paymentRequestId)
+    /// <summary>The purchase stands even when this fails; the buyer can still ask from the orders list.</summary>
+    private async Task FileOfficialInvoiceAsync(OrderEntity order, string? ip)
     {
-        var price = calc.FinalAmount;
+        try
+        {
+            var filed = await officialInvoices.PayWithWalletAsync(order.UserId, order.Id, ip);
+            if (filed.IsFailure) logger.LogWarning("Official invoice of order {Order} was not filed: {Reason}", order.TrackingCode, filed.Message);
+        }
+        catch (Exception e) when (e is not OperationCanceledException)
+        {
+            logger.LogError(e, "Official invoice of order {Order} was not filed", order.TrackingCode);
+        }
+    }
+
+    private async Task<Result<OrderEntity>> WriteOrderAsync(int userId, PlanItem item, DiscountCalculationViewModel calc, OrderTax tax, Wallet wallet, string? ip, Guid? paymentRequestId)
+    {
+        var price = calc.FinalAmount + tax.Amount;
 
         // a second click on "buy" must not buy (and charge) the same thing again
         var justNow = DateTime.Now.AddSeconds(-10);
@@ -275,7 +306,7 @@ public class OrderService(
         {
             UserId = userId, PlanItemId = item.Id, TrackingCode = ShortLinkGenerators.GenerateBuyPlanTrackingCode(),
             PlanTitle = item.Plan.Title, LengthTitle = item.PlanLength.GetEnumName(), PlanPrice = calc.PlanPrice,
-            DiscountAmount = calc.DiscountAmount, FinalAmount = price, DiscountType = calc.DiscountType, DiscountCodeId = calc.DiscountId,
+            DiscountAmount = calc.DiscountAmount, TaxPercent = tax.Percent, TaxAmount = tax.Amount, FinalAmount = price, DiscountType = calc.DiscountType, DiscountCodeId = calc.DiscountId,
             StartDate = plan.StartDate, ExpireDate = plan.EndDate, UserPlan = plan
         };
         await orders.InsertAsync(order);
@@ -340,10 +371,12 @@ public class OrderService(
     private static ClientOrderViewModel ToClient(OrderEntity o) => new()
     {
         Id = o.Id, TrackingCode = o.TrackingCode, PlanTitle = o.PlanTitle, LengthTitle = o.LengthTitle, PlanPrice = o.PlanPrice,
-        DiscountAmount = o.DiscountAmount, FinalAmount = o.FinalAmount, CreatedDate = o.CreatedDate, StartDate = o.StartDate, ExpireDate = o.ExpireDate
+        DiscountAmount = o.DiscountAmount, TaxPercent = o.TaxPercent, TaxAmount = o.TaxAmount, FinalAmount = o.FinalAmount, CreatedDate = o.CreatedDate, StartDate = o.StartDate, ExpireDate = o.ExpireDate
     };
 
-    private sealed record OrderPaymentData(int PlanItemId, decimal PlanPrice, decimal DiscountAmount, int? DiscountId, DiscountType DiscountType);
+    private sealed record OrderPaymentData(int PlanItemId, decimal PlanPrice, decimal DiscountAmount, int? DiscountId, DiscountType DiscountType, decimal TaxPercent = 0, decimal TaxAmount = 0);
+
+    private sealed record OrderTax(decimal Percent, decimal Amount);
 
     #endregion
 }

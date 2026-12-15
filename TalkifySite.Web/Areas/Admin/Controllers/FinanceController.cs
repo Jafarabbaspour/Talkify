@@ -13,7 +13,7 @@ namespace TalkifySite.Web.Areas.Admin.Controllers;
 
 [InvokePermission(PermissionName.FinancialReports)]
 [ResponseCache(NoStore = true, Location = ResponseCacheLocation.None)]
-public class FinanceController(IFinancialReportService reportService)
+public class FinanceController(IFinancialReportService reportService, IWebHostEnvironment environment)
     : AdminBaseController
 {
     private const int MaxExcelRows = 20_000;
@@ -69,7 +69,7 @@ public class FinanceController(IFinancialReportService reportService)
         if (!pdf)
             return File(Csv(data), "text/csv; charset=utf-8", name + ".csv");
 
-        var font = FileGeneratorStatics.PdfFont;
+        var font = Path.Combine(environment.WebRootPath, FileGeneratorStatics.PdfFont);
 
         return File(
             FileGeneratorExtensions.GeneratePdf(data.Title, data.Columns,

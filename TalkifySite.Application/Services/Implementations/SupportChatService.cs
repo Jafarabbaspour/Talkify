@@ -187,6 +187,42 @@ public class SupportChatService(
             : await PublishCreatedAsync(sent.Value);
     }
 
+    public async Task<Result<SupportMessageViewModel>> EditAsAdminAsync(
+        int adminUserId,
+        int messageId,
+        string? text,
+        CancellationToken cancellationToken = default)
+    {
+        var message = await messageRepository.FirstOrDefaultAsync(
+            x => x.Id == messageId && !x.IsDeleted, cancellationToken: cancellationToken);
+        if (message is null)
+            return Result.Failure<SupportMessageViewModel>("پیام پیدا نشد.");
+
+        // an admin edits only what they wrote themselves, and only text
+        if (!message.IsFromAdmin || message.SenderUserId != adminUserId || message.IsVoice)
+            return Result.Failure<SupportMessageViewModel>("این پیام قابل ویرایش نیست.");
+
+        text = text?.Replace("\r\n", "\n").Trim();
+        if (string.IsNullOrEmpty(text))
+            return Result.Failure<SupportMessageViewModel>("متن پیام خالی است.");
+
+        if (text.Length > SupportMessage.TextMaxLength)
+            return Result.Failure<SupportMessageViewModel>($"پیام حداکثر {SupportMessage.TextMaxLength} نویسه می‌تواند باشد.");
+
+        if (text == message.Text)
+            return Result.Success(ToMessage(message));
+
+        message.Text = text;
+        message.EditedAt = DateTime.Now;
+        messageRepository.Update(message);
+        await messageRepository.SaveChangesAsync(cancellationToken);
+
+        var model = ToMessage(message);
+        await notifier.PublishAsync(message.ConversationId, "supportMessageEdited",
+            new { conversationId = message.ConversationId, message = model });
+        return Result.Success(model);
+    }
+
     public async Task MarkReadByAdminAsync(int conversationId, CancellationToken cancellationToken = default)
     {
         await MarkReadAsync(conversationId, byAdmin: true, cancellationToken);
@@ -443,7 +479,8 @@ public class SupportChatService(
         IsVoice = message.IsVoice,
         VoiceSeconds = message.VoiceSeconds,
         CreatedAt = message.CreatedDate,
-        ReadAt = message.ReadAt
+        ReadAt = message.ReadAt,
+        EditedAt = message.EditedAt
     };
 
     #endregion

@@ -1743,6 +1743,71 @@ namespace TalkifySite.Data.Migrations
                     b.ToTable("AdminNotifications", (string)null);
                 });
 
+            modelBuilder.Entity("TalkifySite.Domain.Models.Order.OfficialInvoice", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<decimal>("Amount")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<DateTime>("CreatedDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime?>("DeletedDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime?>("DownloadedDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime?>("GeneratedDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("bit");
+
+                    b.Property<int?>("Number")
+                        .HasColumnType("int");
+
+                    b.Property<int>("OrderId")
+                        .HasColumnType("int");
+
+                    b.Property<byte[]>("Pdf")
+                        .HasColumnType("varbinary(max)");
+
+                    b.Property<decimal>("TaxPercent")
+                        .HasPrecision(5, 2)
+                        .HasColumnType("decimal(5,2)");
+
+                    b.Property<int>("UserId")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("WalletTransactionId")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("Number")
+                        .IsUnique()
+                        .HasFilter("[Number] IS NOT NULL");
+
+                    b.HasIndex("OrderId")
+                        .IsUnique();
+
+                    b.HasIndex("UserId");
+
+                    b.HasIndex("WalletTransactionId");
+
+                    b.ToTable("OfficialInvoices", t =>
+                        {
+                            t.HasCheckConstraint("CK_OfficialInvoice_Amount", "[Amount] >= 0");
+                        });
+                });
+
             modelBuilder.Entity("TalkifySite.Domain.Models.Order.Order", b =>
                 {
                     b.Property<int>("Id")
@@ -1797,6 +1862,14 @@ namespace TalkifySite.Data.Migrations
                     b.Property<DateTime>("StartDate")
                         .HasColumnType("datetime2");
 
+                    b.Property<decimal>("TaxAmount")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<decimal>("TaxPercent")
+                        .HasPrecision(5, 2)
+                        .HasColumnType("decimal(5,2)");
+
                     b.Property<string>("TrackingCode")
                         .IsRequired()
                         .HasMaxLength(100)
@@ -1823,7 +1896,7 @@ namespace TalkifySite.Data.Migrations
 
                     b.ToTable("Orders", t =>
                         {
-                            t.HasCheckConstraint("CK_Order_Amounts", "[PlanPrice] >= 0 AND [DiscountAmount] >= 0 AND [FinalAmount] >= 0");
+                            t.HasCheckConstraint("CK_Order_Amounts", "[PlanPrice] >= 0 AND [DiscountAmount] >= 0 AND [FinalAmount] >= 0 AND [TaxAmount] >= 0");
                         });
                 });
 
@@ -1834,9 +1907,6 @@ namespace TalkifySite.Data.Migrations
                         .HasColumnType("smallint");
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<short>("Id"));
-
-                    b.Property<string>("AdditionalData")
-                        .HasColumnType("nvarchar(max)");
 
                     b.Property<DateTime>("CreatedDate")
                         .HasColumnType("datetime2");
@@ -1853,9 +1923,6 @@ namespace TalkifySite.Data.Migrations
                         .HasColumnType("nvarchar(500)");
 
                     b.Property<bool>("IsActive")
-                        .HasColumnType("bit");
-
-                    b.Property<bool>("IsBackup")
                         .HasColumnType("bit");
 
                     b.Property<bool>("IsDefault")
@@ -3449,6 +3516,40 @@ namespace TalkifySite.Data.Migrations
                             IsDeleted = false,
                             ParentId = (short)371,
                             UniqueName = "UpdateApiRequest"
+                        },
+                        new
+                        {
+                            Id = (short)381,
+                            CreatedDate = new DateTime(1988, 11, 23, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            DisplayName = "مدیریت فاکتورهای رسمی",
+                            IsDeleted = false,
+                            UniqueName = "OfficialInvoiceManagement"
+                        },
+                        new
+                        {
+                            Id = (short)382,
+                            CreatedDate = new DateTime(1988, 11, 23, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            DisplayName = "لیست درخواست‌های فاکتور رسمی",
+                            IsDeleted = false,
+                            ParentId = (short)381,
+                            UniqueName = "OfficialInvoiceList"
+                        },
+                        new
+                        {
+                            Id = (short)383,
+                            CreatedDate = new DateTime(1988, 11, 23, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            DisplayName = "صدور دستی فاکتور رسمی",
+                            IsDeleted = false,
+                            ParentId = (short)381,
+                            UniqueName = "GenerateOfficialInvoice"
+                        },
+                        new
+                        {
+                            Id = (short)391,
+                            CreatedDate = new DateTime(1988, 11, 23, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            DisplayName = "مدیریت اطلاعات مالیاتی",
+                            IsDeleted = false,
+                            UniqueName = "UpdateTaxInfo"
                         });
                 });
 
@@ -4281,6 +4382,26 @@ namespace TalkifySite.Data.Migrations
                         {
                             PermissionId = (short)374,
                             RoleId = (short)1
+                        },
+                        new
+                        {
+                            PermissionId = (short)381,
+                            RoleId = (short)1
+                        },
+                        new
+                        {
+                            PermissionId = (short)382,
+                            RoleId = (short)1
+                        },
+                        new
+                        {
+                            PermissionId = (short)383,
+                            RoleId = (short)1
+                        },
+                        new
+                        {
+                            PermissionId = (short)391,
+                            RoleId = (short)1
                         });
                 });
 
@@ -4514,11 +4635,6 @@ namespace TalkifySite.Data.Migrations
                     b.Property<DateTime?>("DeletedDate")
                         .HasColumnType("datetime2");
 
-                    b.Property<string>("Description")
-                        .IsRequired()
-                        .HasMaxLength(800)
-                        .HasColumnType("nvarchar(800)");
-
                     b.Property<DateTime?>("FromDate")
                         .HasColumnType("datetime2");
 
@@ -4531,11 +4647,6 @@ namespace TalkifySite.Data.Migrations
                         .HasColumnType("bit");
 
                     b.Property<string>("LinkAddress")
-                        .IsRequired()
-                        .HasMaxLength(400)
-                        .HasColumnType("nvarchar(400)");
-
-                    b.Property<string>("LinkTitle")
                         .IsRequired()
                         .HasMaxLength(400)
                         .HasColumnType("nvarchar(400)");
@@ -5256,6 +5367,10 @@ namespace TalkifySite.Data.Migrations
                         .HasMaxLength(500)
                         .HasColumnType("nvarchar(500)");
 
+                    b.Property<decimal>("TaxPercent")
+                        .HasPrecision(5, 2)
+                        .HasColumnType("decimal(5,2)");
+
                     b.HasKey("Id");
 
                     b.ToTable("Settings");
@@ -5273,8 +5388,66 @@ namespace TalkifySite.Data.Migrations
                             IsUserChatEnabled = true,
                             Logo = "default-jobListImage.jpg",
                             Rules = "Rules",
-                            SiteName = "Default"
+                            SiteName = "Default",
+                            TaxPercent = 0m
                         });
+                });
+
+            modelBuilder.Entity("TalkifySite.Domain.Models.Setting.TaxInfo", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Address")
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
+
+                    b.Property<DateTime>("CreatedDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime?>("DeletedDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("EconomicCode")
+                        .HasMaxLength(20)
+                        .HasColumnType("nvarchar(20)");
+
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("Name")
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
+
+                    b.Property<string>("NationalId")
+                        .HasMaxLength(11)
+                        .HasColumnType("nvarchar(11)");
+
+                    b.Property<string>("Phone")
+                        .HasMaxLength(20)
+                        .HasColumnType("nvarchar(20)");
+
+                    b.Property<string>("PostalCode")
+                        .HasMaxLength(10)
+                        .HasColumnType("nvarchar(10)");
+
+                    b.Property<string>("RegistrationNumber")
+                        .HasMaxLength(20)
+                        .HasColumnType("nvarchar(20)");
+
+                    b.Property<byte[]>("Signature")
+                        .HasColumnType("varbinary(max)");
+
+                    b.Property<string>("TaxNumber")
+                        .HasMaxLength(30)
+                        .HasColumnType("nvarchar(30)");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("TaxInfos");
                 });
 
             modelBuilder.Entity("TalkifySite.Domain.Models.SiteAlerts.SiteAlert", b =>
@@ -5514,6 +5687,9 @@ namespace TalkifySite.Data.Migrations
                         .HasColumnType("datetime2");
 
                     b.Property<DateTime?>("DeletedDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime?>("EditedAt")
                         .HasColumnType("datetime2");
 
                     b.Property<long>("FileSize")
@@ -5765,6 +5941,10 @@ namespace TalkifySite.Data.Migrations
                     b.Property<DateTime?>("ActiveCodeExpireTime")
                         .HasColumnType("datetime2");
 
+                    b.Property<string>("Address")
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
+
                     b.Property<string>("AvatarImageName")
                         .HasMaxLength(50)
                         .HasColumnType("nvarchar(50)");
@@ -5774,6 +5954,10 @@ namespace TalkifySite.Data.Migrations
 
                     b.Property<DateTime?>("DeletedDate")
                         .HasColumnType("datetime2");
+
+                    b.Property<string>("EconomicCode")
+                        .HasMaxLength(20)
+                        .HasColumnType("nvarchar(20)");
 
                     b.Property<string>("FirstName")
                         .HasMaxLength(50)
@@ -5794,9 +5978,25 @@ namespace TalkifySite.Data.Migrations
                         .HasMaxLength(11)
                         .HasColumnType("nvarchar(11)");
 
+                    b.Property<string>("NationalId")
+                        .HasMaxLength(11)
+                        .HasColumnType("nvarchar(11)");
+
                     b.Property<string>("Password")
                         .HasMaxLength(500)
                         .HasColumnType("nvarchar(500)");
+
+                    b.Property<string>("PostalCode")
+                        .HasMaxLength(10)
+                        .HasColumnType("nvarchar(10)");
+
+                    b.Property<string>("RegistrationNumber")
+                        .HasMaxLength(20)
+                        .HasColumnType("nvarchar(20)");
+
+                    b.Property<string>("TaxNumber")
+                        .HasMaxLength(30)
+                        .HasColumnType("nvarchar(30)");
 
                     b.HasKey("Id");
 
@@ -6324,6 +6524,32 @@ namespace TalkifySite.Data.Migrations
                         .IsRequired();
 
                     b.Navigation("Webinar");
+                });
+
+            modelBuilder.Entity("TalkifySite.Domain.Models.Order.OfficialInvoice", b =>
+                {
+                    b.HasOne("TalkifySite.Domain.Models.Order.Order", "Order")
+                        .WithMany()
+                        .HasForeignKey("OrderId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("TalkifySite.Domain.Models.User.User", "User")
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("TalkifySite.Domain.Models.Wallet.WalletTransaction", "WalletTransaction")
+                        .WithMany()
+                        .HasForeignKey("WalletTransactionId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.Navigation("Order");
+
+                    b.Navigation("User");
+
+                    b.Navigation("WalletTransaction");
                 });
 
             modelBuilder.Entity("TalkifySite.Domain.Models.Order.Order", b =>

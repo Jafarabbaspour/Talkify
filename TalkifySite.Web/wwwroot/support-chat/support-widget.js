@@ -97,6 +97,9 @@
         if (isViewing()) markRead();
         else setUnread(unread + 1);
       });
+      hub.on("supportMessageEdited", (event) => {
+        if (event.conversationId === conversationId) thread.update(event.message);
+      });
       hub.on("supportRead", (event) => {
         if (event.conversationId !== conversationId) return;
         // an admin read my messages, or I read the replies in another tab
